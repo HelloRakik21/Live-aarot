@@ -17,7 +17,12 @@ export default function Areas() {
     <Guard perm="areas">
       <PageTitle>এলাকা ব্যবস্থাপনা</PageTitle>
       <p className="mb-3 text-sm text-muted-foreground">নতুন এলাকা যোগ করলে ইউজার-সাইটে সাথে সাথে দেখা যাবে। বানান-বিভ্রান্তি এড়াতে বিকল্প বানান (কমা দিয়ে) যোগ করুন — সার্চে মিলবে।</p>
-      <div className="mb-4 flex flex-wrap gap-2"><Input className="w-48 bg-card" placeholder="বাংলা নাম" value={n.bn} onChange={(e) => setN({ ...n, bn: e.target.value })} /><Input className="w-48 bg-card" placeholder="English name" value={n.en} onChange={(e) => setN({ ...n, en: e.target.value })} /><Button disabled={!n.bn.trim()} onClick={() => { upsertArea({ id: uid("area"), bn: n.bn.trim(), en: n.en.trim(), aliases: [], active: true, charge: 0 }); setN({ bn: "", en: "" }); toast.success("এলাকা যোগ হয়েছে"); }}><Plus size={16} />এলাকা যোগ</Button></div>
+      <div className="mb-4 flex flex-wrap gap-2"><Input className="w-48 bg-card" placeholder="বাংলা নাম" value={n.bn} onChange={(e) => setN({ ...n, bn: e.target.value })} /><Input className="w-48 bg-card" placeholder="English name" value={n.en} onChange={(e) => setN({ ...n, en: e.target.value })} /><Button onClick={() => {
+          const bn = n.bn.trim() || n.en.trim(), en = n.en.trim() || n.bn.trim();
+          if (!bn) return toast.error("এলাকার নাম লিখুন (বাংলা বা ইংরেজি)");
+          if (db.areas.some((a) => a.bn === bn || a.en.toLowerCase() === en.toLowerCase())) return toast.error("এই এলাকা আগে থেকেই আছে");
+          upsertArea({ id: uid("area"), bn, en, aliases: [en.toLowerCase()], active: true, charge: 0 }); setN({ bn: "", en: "" }); toast.success(`${bn} যোগ হয়েছে`);
+        }}><Plus size={16} />এলাকা যোগ</Button></div>
       <div className="overflow-x-auto rounded-xl border bg-card"><Table>
         <TableHeader><TableRow><TableHead>এলাকা</TableHead><TableHead>বিকল্প বানান</TableHead><TableHead className="w-32">ডেলিভারি চার্জ (৳)</TableHead><TableHead>অর্ডার</TableHead><TableHead>সক্রিয়</TableHead></TableRow></TableHeader>
         <TableBody>{db.areas.map((a) => (
