@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Link, useParams } from "react-router-dom";
 import { Bell, CalendarPlus, Check } from "lucide-react";
 import { toast } from "sonner";
@@ -26,7 +27,7 @@ export default function Confirmation() {
   const askNow = async () => { const r = await askPush(); setPushAsked(true); setNotifPref({ push: r === "granted" }); toast[r === "granted" ? "success" : "info"](r === "granted" ? "ধন্যবাদ! দাম বদলালে জানাব।" : "ঠিক আছে, অর্ডার ঠিকই যাবে। নোটিফিকেশন বেল আইকনে দেখতে পাবেন।"); };
   return (
     <main className="mx-auto flex max-w-xl flex-col items-center gap-5 px-4 py-12 text-center">
-      <div className="grid h-20 w-20 place-items-center rounded-full bg-primary text-white"><Check size={38} /></div>
+      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 14 }} className="grid h-20 w-20 place-items-center rounded-full bg-primary text-white"><Check size={38} /></motion.div>
       <h1 className="text-4xl font-bold text-primary">অর্ডার নিশ্চিত হয়েছে</h1>
       <p className="text-lg"><b>{fmtDate(o.deliveryDate)}</b>, {o.slotLabel} পাবেন</p>
       <Card className="w-full text-left"><CardContent className="flex flex-col gap-1">

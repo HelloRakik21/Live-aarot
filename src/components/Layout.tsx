@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Bell, MapPin, Phone, Search, ShoppingBasket, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -86,7 +87,7 @@ export default function Layout() {
               </DropdownMenu>
             ) : <Button variant="outline" size="sm" className="rounded-full" asChild><Link to="/login">লগইন</Link></Button>}
             <button onClick={() => setCartOpen(true)} className="relative hidden h-11 items-center gap-2 rounded-full bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary-hover md:flex" aria-label="কার্ট">
-              <ShoppingBasket size={20} />{cart.count > 0 ? <>{toBn(cart.count)} · ~{taka(cart.subtotal)}</> : "কার্ট"}
+              <ShoppingBasket size={20} /><motion.span key={cart.count} initial={{ scale: 1.3 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>{cart.count > 0 ? <>{toBn(cart.count)} · ~{taka(cart.subtotal)}</> : "কার্ট"}</motion.span>
             </button>
           </div>
         </div>
@@ -99,7 +100,7 @@ export default function Layout() {
           </span>
         </nav>
       </header>
-      <div className="flex-1"><Outlet /></div>
+      <motion.div key={loc.pathname} className="flex-1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}><Outlet /></motion.div>
       <footer className="mt-16 border-t bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-6">
           <p>© আড়ত — টাটকা সবজি, সকালে দরজায়</p>
@@ -107,11 +108,13 @@ export default function Layout() {
           <a href={`tel:${db.settings.supportPhone}`} className="flex items-center gap-1.5 font-semibold text-primary"><Phone size={15} />{toBn(db.settings.supportPhone)}</a>
         </div>
       </footer>
-      {!hideBar && cart.count > 0 && (
-        <button onClick={() => setCartOpen(true)} className="fixed inset-x-3 bottom-3 z-20 flex items-center justify-between rounded-xl bg-primary px-5 py-3.5 text-primary-foreground shadow-lg md:hidden">
-          <span className="flex items-center gap-2 font-semibold"><ShoppingBasket size={20} />কার্ট ({toBn(cart.count)})</span><span className="font-bold">~{taka(cart.subtotal)} →</span>
-        </button>
-      )}
+      <AnimatePresence>
+        {!hideBar && cart.count > 0 && (
+          <motion.button key="bar" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={{ type: "spring", stiffness: 400, damping: 30 }} onClick={() => setCartOpen(true)} className="fixed inset-x-3 bottom-3 z-20 flex items-center justify-between rounded-xl bg-primary px-5 py-3.5 text-primary-foreground shadow-lg md:hidden">
+            <span className="flex items-center gap-2 font-semibold"><ShoppingBasket size={20} />কার্ট ({toBn(cart.count)})</span><span className="font-bold">~{taka(cart.subtotal)} →</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
       <Sheet open={cartOpen} onOpenChange={setCartOpen}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader><SheetTitle>আপনার কার্ট</SheetTitle><SheetDescription>লগইন ছাড়াই কার্টে যোগ করা যায়।</SheetDescription></SheetHeader>

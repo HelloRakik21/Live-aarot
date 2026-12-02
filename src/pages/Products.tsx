@@ -62,7 +62,7 @@ export default function Products() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">{list.map((p, i) => <ProductCard key={p.id} p={p} i={i} />)}</div>
           {list.length === 0 && <p className="py-16 text-center text-muted-foreground">কোনো সবজি পাওয়া যায়নি।</p>}
         </>
       )}
