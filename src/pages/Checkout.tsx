@@ -1,0 +1,119 @@
+import { useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Plus } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AddressForm } from "@/components/AddressForm";
+import { LoginForm } from "@/components/LoginForm";
+import { PriceChangeAlert } from "@/components/CartPanel";
+import { placeOrder, track } from "@/lib/actions";
+import { useCart, useCustomer, useOrdering } from "@/lib/hooks";
+import { PAY_METHOD_LABEL } from "@/lib/rules";
+import { useDb } from "@/lib/store";
+import { fmtDate, fmtHM } from "@/lib/time";
+import { cn, fmtNum, taka, toBn, uid } from "@/lib/utils";
+
+function Opt({ value, children, active }: { value: string; children: React.ReactNode; active: boolean }) {
+  return (
+    <label className={cn("flex cursor-pointer items-center gap-3 rounded-xl border p-4", active ? "border-primary bg-secondary font-bold text-primary" : "bg-card")}>
+      <RadioGroupItem value={value} />{children}
+    </label>
+  );
+}
+
+export default function Checkout() {
+  const db = useDb();
+  const user = useCustomer();
+  const cart = useCart();
+  const ord = useOrdering();
+  const nav = useNavigate();
+  const s = db.settings;
+  const idem = useRef(uid("o"));
+  const mine = useMemo(() => db.addresses.filter((a) => a.phone === user?.phone), [db.addresses, user]);
+  const [addrId, setAddrId] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [slotId, setSlotId] = useState("");
+  const [pay, setPay] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const addr = mine.find((a) => a.id === (addrId || mine[0]?.id));
+  const area = db.areas.find((a) => a.id === addr?.areaId);
+  const slots = s.slots.filter((x) => x.active && (!s.areaSlots || !x.areaIds.length || (addr && x.areaIds.includes(addr.areaId))));
+  const slot = slots.find((x) => x.id === slotId) ?? slots[0];
+  const payOpts = (Object.keys(s.payments) as (keyof typeof s.payments)[]).filter((k) => s.payments[k]);
+  const payM = pay || payOpts[0];
+  const charge = area ? area.charge || s.defaultDeliveryCharge : cart.charge;
+  const total = s.roundTotal ? Math.round(cart.subtotal + charge) : cart.subtotal + charge;
+  const blocked = !ord.open || cart.below;
+  const ready = !!user && !!addr && !!area?.active && !!slot && !!payM && !blocked;
+
+  if (!cart.count)
+    return <main className="mx-auto max-w-xl px-6 py-20 text-center"><p className="mb-6 text-lg">আপনার কার্ট খালি।</p><Button asChild><Link to="/products">সবজি দেখুন</Link></Button></main>;
+
+  const submit = () => {
+    if (!ready || busy) return;
+    setBusy(true); setErr("");
+    const r = placeOrder({ addressId: addr!.id, slotId: slot!.id, payMethod: payM, idem: idem.current });
+    if (!r.ok) { setErr(r.error); setBusy(false); toast.error(r.error); return; }
+    nav(`/confirmation/${r.data.id}`, { replace: true });
+  };
+
+  return (
+    <main className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_380px]">
+      <div className="flex flex-col gap-4">
+        <PriceChangeAlert />
+        <Card><CardContent className="flex flex-col gap-4">
+          <CardTitle>১. ফোন নম্বর ও OTP</CardTitle>
+          {user ? <p>{toBn(user.phone)} · {user.name} ✓</p> : <LoginForm />}
+        </CardContent></Card>
+
+        <Card className={cn(!user && "pointer-events-none opacity-50")}><CardContent className="flex flex-col gap-4">
+          <CardTitle>২. ডেলিভারি ঠিকানা</CardTitle>
+          {!adding && mine.length > 0 && (
+            <RadioGroup value={addr?.id ?? ""} onValueChange={setAddrId} className="gap-2">
+              {mine.map((a) => (
+                <Opt key={a.id} value={a.id} active={addr?.id === a.id}>
+                  <div className="font-normal text-foreground"><p className="font-bold">{a.label} · {db.areas.find((x) => x.id === a.areaId)?.bn}</p><p className="text-sm">{a.line}</p><p className="text-sm text-muted-foreground">{a.landmark}</p></div>
+                </Opt>
+              ))}
+            </RadioGroup>
+          )}
+          {area && !area.active && <Alert variant="destructive"><AlertDescription>এই এলাকায় এখন ডেলিভারি নেই। অন্য ঠিকানা বাছুন।</AlertDescription></Alert>}
+          {adding || mine.length === 0 ? <AddressForm onSaved={(a) => { setAddrId(a.id); setAdding(false); }} onCancel={mine.length ? () => setAdding(false) : undefined} />
+            : <Button variant="outline" className="w-fit" onClick={() => setAdding(true)}><Plus size={16} />নতুন ঠিকানা</Button>}
+        </CardContent></Card>
+
+        <Card className={cn(!user && "pointer-events-none opacity-50")}><CardContent className="flex flex-col gap-3">
+          <CardTitle>৩. ডেলিভারি সময়</CardTitle>
+          <p className="text-sm text-muted-foreground">ডেলিভারি তারিখ: <b>{fmtDate(ord.deliveryDate)}</b></p>
+          <RadioGroup value={slot?.id ?? ""} onValueChange={setSlotId} className="gap-2">{slots.map((x) => <Opt key={x.id} value={x.id} active={slot?.id === x.id}>{x.label}</Opt>)}</RadioGroup>
+        </CardContent></Card>
+
+        <Card className={cn(!user && "pointer-events-none opacity-50")}><CardContent className="flex flex-col gap-3">
+          <CardTitle>৪. পেমেন্ট — ডেলিভারির সময়</CardTitle>
+          <p className="rounded-lg bg-warning-soft p-3 text-sm">এখন কোনো টাকা দিতে হবে না। সবজি হাতে পেয়ে পেমেন্ট করবেন।</p>
+          <RadioGroup value={payM} onValueChange={setPay} className="gap-2">{payOpts.map((k) => <Opt key={k} value={k} active={payM === k}>{PAY_METHOD_LABEL[k]}</Opt>)}</RadioGroup>
+          {payM === "bkash" && <p className="text-sm text-muted-foreground">{s.bkashMode === "personal" ? `bKash Send Money: ${toBn(s.bkashNumber)} (ডেলিভারির সময় রাইডারকে দেখান)।` : "bKash পেমেন্ট ডেলিভারির সময় ক্লিয়ার হবে।"}{s.roundTotal && " বিকাশ করলে ভাংতি লাগবে না — মোট পুরো টাকায় রাউন্ড করা হয়।"}</p>}
+        </CardContent></Card>
+      </div>
+
+      <Card className="h-fit lg:sticky lg:top-28"><CardContent className="flex flex-col gap-3">
+        <CardTitle>অর্ডার সারসংক্ষেপ</CardTitle>
+        {cart.lines.map(({ p, qty, line }) => <div key={p.id} className="flex justify-between text-[15px]"><span>{p.emoji} {p.bn} × {fmtNum(qty)}</span><span>~{taka(line)}</span></div>)}
+        <hr />
+        <div className="flex justify-between"><span>ডেলিভারি চার্জ</span><span>{taka(charge)}</span></div>
+        <div className="flex justify-between text-lg font-bold text-primary"><span>আনুমানিক মোট</span><span>~{taka(total)}</span></div>
+        {slot && addr && <p className="rounded-lg bg-secondary p-3 text-sm">{fmtDate(ord.deliveryDate)}, {slot.label} · {area?.bn}</p>}
+        <p className="text-sm text-muted-foreground">দাম বাজারদরে সামান্য বদলাতে পারে। বদলালে আপনাকে জানানো হবে। cut-off: আজ {fmtHM(s.cutoff)}।</p>
+        {cart.below && <p className="text-sm text-destructive">ন্যূনতম অর্ডার {taka(s.minOrder)}</p>}
+        {!ord.open && <p className="text-sm text-destructive">এখন অর্ডার নেওয়া বন্ধ।</p>}
+        {err && <p className="text-sm text-destructive">{err}</p>}
+        <Button variant="cta" size="lg" disabled={!ready || busy} onClick={submit}>{busy ? "অর্ডার হচ্ছে…" : "অর্ডার করুন"}</Button>
+        <Button variant="ghost" asChild onClick={() => track("checkout_back")}><Link to="/products">আরও সবজি যোগ করুন</Link></Button>
+      </CardContent></Card>
+    </main>
+  );
+}

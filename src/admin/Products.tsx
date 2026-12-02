@@ -1,0 +1,103 @@
+import { useState } from "react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, Pick } from "@/components/Pick";
+import { Guard, PageTitle } from "./AdminLayout";
+import { deleteBasket, toggleProduct, upsertBasket, upsertProduct } from "@/lib/actions";
+import { useDb } from "@/lib/store";
+import { CATEGORIES, type Basket, type CategoryId, type Product } from "@/lib/types";
+import { normalizeDigits, taka, uid } from "@/lib/utils";
+
+const TAGS = ["আজকের সেরা", "মৌসুমি"];
+const blank = (): Product => ({ id: uid("p"), bn: "", en: "", synonyms: [], category: "essential", unit: "১ কেজি", step: 1, price: 0, prevPrice: 0, priceAt: Date.now(), priceBy: "", active: true, tags: [], emoji: "🥬" });
+
+function ProductDialog({ p, onClose }: { p: Product | null; onClose: () => void }) {
+  const db = useDb();
+  const [f, setF] = useState<Product | null>(p);
+  const [syn, setSyn] = useState(p?.synonyms.join(", ") ?? "");
+  const [price, setPrice] = useState(String(p?.price ?? ""));
+  if (p && f?.id !== p.id) { setF(p); setSyn(p.synonyms.join(", ")); setPrice(String(p.price)); }
+  const isNew = !!f && !db.products.some((x) => x.id === f.id);
+  const save = () => {
+    if (!f?.bn.trim()) return toast.error("বাংলা নাম লিখুন");
+    const pr = Number(normalizeDigits(price));
+    if (isNew && !(pr > 0)) return toast.error("দাম দিন");
+    upsertProduct({ ...f, synonyms: syn.split(",").map((x) => x.trim()).filter(Boolean), price: isNew ? pr : f.price, prevPrice: isNew ? pr : f.prevPrice });
+    toast.success("সংরক্ষিত"); onClose();
+  };
+  return (
+    <Dialog open={!!p} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader><DialogTitle>{isNew ? "নতুন পণ্য" : "পণ্য সম্পাদনা"}</DialogTitle></DialogHeader>
+        {f && <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-[80px_1fr] gap-3"><Field label="আইকন"><Input value={f.emoji} onChange={(e) => setF({ ...f, emoji: e.target.value })} className="text-center text-2xl" /></Field><Field label="বাংলা নাম"><Input value={f.bn} onChange={(e) => setF({ ...f, bn: e.target.value })} /></Field></div>
+          <Field label="ইংরেজি নাম (ছোট অক্ষরে দেখানো হবে)"><Input value={f.en} onChange={(e) => setF({ ...f, en: e.target.value })} /></Field>
+          <Field label="সিনোনিম / আঞ্চলিক নাম (কমা দিয়ে)" hint="সার্চে মিলবে — যেমন: কদু, বেগুন/বাইগন"><Input value={syn} onChange={(e) => setSyn(e.target.value)} /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="ক্যাটাগরি"><Pick value={f.category} onChange={(v) => setF({ ...f, category: v as CategoryId })} options={CATEGORIES.map((c) => ({ value: c.id, label: c.bn }))} /></Field>
+            <Field label="একক (দামের ভিত্তি)"><Input value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder="১ কেজি / ৫০০ গ্রাম / ১ হালি" /></Field>
+          </div>
+          {isNew && <Field label="শুরুর দাম (৳)"><Input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>}
+          <Field label="ট্যাগ"><div className="flex gap-4">{TAGS.map((t) => <label key={t} className="flex items-center gap-2"><Checkbox checked={f.tags.includes(t)} onCheckedChange={(v) => setF({ ...f, tags: v ? [...f.tags, t] : f.tags.filter((x) => x !== t) })} />{t}</label>)}</div></Field>
+          <Button onClick={save}>সংরক্ষণ</Button>
+        </div>}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function BasketDialog({ b, onClose }: { b: Basket | null; onClose: () => void }) {
+  const db = useDb();
+  const [f, setF] = useState<Basket | null>(b);
+  if (b && f?.id !== b.id) setF(b);
+  const total = f?.items.reduce((a, i) => a + (db.products.find((p) => p.id === i.productId)?.price ?? 0) * i.qty, 0) ?? 0;
+  return (
+    <Dialog open={!!b} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader><DialogTitle>বাস্কেট</DialogTitle></DialogHeader>
+        {f && <div className="flex flex-col gap-3">
+          <Field label="নাম"><Input value={f.bn} onChange={(e) => setF({ ...f, bn: e.target.value })} /></Field>
+          <Field label="বিবরণ"><Input value={f.desc} onChange={(e) => setF({ ...f, desc: e.target.value })} /></Field>
+          {f.items.map((it, i) => <div key={i} className="flex items-center gap-2"><div className="flex-1"><Pick value={it.productId} onChange={(v) => setF({ ...f, items: f.items.map((x, j) => (j === i ? { ...x, productId: v } : x)) })} options={db.products.map((p) => ({ value: p.id, label: p.bn }))} className="h-9 w-full" /></div><Input className="h-9 w-20" inputMode="numeric" value={it.qty} onChange={(e) => setF({ ...f, items: f.items.map((x, j) => (j === i ? { ...x, qty: Number(normalizeDigits(e.target.value)) || 0 } : x)) })} /><Button size="sm" variant="ghost" onClick={() => setF({ ...f, items: f.items.filter((_, j) => j !== i) })}><Trash2 size={14} /></Button></div>)}
+          <Button variant="outline" size="sm" className="w-fit" onClick={() => setF({ ...f, items: [...f.items, { productId: db.products[0].id, qty: 1 }] })}><Plus size={14} />আইটেম</Button>
+          <p className="text-sm text-muted-foreground">আনুমানিক মোট: {taka(total)}</p>
+          <Button onClick={() => { if (!f.bn.trim() || !f.items.length) return toast.error("নাম ও আইটেম দিন"); upsertBasket(f); toast.success("সংরক্ষিত"); onClose(); }}>সংরক্ষণ</Button>
+        </div>}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default function Products() {
+  const db = useDb();
+  const [p, setP] = useState<Product | null>(null);
+  const [b, setB] = useState<Basket | null>(null);
+  return (
+    <Guard perm="products">
+      <PageTitle>পণ্য ও বাস্কেট</PageTitle>
+      <Tabs defaultValue="products">
+        <TabsList><TabsTrigger value="products">পণ্য ({db.products.length})</TabsTrigger><TabsTrigger value="baskets">প্রি-মেড বাস্কেট ({db.baskets.length})</TabsTrigger></TabsList>
+        <TabsContent value="products" className="mt-4">
+          <Button className="mb-3" onClick={() => setP(blank())}><Plus size={16} />নতুন পণ্য</Button>
+          <div className="overflow-x-auto rounded-xl border bg-card"><Table>
+            <TableHeader><TableRow><TableHead>পণ্য</TableHead><TableHead>ক্যাটাগরি</TableHead><TableHead>সিনোনিম</TableHead><TableHead>ট্যাগ</TableHead><TableHead>আজ চালু</TableHead><TableHead /></TableRow></TableHeader>
+            <TableBody>{db.products.map((x) => <TableRow key={x.id}><TableCell className="font-semibold">{x.emoji} {x.bn}<span className="block text-xs font-normal text-muted-foreground">{x.en} · {x.unit}</span></TableCell><TableCell>{CATEGORIES.find((c) => c.id === x.category)?.bn}</TableCell><TableCell className="text-sm text-muted-foreground">{x.synonyms.join(", ")}</TableCell><TableCell className="text-sm">{x.tags.join(", ")}</TableCell><TableCell><Switch checked={x.active} onCheckedChange={() => toggleProduct(x.id)} /></TableCell><TableCell><Button size="sm" variant="ghost" onClick={() => setP(x)}><Pencil size={15} /></Button></TableCell></TableRow>)}</TableBody>
+          </Table></div>
+        </TabsContent>
+        <TabsContent value="baskets" className="mt-4">
+          <Button className="mb-3" onClick={() => setB({ id: uid("b"), bn: "", desc: "", items: [{ productId: db.products[0].id, qty: 1 }], active: true, editable: true })}><Plus size={16} />নতুন বাস্কেট</Button>
+          <div className="grid gap-3 md:grid-cols-2">{db.baskets.map((x) => <div key={x.id} className="flex items-center gap-3 rounded-xl border bg-card p-4"><div className="flex-1"><p className="font-bold">{x.bn}</p><p className="text-sm text-muted-foreground">{x.desc} · {x.items.length}টি আইটেম</p></div><Switch checked={x.active} onCheckedChange={(v) => upsertBasket({ ...x, active: v })} /><Button size="sm" variant="ghost" onClick={() => setB(x)}><Pencil size={15} /></Button><Button size="sm" variant="ghost" onClick={() => deleteBasket(x.id)}><Trash2 size={15} /></Button></div>)}</div>
+        </TabsContent>
+      </Tabs>
+      <ProductDialog p={p} onClose={() => setP(null)} />
+      <BasketDialog b={b} onClose={() => setB(null)} />
+    </Guard>
+  );
+}

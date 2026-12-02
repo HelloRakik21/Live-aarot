@@ -1,0 +1,31 @@
+import { useSyncExternalStore } from "react";
+import type { Db } from "./types";
+import { makeSeed } from "./seed";
+import { setNumerals } from "./utils";
+
+const KEY = "aarot.db.v1";
+let db: Db = load();
+const subs = new Set<() => void>();
+
+function load(): Db {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const d = JSON.parse(raw) as Db;
+      if (d.v === 1) { setNumerals(d.settings.numerals); return d; }
+    }
+  } catch { /* corrupted storage, reseed */ }
+  const d = makeSeed();
+  localStorage.setItem(KEY, JSON.stringify(d));
+  return d;
+}
+function emit() {
+  setNumerals(db.settings.numerals);
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* quota */ }
+  subs.forEach((f) => f());
+}
+export const getDb = () => db;
+export function update(fn: (d: Db) => void) { const next = structuredClone(db); fn(next); db = next; emit(); }
+export function resetAll() { db = makeSeed(); emit(); }
+export function useDb(): Db { return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => db); }
+window.addEventListener("storage", (e) => { if (e.key === KEY && e.newValue) { db = JSON.parse(e.newValue); setNumerals(db.settings.numerals); subs.forEach((f) => f()); } });
