@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, X } from "lucide-react";
+import { Search, X, type LucideIcon } from "lucide-react";
+import { catIcon } from "@/lib/categoryIcons";
 import { matchProduct } from "@/lib/hooks";
 import { productImage } from "@/lib/productImage";
 import { priceDelta } from "@/lib/rules";
@@ -8,12 +9,10 @@ import { useDb } from "@/lib/store";
 import { CATEGORIES, type Product } from "@/lib/types";
 import { taka } from "@/lib/utils";
 
-const CAT_EMOJI: Record<string, string> = { essential: "🥔", leafy: "🥬", fruit: "🍎", seasonal: "🍆", spice: "🧅" };
-
-function Tile({ emoji, img, label, onClick }: { emoji: string; img?: string; label: string; onClick: () => void }) {
+function Tile({ emoji, icon: Icon, img, label, onClick }: { emoji?: string; icon?: LucideIcon; img?: string; label: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="group flex w-24 shrink-0 flex-col items-center gap-1.5 text-center">
-      <span className="grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-xl border bg-muted text-4xl transition group-hover:bg-accent">{img ? <img src={img} alt="" className="h-full w-full object-cover" /> : emoji}</span>
+      <span className="grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-xl border bg-muted text-4xl transition group-hover:bg-accent">{img ? <img src={img} alt="" className="h-full w-full object-cover" /> : Icon ? <Icon size={30} className="text-primary" /> : emoji}</span>
       <span className="line-clamp-2 text-[13px] font-semibold leading-tight">{label}</span>
     </button>
   );
@@ -69,7 +68,7 @@ export function SearchBox() {
                 {shelf("দাম কমেছে", drops)}
                 <section>
                   <h3 className="mb-2 text-lg font-bold">ক্যাটাগরি</h3>
-                  <div className="flex flex-wrap gap-x-2 gap-y-4">{CATEGORIES.map((c) => <Tile key={c.id} emoji={CAT_EMOJI[c.id]} label={c.bn} onClick={() => goCat(c.id)} />)}</div>
+                  <div className="flex flex-wrap gap-x-2 gap-y-4">{CATEGORIES.map((c) => <Tile key={c.id} icon={catIcon(c.id)} label={c.bn} onClick={() => goCat(c.id)} />)}</div>
                 </section>
               </div>
             )}

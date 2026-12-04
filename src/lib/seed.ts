@@ -10,6 +10,7 @@ const areas: Area[] = [
   { id: "adabor", bn: "আদাবর", en: "Adabor", aliases: ["adabor"], active: true, charge: 0 },
   { id: "shyamoli", bn: "শ্যামলী", en: "Shyamoli", aliases: ["শ্যামলি", "shyamoli", "shamoli"], active: true, charge: 0 },
   { id: "rayerbazar", bn: "রায়ের বাজার", en: "Rayer Bazar", aliases: ["রায়েরবাজার", "rayerbazar", "rayer bazar"], active: true, charge: 0 },
+  { id: "jigatola", bn: "জিগাতলা", en: "Jigatola", aliases: ["জিগাতলা", "jigatola", "zigatola"], active: true, charge: 0 },
 ];
 
 type P = [string, string, string, string[], CategoryId, string, number, number, string, string[], number?];

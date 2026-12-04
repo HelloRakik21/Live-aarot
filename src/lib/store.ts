@@ -12,7 +12,12 @@ function load(): Db {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const d = JSON.parse(raw) as Db;
-      if (d.v === 1) { setNumerals(d.settings.numerals); return d; }
+      if (d.v === 1) {
+        // Older saved data: add any newly shipped delivery areas without touching existing ones.
+        const have = new Set(d.areas.map((a) => a.id));
+        d.areas.push(...makeSeed().areas.filter((a) => !have.has(a.id)));
+        setNumerals(d.settings.numerals); return d;
+      }
     }
   } catch { /* corrupted storage, reseed */ }
   const d = makeSeed();
