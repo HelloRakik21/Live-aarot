@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, MapPin, Phone, Search, ShoppingBasket, User as UserIcon } from "lucide-react";
+import { Bell, MapPin, Phone, ShoppingBasket, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -10,7 +10,10 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Toaster } from "@/components/ui/sonner";
 import { AreaPicker } from "./AreaPicker";
 import { CartPanel } from "./CartPanel";
+import logo from "@/assets/logo.png";
 import { OrderingBanner } from "./OrderingBanner";
+import { SearchBox } from "./SearchBox";
+import { Sidebar } from "./Sidebar";
 import { logout, markNotifsRead, runReminders } from "@/lib/actions";
 import { useCart, useCustomer } from "@/lib/hooks";
 import { CATEGORIES } from "@/lib/types";
@@ -51,7 +54,6 @@ export default function Layout() {
   const loc = useLocation();
   const [cartOpen, setCartOpen] = useState(false);
   const [areaOpen, setAreaOpen] = useState(false);
-  const [q, setQ] = useState("");
   const area = db.areas.find((a) => a.id === db.device.areaId);
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   useEffect(() => { runReminders(); const t = setInterval(runReminders, 30000); return () => clearInterval(t); }, [db.device.phone]);
@@ -61,17 +63,14 @@ export default function Layout() {
     <div className="flex min-h-screen flex-col pb-20 md:pb-0" key={db.settings.numerals}>
       <OrderingBanner topBar />
       <header className="sticky top-0 z-20 border-b bg-card">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
-          <Link to="/" className="text-3xl font-bold text-primary">আড়ত</Link>
-          <button onClick={() => setAreaOpen(true)} className="hidden items-center gap-2 text-left sm:flex" aria-label="এলাকা বদলান">
+        <div className="flex items-center gap-4 px-4 py-2 sm:px-6">
+          <Link to="/" aria-label="live আড়ত" className="shrink-0 lg:w-48"><img src={logo} alt="live আড়ত" className="h-14 w-auto" /></Link>
+          <SearchBox />
+          <button onClick={() => setAreaOpen(true)} className="hidden shrink-0 items-center gap-2 text-left sm:flex" aria-label="এলাকা বদলান">
             <MapPin size={18} className="text-primary" />
             <span className="leading-tight"><span className="block text-[11px] text-muted-foreground">ডেলিভারি এলাকা</span><span className="block text-sm font-bold">{area ? area.bn : "বাছাই করুন"}</span></span>
           </button>
-          <form className="relative mx-2 hidden flex-1 md:block" onSubmit={(e) => { e.preventDefault(); nav(`/products${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`); }}>
-            <Search className="absolute left-3.5 top-3 text-muted-foreground" size={18} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="সবজি খুঁজুন — বেগুন, বাইগন, কদু…" className="h-11 w-full rounded-full bg-muted pl-10 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-ring" />
-          </form>
-          <div className="ml-auto flex items-center gap-1.5 md:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-0">
             <button onClick={() => setAreaOpen(true)} className="flex items-center gap-1 rounded-full bg-secondary px-3 py-2 text-sm font-semibold text-primary sm:hidden"><MapPin size={14} />{area ? area.bn : "এলাকা"}</button>
             <Bell_ />
             {user ? (
@@ -91,16 +90,11 @@ export default function Layout() {
             </button>
           </div>
         </div>
-        <nav className="mx-auto hidden max-w-6xl items-center gap-1 px-4 pb-2 sm:px-6 md:flex">
-          <NavLink to="/products" end className={link}>সব সবজি</NavLink>
-          {CATEGORIES.map((c) => <Link key={c.id} to={`/products?cat=${c.id}`} className="rounded-lg px-3 py-2 text-[15px] hover:bg-secondary">{c.bn}</Link>)}
-          <span className="ml-auto flex items-center gap-1">
-            {user && <NavLink to="/orders" className={link}>আমার অর্ডার</NavLink>}
-            <NavLink to="/help" className={link}>সাহায্য</NavLink>
-          </span>
-        </nav>
       </header>
-      <motion.div key={loc.pathname} className="flex-1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}><Outlet /></motion.div>
+      <div className="flex flex-1">
+        {(loc.pathname === "/" || loc.pathname === "/products") && <Sidebar />}
+        <motion.div key={loc.pathname} className="min-w-0 flex-1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}><Outlet /></motion.div>
+      </div>
       <footer className="mt-16 border-t bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-6">
           <p>© আড়ত — টাটকা সবজি, সকালে দরজায়</p>

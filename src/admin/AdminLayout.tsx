@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useNavigate } from "react-router-dom";
 import { BarChart3, Boxes, ClipboardList, Home, LayoutDashboard, LogOut, MapPin, Menu, MessageSquareWarning, Package, Settings, ShoppingBag, Tag, Truck, Users, UserCog, Warehouse } from "lucide-react";
+import logo from "@/assets/logo.png";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
@@ -11,21 +12,21 @@ import { useDb } from "@/lib/store";
 import { ROLE_LABEL } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export const NAV: { to: string; label: string; icon: typeof Home; perm: Perm; end?: boolean }[] = [
-  { to: "/admin", label: "আজকের দিন", icon: LayoutDashboard, perm: "dashboard", end: true },
-  { to: "/admin/prices", label: "দাম", icon: Tag, perm: "prices" },
-  { to: "/admin/products", label: "পণ্য ও বাস্কেট", icon: Package, perm: "products" },
-  { to: "/admin/procurement", label: "ক্রয় তালিকা", icon: ShoppingBag, perm: "procurement" },
-  { to: "/admin/packing", label: "প্যাকিং ও ডেলিভারি", icon: Truck, perm: "packing" },
-  { to: "/admin/orders", label: "অর্ডার", icon: ClipboardList, perm: "orders" },
-  { to: "/admin/complaints", label: "অভিযোগ ও রিফান্ড", icon: MessageSquareWarning, perm: "complaints" },
-  { to: "/admin/stock", label: "স্টক", icon: Warehouse, perm: "stock" },
-  { to: "/admin/areas", label: "এলাকা", icon: MapPin, perm: "areas" },
-  { to: "/admin/leads", label: "লিড/ওয়েটলিস্ট", icon: Users, perm: "leads" },
-  { to: "/admin/reports", label: "রিপোর্ট", icon: BarChart3, perm: "reports" },
-  { to: "/admin/settings", label: "সেটিংস", icon: Settings, perm: "settings" },
-  { to: "/admin/staff", label: "রোল ও অডিট", icon: UserCog, perm: "staff" },
-  { to: "/rider", label: "রাইডার প্যানেল", icon: Boxes, perm: "rider" },
+export const NAV: { to: string; label: string; icon: typeof Home; perm: Perm; group: string; end?: boolean }[] = [
+  { to: "/admin", label: "আজকের দিন", icon: LayoutDashboard, perm: "dashboard", group: "আজকের কাজ", end: true },
+  { to: "/admin/orders", label: "অর্ডার", icon: ClipboardList, perm: "orders", group: "আজকের কাজ" },
+  { to: "/admin/packing", label: "প্যাকিং ও ডেলিভারি", icon: Truck, perm: "packing", group: "আজকের কাজ" },
+  { to: "/admin/procurement", label: "ক্রয় তালিকা", icon: ShoppingBag, perm: "procurement", group: "আজকের কাজ" },
+  { to: "/admin/prices", label: "দাম", icon: Tag, perm: "prices", group: "ক্যাটালগ" },
+  { to: "/admin/products", label: "পণ্য ও বাস্কেট", icon: Package, perm: "products", group: "ক্যাটালগ" },
+  { to: "/admin/stock", label: "স্টক", icon: Warehouse, perm: "stock", group: "ক্যাটালগ" },
+  { to: "/admin/complaints", label: "অভিযোগ ও রিফান্ড", icon: MessageSquareWarning, perm: "complaints", group: "গ্রাহক" },
+  { to: "/admin/leads", label: "লিড/ওয়েটলিস্ট", icon: Users, perm: "leads", group: "গ্রাহক" },
+  { to: "/admin/areas", label: "এলাকা", icon: MapPin, perm: "areas", group: "গ্রাহক" },
+  { to: "/admin/reports", label: "রিপোর্ট", icon: BarChart3, perm: "reports", group: "সিস্টেম" },
+  { to: "/admin/settings", label: "সেটিংস", icon: Settings, perm: "settings", group: "সিস্টেম" },
+  { to: "/admin/staff", label: "রোল ও অডিট", icon: UserCog, perm: "staff", group: "সিস্টেম" },
+  { to: "/rider", label: "রাইডার প্যানেল", icon: Boxes, perm: "rider", group: "সিস্টেম" },
 ];
 
 export default function AdminLayout() {
@@ -35,31 +36,43 @@ export default function AdminLayout() {
   const [open, setOpen] = useState(false);
   if (!staff) return <Navigate to="/admin/login" replace />;
   const items = NAV.filter((n) => can(staff.role, n.perm) && (n.perm !== "stock" || db.settings.orderMode === "stock"));
+  const groups = [...new Set(items.map((n) => n.group))];
   const links = (
-    <nav className="flex flex-col gap-1">
-      {items.map((n) => (
-        <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)} className={({ isActive }) => cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px]", isActive ? "bg-primary font-bold text-primary-foreground" : "hover:bg-accent")}>
-          <n.icon size={18} />{n.label}
-        </NavLink>
+    <nav className="flex flex-col gap-5">
+      {groups.map((g) => (
+        <div key={g} className="flex flex-col gap-0.5">
+          <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-white/50">{g}</p>
+          {items.filter((n) => n.group === g).map((n) => (
+            <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)} className={({ isActive }) => cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px] transition-colors", isActive ? "bg-white/15 font-semibold text-white" : "text-white/75 hover:bg-white/10 hover:text-white")}>
+              <n.icon size={17} />{n.label}
+            </NavLink>
+          ))}
+        </div>
       ))}
     </nav>
   );
+  const brand = <Link to="/admin" className="flex items-center gap-2.5 px-2"><span className="grid h-10 w-12 place-items-center rounded-lg bg-white p-1"><img src={logo} alt="live আড়ত" className="h-full w-auto" /></span><span className="leading-tight"><span className="block text-[15px] font-bold text-white">অ্যাডমিন</span><span className="block text-[11px] text-white/60">live আড়ত</span></span></Link>;
+  const who = <div className="hidden items-center gap-2 text-sm sm:flex"><span className="grid h-8 w-8 place-items-center rounded-full bg-secondary font-bold text-foreground">{staff.name.slice(0, 1)}</span><span className="leading-tight"><span className="block font-semibold">{staff.name}</span><span className="block text-[11px] text-muted-foreground">{ROLE_LABEL[staff.role!]}</span></span></div>;
   return (
-    <div className="min-h-screen bg-muted/40">
-      <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b bg-card px-4 py-3 lg:hidden">
-        <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label="মেনু"><Menu /></Button>
-        <span className="text-xl font-bold text-primary">আড়ত অ্যাডমিন</span>
-        <span className="ml-auto text-sm text-muted-foreground">{staff.name}</span>
-      </header>
-      <Sheet open={open} onOpenChange={setOpen}><SheetContent side="left" className="w-72"><SheetHeader><SheetTitle>আড়ত অ্যাডমিন</SheetTitle></SheetHeader><div className="px-3">{links}</div></SheetContent></Sheet>
+    <div className="min-h-screen bg-muted">
+      <Sheet open={open} onOpenChange={setOpen}><SheetContent side="left" className="w-72 border-0 bg-fresh p-0 text-white [&>button]:text-white"><SheetHeader className="p-4 pb-2"><SheetTitle className="sr-only">অ্যাডমিন মেনু</SheetTitle>{brand}</SheetHeader><div className="overflow-y-auto px-3 pb-6">{links}</div></SheetContent></Sheet>
       <div className="flex">
-        <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-4 border-r bg-card p-4 lg:flex">
-          <Link to="/admin" className="px-3 text-2xl font-bold text-primary">আড়ত অ্যাডমিন</Link>
-          <div className="flex-1 overflow-y-auto">{links}</div>
-          <div className="rounded-lg bg-secondary p-3 text-sm"><p className="font-bold">{staff.name}</p><p className="text-muted-foreground">{ROLE_LABEL[staff.role!]}</p></div>
-          <div className="flex gap-2"><Button variant="outline" size="sm" asChild className="flex-1"><Link to="/"><Home size={14} />সাইট</Link></Button><Button variant="outline" size="sm" className="flex-1" onClick={() => { staffLogout(); nav("/admin/login"); }}><LogOut size={14} />লগআউট</Button></div>
+        <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 bg-fresh p-4 lg:flex">
+          {brand}
+          <div className="-mr-2 flex-1 overflow-y-auto pr-2">{links}</div>
         </aside>
-        <main className="min-w-0 flex-1 p-4 lg:p-8"><div className="mx-auto max-w-6xl"><Outlet /></div></main>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b bg-card px-4 py-2.5 lg:px-8">
+            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="মেনু"><Menu /></Button>
+            <span className="text-lg font-bold lg:hidden">অ্যাডমিন</span>
+            <div className="ml-auto flex items-center gap-3">
+              {who}
+              <Button variant="outline" size="sm" asChild><Link to="/"><Home size={14} />সাইট দেখুন</Link></Button>
+              <Button variant="outline" size="sm" onClick={() => { staffLogout(); nav("/admin/login"); }}><LogOut size={14} />লগআউট</Button>
+            </div>
+          </header>
+          <main className="min-w-0 flex-1 p-4 lg:p-8"><div className="mx-auto max-w-[1400px]"><Outlet /></div></main>
+        </div>
       </div>
       <Toaster position="top-center" />
     </div>
@@ -71,6 +84,6 @@ export function Guard({ perm, children }: { perm: Perm; children: React.ReactNod
   if (!can(staff?.role, perm)) return <div className="rounded-xl border bg-card p-10 text-center text-muted-foreground">এই পেজ দেখার অনুমতি আপনার রোলে নেই।</div>;
   return <>{children}</>;
 }
-export function PageTitle({ children, actions }: { children: React.ReactNode; actions?: React.ReactNode }) {
-  return <div className="mb-5 flex flex-wrap items-center gap-3"><h1 className="text-2xl font-bold text-primary lg:text-3xl">{children}</h1><div className="ml-auto flex flex-wrap gap-2 no-print">{actions}</div></div>;
+export function PageTitle({ children, actions, sub }: { children: React.ReactNode; actions?: React.ReactNode; sub?: React.ReactNode }) {
+  return <div className="mb-6 flex flex-wrap items-end gap-3"><div><h1 className="text-2xl font-bold lg:text-[28px]">{children}</h1>{sub && <p className="mt-1 text-sm text-muted-foreground">{sub}</p>}</div><div className="ml-auto flex flex-wrap gap-2 no-print">{actions}</div></div>;
 }

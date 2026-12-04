@@ -2,28 +2,28 @@
 
 /* Aarot tokens (Figma "Aarot-2.0-Design-System" থেকে) mapped to shadcn variables */
 :root {
-  --background: #FBFAF6;
-  --foreground: #1C2320;
+  --background: #FFFFFF;
+  --foreground: #343538;
   --card: #FFFFFF;
   --card-foreground: #1C2320;
-  --primary: #19452E;
+  --primary: #0B8A0B;
   --primary-foreground: #FFFFFF;
-  --secondary: #EAF5EC;
-  --secondary-foreground: #19452E;
-  --muted: #F3F6F4;
+  --secondary: #FAF1E5;
+  --secondary-foreground: #343538;
+  --muted: #F6F7F8;
   --muted-foreground: #5B6661;
-  --accent: #EAF5EC;
-  --accent-foreground: #19452E;
+  --accent: #F2F3F4;
+  --accent-foreground: #343538;
   --destructive: #C62828;
-  --border: #E3E8E4;
-  --input: #CBD5CF;
-  --ring: #19452E;
-  --cta: #FFD23F;
+  --border: #E8E9EB;
+  --input: #C7C8CD;
+  --ring: #0B8A0B;
+  --cta: #FFE24A;
   --cta-foreground: #1C2320;
   --popover: #FFFFFF;
   --popover-foreground: #1C2320;
-  --primary-hover: #123620;
-  --fresh: #3E9B4F;
+  --primary-hover: #087308;
+  --fresh: #003D29;
   --success: #2E7D32;
   --warning: #F9A825;
   --warning-soft: #FFF6D6;

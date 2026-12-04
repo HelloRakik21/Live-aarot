@@ -28,24 +28,14 @@ export default function Products() {
   const baskets = db.baskets.filter((b) => b.active);
   const tabs = [{ id: "all", bn: "সব" }, ...CATEGORIES, ...(db.settings.features.baskets && baskets.length ? [{ id: "baskets", bn: "প্রি-মেড বাস্কেট" }] : [])];
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <section className="mb-8 overflow-hidden rounded-3xl bg-primary">
-        <div className="grid items-center gap-4 p-6 sm:p-10 md:grid-cols-[1fr_auto]">
-          <div className="flex flex-col items-start gap-4">
-            <h1 className="text-3xl font-bold leading-tight text-white sm:text-5xl">আজ রাতে অর্ডার করুন,<br />কাল সকালে <span className="text-cta">টাটকা সবজি</span> পান</h1>
-            <p className="max-w-md text-secondary">বাজার থেকে কিনে সরাসরি আপনার দরজায়। টাকা দেবেন ডেলিভারির সময় — নগদ বা বিকাশে।</p>
-            <Button variant="cta" asChild><Link to="/help">কীভাবে কাজ করে <ArrowRight size={16} /></Link></Button>
-          </div>
-          <div className="hidden grid-cols-3 gap-2 text-6xl leading-none md:grid" aria-hidden>{["🍅", "🥕", "🍆", "🥦", "🌶️", "🥔"].map((e) => <span key={e}>{e}</span>)}</div>
-        </div>
-      </section>
+    <main className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">{q ? `"${q}" খুঁজে পাওয়া গেছে` : "সব সবজি"}</h2>
+        <h1 className="text-3xl font-bold">{q ? `"${q}" খুঁজে পাওয়া গেছে` : (CATEGORIES.find((c) => c.id === cat)?.bn ?? "সব সবজি")}</h1>
         <div className="w-44"><Pick className="h-10 w-full rounded-full" value={sort} onChange={setSort} options={[{ value: "default", label: "সাজান: ডিফল্ট" }, { value: "low", label: "দাম: কম → বেশি" }, { value: "high", label: "দাম: বেশি → কম" }, { value: "name", label: "নাম অনুযায়ী" }]} /></div>
       </div>
       <div className="relative mb-4 md:hidden"><Search className="absolute left-3.5 top-3 text-muted-foreground" size={18} /><Input className="rounded-full bg-muted pl-10" placeholder="সবজি খুঁজুন — বেগুন / বাইগন / কদু" value={q} onChange={(e) => set("q", e.target.value)} /></div>
-      <div className="mb-3 flex gap-2 overflow-x-auto pb-1">{tabs.map((t) => <Button key={t.id} size="sm" variant={cat === t.id ? "default" : "outline"} className="shrink-0 rounded-full" onClick={() => set("cat", t.id === "all" ? "" : t.id)}>{t.bn}</Button>)}</div>
-      {cat !== "baskets" && <div className="mb-6 flex flex-wrap gap-2">{TAGS.map((t) => <button key={t} onClick={() => set("tag", tag === t ? "" : t)} className={cn("rounded-full border px-3 py-1 text-sm", tag === t ? "border-primary bg-secondary font-bold text-primary" : "bg-card")}>{t}</button>)}</div>}
+      <div className="mb-3 flex gap-2 overflow-x-auto pb-1 lg:hidden">{tabs.map((t) => <Button key={t.id} size="sm" variant={cat === t.id || (t.id === "all" && !cat) ? "default" : "outline"} className="shrink-0 rounded-full" onClick={() => set("cat", t.id === "all" ? "" : t.id)}>{t.bn}</Button>)}</div>
+      {cat !== "baskets" && <div className="mb-6 flex flex-wrap gap-2">{TAGS.map((t) => <button key={t} onClick={() => set("tag", tag === t ? "" : t)} className={cn("rounded-full border px-3 py-1 text-sm", tag === t ? "border-foreground bg-foreground font-semibold text-white" : "bg-card hover:bg-accent")}>{t}</button>)}</div>}
       {cat === "baskets" ? (
         <div className="grid gap-4 md:grid-cols-2">
           {baskets.map((b) => {
@@ -62,7 +52,7 @@ export default function Products() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">{list.map((p, i) => <ProductCard key={p.id} p={p} i={i} />)}</div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 xl:grid-cols-4">{list.map((p, i) => <ProductCard key={p.id} p={p} i={i} />)}</div>
           {list.length === 0 && <p className="py-16 text-center text-muted-foreground">কোনো সবজি পাওয়া যায়নি।</p>}
         </>
       )}
