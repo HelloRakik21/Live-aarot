@@ -3,6 +3,7 @@ import { Bell, Minus, Plus, TrendingDown, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { cartAdd, cartSub, submitLead } from "@/lib/actions";
 import { useOrdering } from "@/lib/hooks";
+import { productImage } from "@/lib/productImage";
 import { priceDelta } from "@/lib/rules";
 import { useDb } from "@/lib/store";
 import type { Product } from "@/lib/types";
@@ -15,11 +16,12 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
   const soldOut = db.settings.orderMode === "stock" && (p.stock ?? 0) <= 0;
   const delta = priceDelta(p);
   const phone = db.device.phone;
+  const img = productImage(p.id);
   const tag = p.tags.find((t) => t !== "মৌসুমি"); // "মৌসুমি" chip is hidden on cards
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(i, 8) * 0.03 }} className={cn("group flex flex-col gap-1", soldOut && "opacity-70")}>
       <div className="relative grid aspect-square place-items-center overflow-hidden rounded-xl border bg-muted text-7xl sm:text-8xl">
-        <motion.span aria-hidden whileHover={{ scale: 1.08 }} transition={{ type: "spring", stiffness: 300 }}>{p.emoji}</motion.span>
+        {img ? <motion.img src={img} alt={p.bn} loading="lazy" className="h-full w-full object-cover" whileHover={{ scale: 1.05 }} transition={{ type: "spring", stiffness: 300 }} /> : <motion.span aria-hidden whileHover={{ scale: 1.08 }} transition={{ type: "spring", stiffness: 300 }}>{p.emoji}</motion.span>}
         <div className="absolute right-2 top-2">
           {soldOut ? (
             <button className="grid h-9 w-9 place-items-center rounded-full border bg-white shadow" aria-label="স্টকে এলে জানান" onClick={() => { const r = submitLead({ contact: phone || "", areaName: "", consent: !!phone, kind: "restock", note: p.bn }); r.ok ? toast.success("স্টকে এলে জানাব") : toast.error("লগইন করে আবার চেষ্টা করুন"); }}><Bell size={16} /></button>

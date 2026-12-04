@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import { matchProduct } from "@/lib/hooks";
+import { productImage } from "@/lib/productImage";
 import { priceDelta } from "@/lib/rules";
 import { useDb } from "@/lib/store";
 import { CATEGORIES, type Product } from "@/lib/types";
@@ -9,10 +10,10 @@ import { taka } from "@/lib/utils";
 
 const CAT_EMOJI: Record<string, string> = { essential: "🥔", leafy: "🥬", fruit: "🍎", seasonal: "🍆", spice: "🧅" };
 
-function Tile({ emoji, label, onClick }: { emoji: string; label: string; onClick: () => void }) {
+function Tile({ emoji, img, label, onClick }: { emoji: string; img?: string; label: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="group flex w-24 shrink-0 flex-col items-center gap-1.5 text-center">
-      <span className="grid h-[72px] w-[72px] place-items-center rounded-xl border bg-muted text-4xl transition group-hover:bg-accent">{emoji}</span>
+      <span className="grid h-[72px] w-[72px] place-items-center overflow-hidden rounded-xl border bg-muted text-4xl transition group-hover:bg-accent">{img ? <img src={img} alt="" className="h-full w-full object-cover" /> : emoji}</span>
       <span className="line-clamp-2 text-[13px] font-semibold leading-tight">{label}</span>
     </button>
   );
@@ -40,7 +41,7 @@ export function SearchBox() {
   const shelf = (title: string, items: Product[]) => items.length > 0 && (
     <section>
       <h3 className="mb-2 text-lg font-bold">{title}</h3>
-      <div className="flex flex-wrap gap-x-2 gap-y-4">{items.map((p) => <Tile key={p.id} emoji={p.emoji} label={p.bn} onClick={() => go(p.bn)} />)}</div>
+      <div className="flex flex-wrap gap-x-2 gap-y-4">{items.map((p) => <Tile key={p.id} emoji={p.emoji} img={productImage(p.id)} label={p.bn} onClick={() => go(p.bn)} />)}</div>
     </section>
   );
   return (
@@ -56,7 +57,7 @@ export function SearchBox() {
               hits.length ? (
                 <ul>{hits.map((p) => (
                   <li key={p.id}><button type="button" onClick={() => go(p.bn)} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-accent">
-                    <span className="grid h-12 w-12 place-items-center rounded-lg border bg-muted text-2xl">{p.emoji}</span>
+                    <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-lg border bg-muted text-2xl">{productImage(p.id) ? <img src={productImage(p.id)} alt="" className="h-full w-full object-cover" /> : p.emoji}</span>
                     <span className="flex-1"><span className="block font-semibold">{p.bn}</span><span className="block text-xs text-muted-foreground">{p.unit} · {p.en}</span></span>
                     <span className="font-bold">~{taka(p.price)}</span>
                   </button></li>
