@@ -40,7 +40,15 @@ export default function Home() {
             </div>
             <p className="text-sm text-secondary">ডেলিভারি এলাকা: {db.areas.filter((a) => a.active).map((a) => a.bn).join(" · ")}</p>
           </div>
-          <div className="grid grid-cols-4 gap-3 rounded-3xl bg-fresh p-6 text-5xl sm:text-6xl">{["🥔", "🍅", "🧅", "🥕", "🍆", "🌿", "🥒", "🌶️"].map((e) => <span key={e} className="grid place-items-center">{e}</span>)}</div>
+          <div className="overflow-hidden rounded-3xl bg-fresh">
+            <iframe
+              title="ডেলিভারি এলাকার ম্যাপ"
+              className="h-72 w-full border-0 sm:h-80 lg:h-full lg:min-h-80"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=90.340%2C23.725%2C90.390%2C23.785&layer=mapnik&marker=23.7560%2C90.3650"
+            />
+          </div>
         </div>
       </section>
 
