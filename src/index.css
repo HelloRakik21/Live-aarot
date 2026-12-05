@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /* Aarot tokens (Figma "Aarot-2.0-Design-System" থেকে) mapped to shadcn variables */
 :root {

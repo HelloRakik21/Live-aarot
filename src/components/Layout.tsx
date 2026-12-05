@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Facebook, Globe, MapPin, Phone, ShoppingBasket, User as UserIcon } from "lucide-react";
+import { Bell, Facebook, Globe, MapPin, Menu, Phone, ShoppingBasket, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -15,7 +15,8 @@ import payBkash from "@/assets/pay-bkash.png";
 import payNagad from "@/assets/pay-nagad.png";
 import { OrderingBanner } from "./OrderingBanner";
 import { SearchBox } from "./SearchBox";
-import { Sidebar } from "./Sidebar";
+import { TrackOrder } from "./TrackOrder";
+import { Sidebar, SidebarNav } from "./Sidebar";
 import { logout, markNotifsRead, runReminders, selectArea } from "@/lib/actions";
 import { useCart, useCustomer } from "@/lib/hooks";
 import { CATEGORIES } from "@/lib/types";
@@ -56,6 +57,7 @@ export default function Layout() {
   const loc = useLocation();
   const [cartOpen, setCartOpen] = useState(false);
   const [areaOpen, setAreaOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const area = db.areas.find((a) => a.id === db.device.areaId);
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   useEffect(() => { runReminders(); const t = setInterval(runReminders, 30000); return () => clearInterval(t); }, [db.device.phone]);
@@ -65,7 +67,8 @@ export default function Layout() {
     <div className="flex min-h-screen flex-col pb-20 md:pb-0" key={db.settings.numerals}>
       <OrderingBanner topBar />
       <header className="sticky top-0 z-20 border-b bg-card">
-        <div className="flex items-center gap-4 px-4 py-2 sm:px-6">
+        <div className="flex items-center gap-2 px-4 py-2 sm:gap-4 sm:px-6">
+          <Button variant="ghost" size="icon" className="-ml-2 shrink-0 lg:hidden" aria-label="মেনু" onClick={() => setMenuOpen(true)}><Menu size={22} /></Button>
           <Link to="/" aria-label="live আড়ত" className="shrink-0 lg:w-48"><img src={logo} alt="live আড়ত" className="h-14 w-auto" /></Link>
           <SearchBox />
           <button onClick={() => setAreaOpen(true)} className="hidden shrink-0 items-center gap-2 text-left sm:flex" aria-label="এলাকা বদলান">
@@ -74,6 +77,7 @@ export default function Layout() {
           </button>
           <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-0">
             <button onClick={() => setAreaOpen(true)} className="flex items-center gap-1 rounded-full bg-secondary px-3 py-2 text-sm font-semibold text-primary sm:hidden"><MapPin size={14} />{area ? area.bn : "এলাকা"}</button>
+            <TrackOrder />
             <Bell_ />
             {user ? (
               <DropdownMenu>
@@ -154,6 +158,12 @@ export default function Layout() {
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader><SheetTitle>আপনার কার্ট</SheetTitle><SheetDescription>লগইন ছাড়াই কার্টে যোগ করা যায়।</SheetDescription></SheetHeader>
           <div className="px-4 pb-6"><CartPanel onNavigate={() => setCartOpen(false)} /></div>
+        </SheetContent>
+      </Sheet>
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="w-72 overflow-y-auto">
+          <SheetHeader><SheetTitle>মেনু</SheetTitle><SheetDescription className="sr-only">পেজ ও ক্যাটাগরির তালিকা</SheetDescription></SheetHeader>
+          <div className="flex flex-col gap-1 px-3 pb-6"><SidebarNav onNavigate={() => setMenuOpen(false)} /></div>
         </SheetContent>
       </Sheet>
       <AreaPicker open={areaOpen} onOpenChange={setAreaOpen} />
