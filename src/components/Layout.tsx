@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, MapPin, Phone, ShoppingBasket, User as UserIcon } from "lucide-react";
+import { Bell, Facebook, Globe, MapPin, Phone, ShoppingBasket, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -11,10 +11,12 @@ import { Toaster } from "@/components/ui/sonner";
 import { AreaPicker } from "./AreaPicker";
 import { CartPanel } from "./CartPanel";
 import logo from "@/assets/logo.png";
+import payBkash from "@/assets/pay-bkash.png";
+import payNagad from "@/assets/pay-nagad.png";
 import { OrderingBanner } from "./OrderingBanner";
 import { SearchBox } from "./SearchBox";
 import { Sidebar } from "./Sidebar";
-import { logout, markNotifsRead, runReminders } from "@/lib/actions";
+import { logout, markNotifsRead, runReminders, selectArea } from "@/lib/actions";
 import { useCart, useCustomer } from "@/lib/hooks";
 import { CATEGORIES } from "@/lib/types";
 import { useDb } from "@/lib/store";
@@ -96,10 +98,49 @@ export default function Layout() {
         <motion.div key={loc.pathname} className="min-w-0 flex-1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}><Outlet /></motion.div>
       </div>
       <footer className="mt-16 border-t bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-6">
-          <p>© আড়ত — টাটকা সবজি, সকালে দরজায়</p>
-          <div className="flex gap-4"><Link to="/help">কীভাবে কাজ করে</Link><Link to="/help#faq">প্রশ্নোত্তর</Link><Link to="/admin" className="opacity-60">অ্যাডমিন</Link></div>
-          <a href={`tel:${db.settings.supportPhone}`} className="flex items-center gap-1.5 font-semibold text-primary"><Phone size={15} />{toBn(db.settings.supportPhone)}</a>
+        <div className="mx-auto max-w-[1240px] px-4 pb-6 pt-12 sm:px-6">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
+            <div className="flex flex-col gap-4">
+              <Link to="/" aria-label="live আড়ত"><img src={logo} alt="live আড়ত" className="h-14 w-auto" /></Link>
+              <p className="max-w-xs text-[15px] leading-relaxed text-muted-foreground">আগের দিন অর্ডার করুন। আমরা সকালে বাজার থেকে কিনে আপনার দরজায় পৌঁছে দিই।</p>
+              <div className="flex flex-col gap-2.5 text-[15px]">
+                <p className="flex items-center gap-2.5"><MapPin size={18} className="text-muted-foreground" />ধানমন্ডি, ঢাকা, বাংলাদেশ</p>
+                <a href={`tel:${db.settings.supportPhone}`} className="flex items-center gap-2.5 font-semibold text-primary"><Phone size={18} />{toBn(db.settings.supportPhone)}</a>
+                <a href="https://aarot.live" className="flex items-center gap-2.5 text-muted-foreground hover:text-foreground"><Globe size={18} />aarot.live</a>
+              </div>
+              <a href="https://www.facebook.com/live.aarot" target="_blank" rel="noopener noreferrer" aria-label="ফেসবুক পেজ" className="grid h-10 w-10 place-items-center rounded-full bg-secondary text-primary hover:bg-accent"><Facebook size={18} /></a>
+            </div>
+            <nav aria-label="তথ্য" className="flex flex-col gap-2.5 text-[15px]">
+              <h3 className="mb-1 text-lg font-bold">তথ্য</h3>
+              <Link to="/help" className="text-muted-foreground hover:text-foreground">কীভাবে কাজ করে</Link>
+              <Link to="/help#faq" className="text-muted-foreground hover:text-foreground">প্রশ্নোত্তর</Link>
+              <Link to="/orders" className="text-muted-foreground hover:text-foreground">আমার অর্ডার</Link>
+              <Link to="/account" className="text-muted-foreground hover:text-foreground">ঠিকানা ও সেটিংস</Link>
+            </nav>
+            <nav aria-label="ক্যাটাগরি" className="flex flex-col gap-2.5 text-[15px]">
+              <h3 className="mb-1 text-lg font-bold">সবজি দেখুন</h3>
+              <Link to="/products" className="text-muted-foreground hover:text-foreground">সব সবজি</Link>
+              {CATEGORIES.map((c) => <Link key={c.id} to={`/products?cat=${c.id}`} className="text-muted-foreground hover:text-foreground">{c.bn}</Link>)}
+            </nav>
+            <nav aria-label="ডেলিভারি এলাকা" className="flex flex-col gap-2.5 text-[15px]">
+              <h3 className="mb-1 text-lg font-bold">ডেলিভারি এলাকা</h3>
+              {db.areas.filter((a) => a.active).map((a) => <button key={a.id} type="button" onClick={() => { selectArea(a.id); nav("/products"); }} className="w-fit text-left text-muted-foreground hover:text-foreground">{a.bn}</button>)}
+            </nav>
+            <nav aria-label="সহায়তা" className="flex flex-col gap-2.5 text-[15px]">
+              <h3 className="mb-1 text-lg font-bold">সহায়তা</h3>
+              <a href={`tel:${db.settings.supportPhone}`} className="text-muted-foreground hover:text-foreground">ফোনে কথা বলুন</a>
+              <Link to="/help#faq" className="text-muted-foreground hover:text-foreground">অভিযোগ ও রিফান্ড</Link>
+              <Link to="/admin" className="text-muted-foreground opacity-70 hover:text-foreground">অ্যাডমিন</Link>
+            </nav>
+          </div>
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6 text-sm text-muted-foreground">
+            <p>© {toBn(new Date().getFullYear())} live আড়ত — টাটকা সবজি, সকালে দরজায়</p>
+            <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <span className="font-semibold text-foreground">পেমেন্ট:</span>
+              <img src={payBkash} alt="বিকাশ" className="h-6 w-auto" />
+              <img src={payNagad} alt="নগদ" className="h-6 w-auto" />
+            </p>
+          </div>
         </div>
       </footer>
       <AnimatePresence>
