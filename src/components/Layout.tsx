@@ -73,7 +73,7 @@ export default function Layout() {
             <MapPin size={18} className="text-primary" />
             <span className="leading-tight"><span className="block text-[11px] text-muted-foreground">ডেলিভারি এলাকা</span><span className="block text-sm font-bold">{area ? area.bn : "বাছাই করুন"}</span></span>
           </button>
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 md:ml-0">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button onClick={() => setAreaOpen(true)} className="flex items-center gap-1 rounded-full bg-secondary px-3 py-2 text-sm font-semibold text-primary sm:hidden"><MapPin size={14} />{area ? area.bn : "এলাকা"}</button>
             <TrackOrder />
             <Bell_ />
