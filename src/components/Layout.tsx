@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Facebook, Globe, MapPin, Menu, Phone, ShoppingBasket, User as UserIcon } from "lucide-react";
+import { Bell, Facebook, Globe, MapPin, Menu, Phone, ShoppingBasket } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -17,8 +16,8 @@ import { OrderingBanner } from "./OrderingBanner";
 import { SearchBox } from "./SearchBox";
 import { TrackOrder } from "./TrackOrder";
 import { Sidebar, SidebarNav } from "./Sidebar";
-import { logout, markNotifsRead, runReminders, selectArea } from "@/lib/actions";
-import { useCart, useCustomer } from "@/lib/hooks";
+import { markNotifsRead, runReminders, selectArea } from "@/lib/actions";
+import { useCart } from "@/lib/hooks";
 import { CATEGORIES } from "@/lib/types";
 import { useDb } from "@/lib/store";
 import { fmtTime } from "@/lib/time";
@@ -51,7 +50,6 @@ function Bell_() {
 
 export default function Layout() {
   const db = useDb();
-  const user = useCustomer();
   const cart = useCart();
   const nav = useNavigate();
   const loc = useLocation();
@@ -79,18 +77,6 @@ export default function Layout() {
             <button onClick={() => setAreaOpen(true)} className="flex items-center gap-1 rounded-full bg-secondary px-3 py-2 text-sm font-semibold text-primary sm:hidden"><MapPin size={14} />{area ? area.bn : "এলাকা"}</button>
             <TrackOrder />
             <Bell_ />
-            {user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="rounded-full bg-secondary" aria-label="অ্যাকাউন্ট"><UserIcon size={20} /></Button></DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52">
-                  <DropdownMenuLabel>{user.name}<br /><span className="text-xs font-normal text-muted-foreground">{toBn(user.phone)}</span></DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => nav("/orders")}>আমার অর্ডার</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => nav("/account")}>ঠিকানা ও সেটিংস</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => { logout(); nav("/"); }}>লগআউট</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : <Button variant="outline" size="sm" className="rounded-full" asChild><Link to="/login">লগইন</Link></Button>}
             <button onClick={() => setCartOpen(true)} className="relative hidden h-11 items-center gap-2 rounded-full bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary-hover md:flex" aria-label="কার্ট">
               <ShoppingBasket size={20} /><motion.span key={cart.count} initial={{ scale: 1.3 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>{cart.count > 0 ? <>{toBn(cart.count)} · ~{taka(cart.subtotal)}</> : "কার্ট"}</motion.span>
             </button>
@@ -98,7 +84,7 @@ export default function Layout() {
         </div>
       </header>
       <div className="flex flex-1">
-        {(loc.pathname === "/" || loc.pathname === "/products") && <Sidebar />}
+        <Sidebar />
         <motion.div key={loc.pathname} className="min-w-0 flex-1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}><Outlet /></motion.div>
       </div>
       <footer className="mt-16 border-t bg-card">

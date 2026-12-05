@@ -1,21 +1,32 @@
-import { Link, NavLink, useLocation, useSearchParams } from "react-router-dom";
-import { ClipboardList, HelpCircle, Home, Store } from "lucide-react";
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { ClipboardList, HelpCircle, Home, Store, User as UserIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { logout } from "@/lib/actions";
 import { useCustomer } from "@/lib/hooks";
 import { catIcon } from "@/lib/categoryIcons";
 import { CATEGORIES } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, toBn } from "@/lib/utils";
 
 const item = (on: boolean) => cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold", on ? "bg-foreground text-white" : "hover:bg-accent");
 
 /** Nav links + categories. Used inside the desktop sidebar and the mobile menu drawer. */
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const user = useCustomer();
+  const nav = useNavigate();
   const loc = useLocation();
   const [sp] = useSearchParams();
   const cat = sp.get("cat") ?? "";
   const onProducts = loc.pathname === "/products";
   return (
     <>
+      {user ? (
+        <div className="mb-2 flex items-center gap-3 rounded-xl bg-secondary p-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-primary"><UserIcon size={20} /></span>
+          <span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-bold">{user.name}</span><span className="block text-xs text-muted-foreground">{toBn(user.phone)}</span></span>
+        </div>
+      ) : (
+        <Button className="mb-2 w-full rounded-full" asChild onClick={onNavigate}><Link to="/login">লগইন করুন</Link></Button>
+      )}
       <NavLink to="/" end onClick={onNavigate} className={({ isActive }) => item(isActive)}><Home size={18} />হোম</NavLink>
       <NavLink to="/products" onClick={onNavigate} className={() => item(onProducts && !cat)}><Store size={18} />সব সবজি</NavLink>
       {user && <NavLink to="/orders" onClick={onNavigate} className={({ isActive }) => item(isActive)}><ClipboardList size={18} />আমার অর্ডার</NavLink>}
@@ -26,6 +37,13 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         const Icon = catIcon(c.id);
         return <Link key={c.id} to={`/products?cat=${c.id}`} onClick={onNavigate} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px]", onProducts && cat === c.id ? "bg-foreground font-semibold text-white" : "hover:bg-accent")}><Icon size={18} />{c.bn}</Link>;
       })}
+      {user && (
+        <>
+          <div className="my-3 border-t" />
+          <Link to="/account" onClick={onNavigate} className="rounded-lg px-3 py-2.5 text-[15px] font-semibold hover:bg-accent">ঠিকানা ও সেটিংস</Link>
+          <button type="button" onClick={() => { onNavigate?.(); logout(); nav("/"); }} className="rounded-lg px-3 py-2.5 text-left text-[15px] font-semibold text-destructive hover:bg-accent">লগআউট</button>
+        </>
+      )}
     </>
   );
 }
