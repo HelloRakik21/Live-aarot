@@ -1,8 +1,9 @@
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { ClipboardList, HelpCircle, Home, Store, User as UserIcon } from "lucide-react";
+import { ClipboardList, HelpCircle, Home, ShoppingBasket, Store, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/lib/actions";
 import { useCustomer } from "@/lib/hooks";
+import { useDb } from "@/lib/store";
 import { catIcon } from "@/lib/categoryIcons";
 import { CATEGORIES } from "@/lib/types";
 import { cn, toBn } from "@/lib/utils";
@@ -11,6 +12,7 @@ const item = (on: boolean) => cn("flex items-center gap-3 rounded-lg px-3 py-2.5
 
 /** Nav links + categories. Used inside the desktop sidebar and the mobile menu drawer. */
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+  const db = useDb();
   const user = useCustomer();
   const nav = useNavigate();
   const loc = useLocation();
@@ -37,6 +39,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         const Icon = catIcon(c.id);
         return <Link key={c.id} to={`/products?cat=${c.id}`} onClick={onNavigate} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px]", onProducts && cat === c.id ? "bg-foreground font-semibold text-white" : "hover:bg-accent")}><Icon size={18} />{c.bn}</Link>;
       })}
+      {db.settings.features.baskets && db.baskets.some((b) => b.active) && <Link to="/products?cat=baskets" onClick={onNavigate} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px]", onProducts && cat === "baskets" ? "bg-foreground font-semibold text-white" : "hover:bg-accent")}><ShoppingBasket size={18} />প্রি-মেড বাস্কেট</Link>}
       {user && (
         <>
           <div className="my-3 border-t" />

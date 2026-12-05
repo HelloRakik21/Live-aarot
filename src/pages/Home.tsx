@@ -9,6 +9,7 @@ import heroImg from "@/assets/hero.jpg";
 import { AreaMap } from "@/components/AreaMap";
 import { OfferBanners } from "@/components/OfferBanners";
 import { TopSelling } from "@/components/TopSelling";
+import { Baskets } from "@/components/Baskets";
 import { Carousel } from "@/components/Carousel";
 import { ProductCard } from "@/components/ProductCard";
 import { productImage } from "@/lib/productImage";
@@ -156,6 +157,7 @@ export default function Home() {
 
       <OfferBanners />
       <TopSelling />
+      <Baskets />
 
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         {shelves.map(([title, to, items]) => items.length > 0 && (

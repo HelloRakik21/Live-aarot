@@ -53,7 +53,7 @@ export function makeSeed(): Db {
     id, bn, en, synonyms, category, unit, step: step ?? 1, price, prevPrice, priceAt: now - 3 * 36e5, priceBy: "ক্রয়কারী", active: true, tags: tags.filter((t) => t !== "দাম কমেছে"), emoji,
   }));
   const baskets: Basket[] = [
-    { id: "bachelor", bn: "ব্যাচেলর বক্স", desc: "একজনের এক সপ্তাহের প্রয়োজনীয় সবজি", active: true, editable: true, items: [["potato", 1], ["onion", 1], ["tomato", 1], ["chili", 1], ["brinjal", 1], ["spinach", 2]].map(([productId, qty]) => ({ productId: productId as string, qty: qty as number })) },
+    { id: "bachelor", bn: "ব্যাচেলর বক্স", desc: "এক সপ্তাহের প্রয়োজনীয় সবজি", active: true, editable: true, items: [["potato", 1], ["onion", 1], ["tomato", 1], ["chili", 1], ["brinjal", 1], ["spinach", 2]].map(([productId, qty]) => ({ productId: productId as string, qty: qty as number })) },
     { id: "family", bn: "ছোট পরিবার বক্স", desc: "৩–৪ জনের পরিবারের জন্য", active: true, editable: true, items: [["potato", 2], ["onion", 2], ["tomato", 2], ["carrot", 1], ["gourd", 1], ["okra", 2], ["chili", 1], ["garlic", 1], ["ginger", 1]].map(([productId, qty]) => ({ productId: productId as string, qty: qty as number })) },
   ];
   const staff: User[] = ([["01700000001", "মালিক", "owner"], ["01700000002", "রহিম (ক্রয়কারী)", "procurement"], ["01700000003", "করিম (ম্যানেজার)", "manager"], ["01700000004", "সুমন (রাইডার)", "rider"], ["01700000005", "নাজমা (সাপোর্ট)", "support"], ["01700000006", "হিসাবরক্ষক", "accountant"]] as const).map(([phone, name, role]) => ({ phone, name, role, notif: { push: false, reminder: false, promo: false }, failStreak: 0, createdAt: now }));

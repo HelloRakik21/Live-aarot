@@ -16,6 +16,8 @@ function load(): Db {
         // Older saved data: add any newly shipped delivery areas without touching existing ones.
         const have = new Set(d.areas.map((a) => a.id));
         d.areas.push(...makeSeed().areas.filter((a) => !have.has(a.id)));
+        // Wording change: the bachelor box description no longer says "একজনের".
+        d.baskets?.forEach((b) => { if (b.id === "bachelor" && b.desc === "একজনের এক সপ্তাহের প্রয়োজনীয় সবজি") b.desc = "এক সপ্তাহের প্রয়োজনীয় সবজি"; });
         setNumerals(d.settings.numerals); return d;
       }
     }
