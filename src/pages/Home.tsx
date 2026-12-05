@@ -1,14 +1,14 @@
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, ChevronRight, ClipboardCheck, MapPin, MessageSquareWarning, RefreshCw, ShoppingBasket, Truck, type LucideIcon } from "lucide-react";
+import { Check, ClipboardCheck, MessageSquareWarning, RefreshCw, ShoppingBasket, Truck, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import heroImg from "@/assets/hero.jpg";
 import { AreaMap } from "@/components/AreaMap";
-import { AreaPicker } from "@/components/AreaPicker";
 import { OfferBanners } from "@/components/OfferBanners";
+import { TopSelling } from "@/components/TopSelling";
 import { Carousel } from "@/components/Carousel";
 import { ProductCard } from "@/components/ProductCard";
 import { productImage } from "@/lib/productImage";
@@ -20,6 +20,8 @@ import { useDb } from "@/lib/store";
 import { fmtDate } from "@/lib/time";
 
 // Optional photos for the 4 steps: src/assets/how-it-works-1.jpg ... how-it-works-4.jpg (png/webp ok).
+// Optional cut-out of a person on a transparent/flat dark-green background: src/assets/hero-person.png (jpg/webp ok). Falls back to hero.jpg.
+const heroPerson = Object.values(import.meta.glob("/src/assets/hero-person.*", { eager: true, query: "?url", import: "default" }))[0] as string | undefined;
 const howImgs: (string | undefined)[] = [];
 for (const [path, url] of Object.entries(import.meta.glob("/src/assets/how-it-works-*.{jpg,jpeg,png,webp}", { eager: true, query: "?url", import: "default" }) as Record<string, string>)) {
   const n = Number(path.match(/how-it-works-(\d+)\./)?.[1]);
@@ -95,7 +97,6 @@ export default function Home() {
   const user = useCustomer();
   const ord = useOrdering();
   const nav = useNavigate();
-  const [areaOpen, setAreaOpen] = useState(false);
   const [step, setStep] = useState(0);
   const howRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: howRef, offset: ["start start", "end end"] });
@@ -116,7 +117,6 @@ export default function Home() {
   const shelves: [string, string, typeof db.products][] = useMemo(() => {
     const act = db.products.filter((p) => p.active);
     return [
-      ["আজকের সেরা", "/products?tag=আজকের সেরা", act.filter((p) => p.tags.includes("আজকের সেরা"))],
       ["দাম কমেছে", "/products?tag=দাম কমেছে", act.filter((p) => priceDelta(p) < 0)],
       ["মৌসুমি", "/products?tag=মৌসুমি", act.filter((p) => p.tags.includes("মৌসুমি"))],
       ["নিত্যপ্রয়োজনীয়", "/products?cat=essential", act.filter((p) => p.category === "essential")],
@@ -126,17 +126,21 @@ export default function Home() {
   return (
     <main>
       <section className="mx-auto max-w-[1240px] px-4 pt-6 sm:px-6">
-        <div className="grid items-center gap-8 rounded-2xl bg-fresh p-6 sm:p-10 lg:grid-cols-2">
-          <div className="flex flex-col gap-5">
-            <span className="w-fit rounded-full bg-cta px-3.5 py-1.5 text-sm font-bold text-foreground">আজ রাতে অর্ডার → কাল সকালে সবজি</span>
-            <h1 className="text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">টাটকা সবজি, সকালে দরজায়</h1>
-            <p className="max-w-xl text-lg text-white/80">আগের দিন অর্ডার করুন। আমরা সকালে বাজার থেকে কিনে আপনার বাসায় পৌঁছে দিই। টাকা দেবেন ডেলিভারির সময় — নগদ বা বিকাশে।</p>
-            <div className="flex flex-wrap gap-3">
-              <Button variant="outline" size="lg" className="h-12 min-w-64 justify-start rounded-full" onClick={() => setAreaOpen(true)}><MapPin size={18} />{area ? area.bn : "আপনার এলাকা বাছাই করুন"}</Button>
-              <Button size="lg" className="rounded-full" asChild><Link to="/products">সবজি দেখুন <ChevronRight size={18} /></Link></Button>
-            </div>
+        <div className="relative grid overflow-hidden rounded-2xl bg-[#063E27] lg:min-h-[440px] lg:grid-cols-[1.1fr_1fr]">
+          <svg aria-hidden viewBox="0 0 400 400" className="pointer-events-none absolute -left-20 -top-24 h-[520px] w-[520px] text-white opacity-[0.05]"><path fill="currentColor" d="M200 20c90 0 170 70 170 170 0 120-110 190-200 190S30 300 30 200C30 100 110 20 200 20Z" /></svg>
+          <svg aria-hidden viewBox="0 0 400 400" className="pointer-events-none absolute -bottom-32 left-1/3 h-[420px] w-[420px] text-white opacity-[0.05]"><circle cx="200" cy="200" r="180" fill="currentColor" /></svg>
+          <div className="relative z-10 flex flex-col items-start gap-5 p-6 sm:p-10 lg:justify-center lg:pr-0">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold text-white"><Truck size={16} />আজ রাতে অর্ডার → কাল সকালে সবজি</span>
+            <h1 className="text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">টাটকা <span className="text-[#F39C12]">সবজি</span>, সকালে দরজায়</h1>
+            <p className="max-w-lg text-base text-white/80 sm:text-lg">আগের দিন অর্ডার করুন। আমরা সকালে বাজার থেকে কিনে আপনার বাসায় পৌঁছে দিই। টাকা দেবেন ডেলিভারির সময়।</p>
           </div>
-          <img src={heroImg} alt="ফ্ল্যাটের দরজায় টাটকা সবজির ব্যাগ বুঝে নিচ্ছেন একজন গ্রাহক" className="order-first aspect-[16/10] w-full rounded-xl object-cover object-[50%_40%] lg:order-none lg:aspect-[4/3]" />
+          <div className="relative h-64 sm:h-80 lg:h-auto">
+            {heroPerson ? (
+              <img src={heroPerson} alt="সবজির ঝুড়ি হাতে হাসিমুখে একজন" className="absolute bottom-0 right-0 h-full w-full object-contain object-bottom lg:object-right-bottom" />
+            ) : (
+              <img src={heroImg} alt="ফ্ল্যাটের দরজায় টাটকা সবজির ব্যাগ বুঝে নিচ্ছেন একজন গ্রাহক" className="absolute inset-0 h-full w-full object-cover object-[50%_40%] [mask-image:linear-gradient(to_top,black_70%,transparent)] lg:[mask-image:linear-gradient(to_right,transparent,black_35%)]" />
+            )}
+          </div>
         </div>
       </section>
 
@@ -151,6 +155,7 @@ export default function Home() {
       )}
 
       <OfferBanners />
+      <TopSelling />
 
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         {shelves.map(([title, to, items]) => items.length > 0 && (
@@ -212,7 +217,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <AreaPicker open={areaOpen} onOpenChange={setAreaOpen} />
     </main>
   );
 }

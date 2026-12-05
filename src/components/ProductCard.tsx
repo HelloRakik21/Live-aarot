@@ -17,7 +17,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
   const delta = priceDelta(p);
   const phone = db.device.phone;
   const img = productImage(p.id);
-  const tag = p.tags.find((t) => t !== "মৌসুমি"); // "মৌসুমি" chip is hidden on cards
+  const tag = p.tags.find((t) => t !== "মৌসুমি" && t !== "আজকের সেরা"); // these two tags are not shown as chips on cards
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(i, 8) * 0.03 }} className={cn("group flex flex-col gap-1", soldOut && "opacity-70")}>
       <div className="relative grid aspect-square place-items-center overflow-hidden rounded-xl border bg-muted text-7xl sm:text-8xl">
