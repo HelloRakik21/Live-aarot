@@ -1,0 +1,85 @@
+import { useState } from "react";
+import { CheckCircle2, Copy, Loader2, MapPin } from "lucide-react";
+import { toast } from "sonner";
+import payBkash from "@/assets/pay-bkash.png";
+import payNagad from "@/assets/pay-nagad.png";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { submitPayClaim } from "@/lib/actions";
+import { PAY_METHOD_LABEL } from "@/lib/rules";
+import { useDb } from "@/lib/store";
+import type { Order } from "@/lib/types";
+import { cn, taka, toBn } from "@/lib/utils";
+
+type M = "cash" | "bkash" | "nagad";
+const LOGO: Partial<Record<M, string>> = { bkash: payBkash, nagad: payNagad };
+const NAME: Record<M, string> = { cash: "ক্যাশ", bkash: "bKash", nagad: "নগদ" };
+
+/** Shown on the order page once the rider is at the door: pick how to pay; the rider clears it and leaves. */
+export function ArrivalPay({ o }: { o: Order }) {
+  const s = useDb().settings;
+  const options = (["bkash", "nagad", "cash"] as M[]).filter((k) => s.payments[k]);
+  const [m, setM] = useState<M>(options.includes(o.payMethod as M) ? (o.payMethod as M) : options[0]);
+  const [txn, setTxn] = useState("");
+  const [err, setErr] = useState("");
+  const total = Math.round(o.finalTotal ?? o.totalEst);
+  const number = m === "nagad" ? s.nagadNumber : s.bkashNumber;
+  const claim = o.payClaim;
+
+  if (claim) {
+    return (
+      <div className="flex items-start gap-3 rounded-2xl border border-primary/30 bg-soft-green p-4" role="status">
+        <Loader2 size={22} className="mt-0.5 shrink-0 animate-spin text-primary [animation-duration:2s] motion-reduce:animate-none" />
+        <div>
+          <p className="font-bold">{claim.method === "cash" ? "রাইডারকে ক্যাশ দিন" : "রাইডার পেমেন্ট নিশ্চিত করছেন…"}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{NAME[claim.method]} · {taka(total)}{claim.txn && ` · TrxID ${claim.txn}`}। নিশ্চিত হলেই রাইডার চলে যাবেন।</p>
+        </div>
+      </div>
+    );
+  }
+
+  const send = () => {
+    const r = submitPayClaim(o.id, m, txn);
+    if (!r.ok) { setErr(r.error); return; }
+    setErr(""); toast.success(m === "cash" ? "রাইডারকে ক্যাশ দিন" : "পেমেন্টের তথ্য রাইডারের কাছে গেছে");
+  };
+
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl border-2 border-primary/40 bg-card p-4 sm:p-5" aria-labelledby="arrive-h">
+      <div className="flex items-start gap-3">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-soft-green text-primary"><MapPin size={22} /></span>
+        <div>
+          <h2 id="arrive-h" className="text-lg font-bold sm:text-xl">রাইডার আপনার দরজায় পৌঁছেছেন</h2>
+          <p className="text-sm text-muted-foreground">পেমেন্ট করুন। রাইডার নিশ্চিত করার পর চলে যাবেন।</p>
+        </div>
+        <p className="ml-auto text-right"><span className="block text-xs text-muted-foreground">পরিশোধ্য</span><span className="text-xl font-bold text-primary">{taka(total)}</span></p>
+      </div>
+
+      <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="পেমেন্ট পদ্ধতি">
+        {options.map((k) => (
+          <button key={k} type="button" role="radio" aria-checked={m === k} onClick={() => { setM(k); setErr(""); }}
+            className={cn("flex h-14 items-center justify-center gap-2 rounded-xl border-2 px-3 font-bold transition-colors", m === k ? "border-primary bg-soft-green" : "hover:bg-accent")}>
+            {LOGO[k] ? <img src={LOGO[k]} alt={NAME[k]} className="h-8 w-auto rounded-md bg-white px-2 py-1" /> : PAY_METHOD_LABEL[k]}
+          </button>
+        ))}
+      </div>
+
+      {m !== "cash" ? (
+        <div className="flex flex-col gap-3 rounded-xl bg-muted p-3">
+          <p className="text-sm">{NAME[m]} অ্যাপে এই নম্বরে <b>Send Money</b> করুন:</p>
+          <div className="flex items-center gap-2">
+            <b className="text-lg tracking-wide">{toBn(number)}</b>
+            <Button type="button" size="sm" variant="outline" onClick={() => { void navigator.clipboard?.writeText(number); toast.success("নম্বর কপি হয়েছে"); }}><Copy size={14} />কপি</Button>
+            <span className="ml-auto text-sm font-bold text-primary">{taka(total)}</span>
+          </div>
+          <Input value={txn} onChange={(e) => { setTxn(e.target.value.toUpperCase()); setErr(""); }} placeholder="ট্রানজেকশন আইডি (TrxID)" aria-label="ট্রানজেকশন আইডি" className="bg-card" autoCapitalize="characters" />
+        </div>
+      ) : <p className="rounded-xl bg-muted p-3 text-sm">রাইডারকে <b>{taka(total)}</b> ক্যাশ দিন।</p>}
+
+      {err && <p className="text-sm text-destructive">{err}</p>}
+      <Button variant="cta" size="lg" className="h-12 rounded-full text-base font-bold" onClick={send}>
+        <CheckCircle2 size={18} />{m === "cash" ? "ক্যাশ দিচ্ছি" : "পেমেন্ট করেছি"}
+      </Button>
+    </section>
+  );
+}

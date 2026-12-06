@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { MapPin, Phone } from "lucide-react";
+import { CheckCircle2, DoorOpen, Loader2, MapPin, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Pick } from "@/components/Pick";
 import { PayBadge } from "@/components/StatusBadge";
 import { Guard } from "./AdminLayout";
-import { clearBkash, markDelivered, markFailed, staffLogout } from "@/lib/actions";
+import { clearBkash, markArrived, markDelivered, markFailed, staffLogout } from "@/lib/actions";
 import { useStaff } from "@/lib/hooks";
 import { activeItems } from "@/lib/rules";
 import { useDb } from "@/lib/store";
@@ -53,6 +53,35 @@ export function DeliverButtons({ id }: { id: string }) {
   );
 }
 
+const PAY_NAME = { cash: "ক্যাশ", bkash: "bKash", nagad: "নগদ" } as const;
+
+/** Door flow: arrive → customer pays in the app → rider clears → "you can go". Falls back to manual collection. */
+function DoorFlow({ id }: { id: string }) {
+  const o = useDb().orders.find((x) => x.id === id)!;
+  const total = Math.round(o.finalTotal ?? o.totalEst);
+  if (o.status !== "out") return <DeliverButtons id={id} />;
+  if (!o.arrivedAt) {
+    return <div className="flex flex-wrap gap-1.5"><Button size="sm" onClick={() => { markArrived(id); toast.success("গ্রাহককে পেমেন্টের জন্য জানানো হয়েছে"); }}><DoorOpen size={16} />দরজায় পৌঁছেছি</Button><DeliverButtons id={id} /></div>;
+  }
+  const c = o.payClaim;
+  if (!c) {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="flex items-center gap-2 rounded-lg bg-muted p-3 text-sm font-semibold"><Loader2 size={16} className="animate-spin text-primary [animation-duration:2s] motion-reduce:animate-none" />গ্রাহকের পেমেন্টের অপেক্ষা…</p>
+        <DeliverButtons id={id} />
+      </div>
+    );
+  }
+  const cash = c.method === "cash";
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border-2 border-primary/40 bg-soft-green p-3">
+      <p className="font-bold">{cash ? `গ্রাহক ক্যাশ দেবেন — ${taka(total)}` : `গ্রাহক ${PAY_NAME[c.method]}-এ ${taka(total)} পাঠিয়েছেন`}</p>
+      {c.txn && <p className="text-sm">TrxID: <b className="tracking-wide">{c.txn}</b> — অ্যাপে টাকা এসেছে কিনা মিলিয়ে নিন</p>}
+      <Button onClick={() => { markDelivered(id, c.method, !cash); toast.success("পেমেন্ট ক্লিয়ার — ডেলিভারি সম্পন্ন"); }}><CheckCircle2 size={16} />{cash ? "ক্যাশ পেয়েছি" : "পেমেন্ট ক্লিয়ার"}</Button>
+    </div>
+  );
+}
+
 export default function Rider() {
   const db = useDb();
   const staff = useStaff();
@@ -80,7 +109,7 @@ export default function Rider() {
                   <span className="text-lg font-bold text-primary">{o.payMethod === "cash" ? "নগদ" : "bKash"} {taka(o.finalTotal ?? o.totalEst)}</span>
                   <Button size="sm" variant="outline" asChild className="ml-auto"><a href={`tel:${o.addr.phone}`}><Phone size={14} />{toBn(o.addr.phone)}</a></Button>
                 </div>
-                {!fin ? <DeliverButtons id={o.id} /> : o.status === "failed" ? <Badge variant="sale" className="w-fit">ব্যর্থ — {o.failReason}</Badge> : o.payStatus === "pending" && <Button size="sm" variant="outline" onClick={() => clearBkash(o.id)}>bKash পেমেন্ট ক্লিয়ার</Button>}
+                {!fin ? <DoorFlow id={o.id} /> : o.status === "failed" ? <Badge variant="sale" className="w-fit">ব্যর্থ — {o.failReason}</Badge> : o.payStatus === "pending" ? <Button size="sm" variant="outline" onClick={() => clearBkash(o.id)}>পেমেন্ট ক্লিয়ার</Button> : <p className="flex items-center gap-2 rounded-lg bg-soft-green p-3 text-sm font-bold text-success"><CheckCircle2 size={18} />পেমেন্ট ক্লিয়ার — আপনি যেতে পারেন</p>}
               </Card>
             );
           })}

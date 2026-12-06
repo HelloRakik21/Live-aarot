@@ -35,6 +35,7 @@ const NOTIF_STYLE: Record<string, { Icon: LucideIcon; title: string; tone: strin
   cutoff_soon: { Icon: Clock, title: "অর্ডারের সময় শেষ হচ্ছে", tone: "bg-soft-amber text-amber-ink" },
   cutoff_passed: { Icon: Clock, title: "আজকের অর্ডার বন্ধ", tone: "bg-error-soft text-destructive" },
   cooking: { Icon: CookingPot, title: "কালকের সবজি ঠিক করুন", tone: "bg-soft-amber text-amber-ink" },
+  arrived: { Icon: MapPin, title: "রাইডার দরজায়", tone: "bg-soft-green text-success" },
   delay: { Icon: AlertTriangle, title: "ডেলিভারিতে দেরি", tone: "bg-error-soft text-destructive" },
 };
 

@@ -377,19 +377,40 @@ export function adminEditItems(id: string, items: { productId: string; qty: numb
   });
 }
 function finalTotal(d: Db, o: Order) { const t = activeItems(o).reduce((a, i) => a + (i.packedQty ?? i.qty) * (i.actualPrice ?? i.orderPrice), 0) + o.deliveryCharge; return d.settings.roundTotal ? Math.round(t) : t; }
-export function markDelivered(id: string, method: "cash" | "bkash", cleared: boolean) {
+export function markDelivered(id: string, method: "cash" | "bkash" | "nagad", cleared: boolean) {
   update((d) => {
     const o = find(d, id); if (!o) return;
     const hasMissing = o.items.some((i) => i.status === "unavailable");
     o.status = hasMissing ? "partial" : "delivered"; o.deliveredAt = Date.now(); o.payMethod = method;
-    o.payStatus = method === "cash" ? "paid_cash" : cleared ? "paid_bkash" : "pending";
+    o.payStatus = method === "cash" ? "paid_cash" : cleared ? (method === "nagad" ? "paid_nagad" : "paid_bkash") : "pending";
     o.finalTotal = finalTotal(d, o); if (method === "cash") o.cashReceived = o.finalTotal;
     const u = d.users.find((x) => x.phone === o.userPhone); if (u) u.failStreak = 0;
-    hist(o, staffName(d), `পৌঁছেছে (${method === "cash" ? "নগদ" : cleared ? "bKash ক্লিয়ার" : "bKash — পেমেন্ট অপেক্ষামাণ"})`);
+    hist(o, staffName(d), `পৌঁছেছে (${method === "cash" ? "ক্যাশ" : cleared ? `${method === "nagad" ? "নগদ" : "bKash"} ক্লিয়ার` : "অনলাইন — পেমেন্ট অপেক্ষামাণ"})`);
     notify(d, o.userPhone, "delivered", { order: o.id });
   });
 }
-export const clearBkash = (id: string) => update((d) => { const o = find(d, id); if (!o) return; o.payStatus = "paid_bkash"; hist(o, staffName(d), "bKash পেমেন্ট ক্লিয়ার"); audit(d, "পেমেন্ট ক্লিয়ার", id, "pending", "paid_bkash"); });
+/** Rider: at the customer's door. Tells the customer to pay in the app. */
+export function markArrived(id: string) {
+  update((d) => {
+    const o = find(d, id); if (!o || o.status !== "out" || o.arrivedAt) return;
+    o.arrivedAt = Date.now(); hist(o, staffName(d), "রাইডার দরজায় পৌঁছেছেন");
+    notify(d, o.userPhone, "arrived", { order: o.id, total: taka(Math.round(o.finalTotal ?? o.totalEst)) });
+  });
+}
+/** Customer: picks how they pay at the door (and the bKash/Nagad TrxID). The rider then clears it. */
+export function submitPayClaim(id: string, method: "cash" | "bkash" | "nagad", txn?: string): Res<null> {
+  let res: Res<null> = { ok: true, data: null };
+  update((d) => {
+    const o = find(d, id);
+    if (!o || o.userPhone !== d.device.phone) { res = fail("অর্ডার পাওয়া যায়নি"); return; }
+    if (!o.arrivedAt || o.status !== "out") { res = fail("এখন পেমেন্টের সময় নয়"); return; }
+    if (method !== "cash" && !(txn && txn.trim().length >= 6)) { res = fail("ট্রানজেকশন আইডি দিন"); return; }
+    o.payClaim = { method, txn: txn?.trim(), at: Date.now() };
+    hist(o, o.userName, `পেমেন্ট: ${method === "cash" ? "ক্যাশ দেবেন" : `${method === "nagad" ? "নগদ" : "bKash"} পাঠিয়েছেন (${txn?.trim()})`}`);
+  });
+  return res;
+}
+export const clearBkash = (id: string) => update((d) => { const o = find(d, id); if (!o) return; o.payStatus = o.payMethod === "nagad" ? "paid_nagad" : "paid_bkash"; hist(o, staffName(d), "পেমেন্ট ক্লিয়ার"); audit(d, "পেমেন্ট ক্লিয়ার", id, "pending", o.payStatus); });
 export function markFailed(id: string, reason: string) {
   update((d) => {
     const o = find(d, id); if (!o) return;

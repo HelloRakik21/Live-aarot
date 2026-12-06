@@ -76,11 +76,12 @@ export default function SettingsPage() {
 
         <AccordionItem value="pay"><AccordionTrigger>পেমেন্ট</AccordionTrigger><AccordionContent className="grid gap-3 md:grid-cols-2">
           <Sw label="নগদ (ডেলিভারির সময় ক্যাশ)" checked={d.payments.cash} onChange={(v) => set((s) => { s.payments.cash = v; })} />
-          <Sw label="bKash (ডেলিভারির সময়)" checked={d.payments.bkash} onChange={(v) => set((s) => { s.payments.bkash = v; })} />
+          <Sw label="bKash (রাইডার পৌঁছালে)" checked={d.payments.bkash} onChange={(v) => set((s) => { s.payments.bkash = v; })} />
           <Sw label="Nagad (পরে)" checked={d.payments.nagad} onChange={(v) => set((s) => { s.payments.nagad = v; })} />
           <Sw label="কার্ড (পরে)" checked={d.payments.card} onChange={(v) => set((s) => { s.payments.card = v; })} />
           <Field label="bKash গ্রহণ মোড" hint="API মোড শুধু ডিজাইন/সেটিংসে — ইন্টিগ্রেশন পরের পার্টে"><Pick value={d.bkashMode} onChange={(v) => set((s) => { s.bkashMode = v as Settings["bkashMode"]; })} options={[{ value: "personal", label: "ব্যক্তিগত নম্বর (ম্যানুয়াল ক্লিয়ার)" }, { value: "api", label: "bKash API (অটো ক্লিয়ার — পরে)" }]} /></Field>
-          <Field label="সক্রিয় bKash নম্বর"><Input value={d.bkashNumber} onChange={(e) => set((s) => { s.bkashNumber = e.target.value; })} /></Field>
+          <Field label="bKash পার্সোনাল নম্বর (গ্রাহক দেখবে)"><Input value={d.bkashNumber} onChange={(e) => set((s) => { s.bkashNumber = e.target.value; })} /></Field>
+          <Field label="নগদ (Nagad) পার্সোনাল নম্বর (গ্রাহক দেখবে)"><Input value={d.nagadNumber} onChange={(e) => set((s) => { s.nagadNumber = e.target.value; })} /></Field>
         </AccordionContent></AccordionItem>
 
         <AccordionItem value="notif"><AccordionTrigger>নোটিফিকেশন চ্যানেল ও বার্তা</AccordionTrigger><AccordionContent className="flex flex-col gap-4">

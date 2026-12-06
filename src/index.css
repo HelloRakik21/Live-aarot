@@ -27,6 +27,7 @@
   --primary-hover: #087308;
   --fresh: #003D29;
   --success: #2E7D32;
+  --map-cell: #FFFFFF; --map-edge: #CFD6D2; --map-on: #E3F4E3; --map-road: #0E5A3A; --map-label: #0E5A3A; --map-halo: #FFFFFF;
   --warning: #F9A825;
   --warning-soft: #FFF6D6;
   --error-soft: #FDE8E8;
@@ -63,6 +64,7 @@
   --popover: #1A1E1C;
   --popover-foreground: #E8ECEA;
   --success: #4CAF50;
+  --map-cell: #1A211E; --map-edge: #34413B; --map-on: #1F4A2A; --map-road: #5FD08A; --map-label: #FFFFFF; --map-halo: #0B0F0D;
   --warning-soft: #3A3210;
   --error-soft: #3D1C1C;
   --header: #161A18;

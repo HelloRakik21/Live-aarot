@@ -9,7 +9,7 @@ export const render = (tpl: string, vars: Record<string, string>) => tpl.replace
 export function notify(d: Db, phone: string, event: EventKey, vars: Record<string, string> = {}) {
   const s = d.settings;
   const user = d.users.find((u) => u.phone === phone);
-  const text = render(s.templates[event], { cutoff: fmtHM(s.cutoff), date: fmtDate(addDays(dhaka().date, 1)), ...vars });
+  const text = render(s.templates[event] ?? "", { cutoff: fmtHM(s.cutoff), date: fmtDate(addDays(dhaka().date, 1)), ...vars });
   const at = Date.now();
   const push = (channel: string, status: string) => d.notifs.unshift({ id: uid("n"), phone, channel, event, text, at, status, read: false } as NotifLog);
   if (s.channels.onsite) push("onsite", "sent");

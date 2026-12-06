@@ -111,7 +111,13 @@ export default function Checkout() {
           <CardTitle className="text-xl font-bold">4. পেমেন্ট</CardTitle>
           <p className="rounded-lg bg-warning-soft p-3 text-sm">এখন কোনো টাকা দিতে হবে না। সবজি হাতে পেয়ে পেমেন্ট করবেন।</p>
           <RadioGroup value={payM} onValueChange={setPay} className="gap-2">{payOpts.map((k) => <Opt key={k} value={k} active={payM === k}>{PAY_LOGO[k] ? <img src={PAY_LOGO[k]} alt={PAY_METHOD_LABEL[k]} className="h-8 w-auto rounded-md bg-white px-2 py-1" /> : PAY_METHOD_LABEL[k]}</Opt>)}</RadioGroup>
-          {payM === "bkash" && <p className="text-sm text-muted-foreground">{s.bkashMode === "personal" ? `bKash Send Money: ${toBn(s.bkashNumber)} (ডেলিভারির সময় রাইডারকে দেখান)।` : "bKash পেমেন্ট ডেলিভারির সময় ক্লিয়ার হবে।"}{s.roundTotal && " বিকাশ করলে ভাংতি লাগবে না — মোট পুরো টাকায় রাউন্ড করা হয়।"}</p>}
+          {(payM === "bkash" || payM === "nagad") && (
+            <p className="rounded-lg bg-muted p-3 text-sm">
+              {PAY_METHOD_LABEL[payM].split(" (")[0]} Send Money নম্বর: <b className="text-base tracking-wide">{toBn(payM === "nagad" ? s.nagadNumber : s.bkashNumber)}</b>
+              <span className="mt-1 block text-muted-foreground">রাইডার পৌঁছালে অ্যাপে এই নম্বরে পেমেন্ট করে TrxID দেবেন।{s.roundTotal && " মোট পুরো টাকায় রাউন্ড করা হয়, ভাংতি লাগবে না।"}</span>
+            </p>
+          )}
+          {payM === "cash" && <p className="rounded-lg bg-muted p-3 text-sm">রাইডার পৌঁছালে তাঁকে ক্যাশ দিন। রাইডার নিশ্চিত করলেই পেমেন্ট ক্লিয়ার হবে।</p>}
         </CardContent></Card>
       </div>
 

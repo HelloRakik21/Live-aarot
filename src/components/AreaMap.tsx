@@ -7,7 +7,7 @@ import map from "@/lib/areaMap.json";
 // pre-rendered to SVG. Area shapes are nearest-centre regions, not official boundaries.
 type Region = { cell: string; c: [number, number]; major: string; minor: string };
 const REGIONS = map.areas as unknown as Record<string, Region>;
-const BG = "#0E5A3A"; // brand green, used for road lines and labels only (no map background)
+const BG = "var(--map-road)"; // brand green (lighter in dark mode), used for road lines and labels only
 const ACCENT = "#F39C12"; // logo orange
 
 export function AreaMap({ onPick }: { onPick?: () => void }) {
@@ -37,7 +37,7 @@ export function AreaMap({ onPick }: { onPick?: () => void }) {
             onClick={() => pick(a.id)}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(a.id); } }}
           >
-            <polygon points={r.cell} fill={on ? "#E3F4E3" : "#fff"} stroke={on ? ACCENT : "#CFD6D2"} strokeWidth={on ? 22 : 8} strokeLinejoin="round" style={{ transition: "fill .2s" }} />
+            <polygon points={r.cell} fill={on ? "var(--map-on)" : "var(--map-cell)"} stroke={on ? ACCENT : "var(--map-edge)"} strokeWidth={on ? 22 : 8} strokeLinejoin="round" style={{ transition: "fill .2s" }} />
             <path d={r.minor} fill="none" stroke={BG} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" opacity={0.75} pointerEvents="none" />
             <path d={r.major} fill="none" stroke={BG} strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />
           </g>
@@ -53,7 +53,7 @@ export function AreaMap({ onPick }: { onPick?: () => void }) {
               <circle cy={-190} r={72} fill="#fff" />
               <text y={-190} textAnchor="middle" dominantBaseline="central" fontSize={92} fontWeight={800} fill={ACCENT}>{i + 1}</text>
             </g>
-            <text y={70} textAnchor="middle" fontSize={118} fontWeight={800} fill={BG} stroke="#fff" strokeWidth={26} paintOrder="stroke">{a.bn}</text>
+            <text y={70} textAnchor="middle" fontSize={118} fontWeight={800} fill="var(--map-label)" stroke="var(--map-halo)" strokeWidth={34} paintOrder="stroke">{a.bn}</text>
           </g>
         );
       })}

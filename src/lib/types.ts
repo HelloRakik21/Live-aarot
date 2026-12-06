@@ -16,7 +16,7 @@ export type PriceEntry = { id: string; productId: string; price: number; at: num
 export type Basket = { id: string; bn: string; desc: string; items: { productId: string; qty: number }[]; active: boolean; editable: boolean };
 
 export type OrderStatus = "placed" | "locked" | "sourcing" | "packing" | "out" | "delivered" | "cancelled" | "partial" | "failed" | "refund_processing" | "refunded";
-export type PayStatus = "pending" | "paid_cash" | "paid_bkash" | "failed" | "refunded";
+export type PayStatus = "pending" | "paid_cash" | "paid_bkash" | "paid_nagad" | "failed" | "refunded";
 export type ItemStatus = "ok" | "cancelled" | "unavailable" | "partial";
 export type OrderItem = { productId: string; name: string; unit: string; qty: number; packedQty?: number; orderPrice: number; actualPrice?: number; status: ItemStatus };
 export type Order = {
@@ -24,7 +24,9 @@ export type Order = {
   addr: { areaId: string; areaName: string; line: string; landmark: string; note: string; phone: string };
   payMethod: string; payStatus: PayStatus; items: OrderItem[]; deliveryCharge: number; subtotalEst: number; totalEst: number; finalTotal?: number;
   riderPhone?: string; createdAt: number; cancelReason?: string; cancelledBy?: "user" | "admin"; failReason?: string; confirmCall?: "pending" | "done";
-  reminder: boolean; packed?: boolean; deliveredAt?: number; cashReceived?: number; history: { at: number; by: string; text: string }[];
+  reminder: boolean; packed?: boolean; deliveredAt?: number; cashReceived?: number;
+  /** Rider is at the door; customer can now pay in the app. */ arrivedAt?: number;
+  /** What the customer chose / sent at the door; the rider clears it. */ payClaim?: { method: "cash" | "bkash" | "nagad"; txn?: string; at: number }; history: { at: number; by: string; text: string }[];
 };
 export type Complaint = {
   id: string; orderId: string; userPhone: string; productId: string; productName: string; reason: string; note: string; hasPhoto: boolean;

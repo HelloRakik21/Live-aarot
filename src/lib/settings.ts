@@ -1,7 +1,7 @@
 export type Slot = { id: string; label: string; active: boolean; areaIds: string[] };
-export type EventKey = "order_placed" | "out_for_delivery" | "delivered" | "price_changed" | "cutoff_soon" | "cutoff_passed" | "cooking" | "delay";
+export type EventKey = "order_placed" | "out_for_delivery" | "delivered" | "price_changed" | "cutoff_soon" | "cutoff_passed" | "cooking" | "delay" | "arrived";
 export const EVENT_LABEL: Record<EventKey, string> = {
-  order_placed: "অর্ডার গৃহীত", out_for_delivery: "পথে", delivered: "পৌঁছেছে", price_changed: "দাম বদলেছে", cutoff_soon: "cut-off 1 ঘণ্টা বাকি", cutoff_passed: "cut-off পার", cooking: "রান্নার সময়ের রিমাইন্ডার", delay: "দেরি হতে পারে",
+  order_placed: "অর্ডার গৃহীত", out_for_delivery: "পথে", delivered: "পৌঁছেছে", price_changed: "দাম বদলেছে", cutoff_soon: "cut-off 1 ঘণ্টা বাকি", cutoff_passed: "cut-off পার", cooking: "রান্নার সময়ের রিমাইন্ডার", delay: "দেরি হতে পারে", arrived: "রাইডার দরজায়",
 };
 export type Settings = {
   orderMode: "preorder" | "stock";
@@ -11,7 +11,7 @@ export type Settings = {
   offWeekdays: number[]; holidays: { date: string; label: string }[];
   slots: Slot[]; areaSlots: boolean;
   payments: { cash: boolean; bkash: boolean; nagad: boolean; card: boolean };
-  bkashMode: "personal" | "api"; bkashNumber: string; roundTotal: boolean; firstOrderLimit: number;
+  bkashMode: "personal" | "api"; bkashNumber: string; nagadNumber: string; roundTotal: boolean; firstOrderLimit: number;
   channels: { push: boolean; onsite: boolean; calendar: boolean; whatsapp: boolean; sms: boolean };
   templates: Record<EventKey, string>; reminderTime: string; cookTime: string; promoPerDay: number;
   priceNotify: boolean; priceWarnMultiple: number;
@@ -33,7 +33,7 @@ export const defaultSettings: Settings = {
   ],
   areaSlots: false,
   payments: { cash: true, bkash: true, nagad: true, card: false },
-  bkashMode: "personal", bkashNumber: "01700000000", roundTotal: true, firstOrderLimit: 0,
+  bkashMode: "personal", bkashNumber: "01700000000", nagadNumber: "01700000000", roundTotal: true, firstOrderLimit: 0,
   channels: { push: true, onsite: true, calendar: true, whatsapp: false, sms: false },
   templates: {
     order_placed: "আপনার অর্ডার #{order} গৃহীত হয়েছে। {date}, {slot}-এ পাবেন।",
@@ -43,6 +43,7 @@ export const defaultSettings: Settings = {
     cutoff_soon: "আজকের অর্ডার নিতে আর 1 ঘণ্টা বাকি ({cutoff})। কাল সকালে সবজি পেতে এখনই অর্ডার করুন।",
     cutoff_passed: "আজকের অর্ডার বন্ধ হয়ে গেছে। {date} সকালের জন্য অর্ডার করুন।",
     cooking: "রান্নার আগে আগামীকালের সবজি ঠিক করে নিন — আজ রাত {cutoff}-এর মধ্যে অর্ডার করুন।",
+    arrived: "রাইডার আপনার দরজায় পৌঁছেছেন। অর্ডার #{order} — {total} পেমেন্ট করুন।",
     delay: "বৃষ্টি/যানজটের কারণে ডেলিভারি দেরি হতে পারে। অসুবিধার জন্য দুঃখিত।",
   },
   reminderTime: "18:00", cookTime: "17:30", promoPerDay: 2,

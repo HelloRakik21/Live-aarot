@@ -30,6 +30,9 @@ function load(): Db {
         }
         // One-time: Nagad payment on by default (admin can switch it off afterwards).
         if (!localStorage.getItem("aarot.pay.nagad1")) { d.settings.payments.nagad = true; localStorage.setItem("aarot.pay.nagad1", "1"); }
+        // Newer settings keys for older saved data.
+        d.settings.templates.arrived ??= makeSeed().settings.templates.arrived;
+        d.settings.nagadNumber ??= d.settings.bkashNumber;
         setNumerals(d.settings.numerals); return d;
       }
     }
