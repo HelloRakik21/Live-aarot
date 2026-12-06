@@ -33,7 +33,7 @@ export const defaultSettings: Settings = {
   ],
   areaSlots: false,
   payments: { cash: true, bkash: true, nagad: true, card: false },
-  bkashMode: "personal", bkashNumber: "01700000000", nagadNumber: "01700000000", roundTotal: true, firstOrderLimit: 0,
+  bkashMode: "personal", bkashNumber: "01962041818", nagadNumber: "01962041818", roundTotal: true, firstOrderLimit: 0,
   channels: { push: true, onsite: true, calendar: true, whatsapp: false, sms: false },
   templates: {
     order_placed: "আপনার অর্ডার #{order} গৃহীত হয়েছে। {date}, {slot}-এ পাবেন।",

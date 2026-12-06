@@ -33,6 +33,9 @@ function load(): Db {
         // Newer settings keys for older saved data.
         d.settings.templates.arrived ??= makeSeed().settings.templates.arrived;
         d.settings.nagadNumber ??= d.settings.bkashNumber;
+        // The placeholder number is replaced with the real one (an admin-edited number is left alone).
+        if (d.settings.bkashNumber === "01700000000") d.settings.bkashNumber = "01962041818";
+        if (d.settings.nagadNumber === "01700000000") d.settings.nagadNumber = "01962041818";
         setNumerals(d.settings.numerals); return d;
       }
     }
