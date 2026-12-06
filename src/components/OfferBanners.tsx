@@ -1,6 +1,4 @@
 import { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import wide from "@/assets/banner-wide.jpg";
 import promoGreen from "@/assets/promo-green.jpg";
 import promoOrange from "@/assets/promo-orange.jpg";
@@ -8,14 +6,23 @@ import { priceDelta } from "@/lib/rules";
 import { useDb } from "@/lib/store";
 import { cn, fmtNum } from "@/lib/utils";
 
+// Optional finished banner images: src/assets/offers/<id>.jpg (png/webp ok), ids: wide, free, pay, drops, best, refund, season.
+// When one exists the card is just that picture (no text, no button). Without it the card falls back to the built-in artwork + text.
+const offerImgs: Record<string, string> = {};
+for (const [path, url] of Object.entries(import.meta.glob("/src/assets/offers/*.{jpg,jpeg,png,webp}", { eager: true, query: "?url", import: "default" }) as Record<string, string>)) {
+  offerImgs[path.split("/").pop()!.replace(/\.[^.]+$/, "")] = url;
+}
+
 type Card = { id: string; hl: string; sub: string; cta: string; to: string; img: string; tone: "light" | "dark"; wide?: boolean };
 
 // Mobile (<sm): picture on top, text underneath (nothing covers the vegetables).
 // sm and up: text sits on the empty left half of the picture, like Instacart.
 function Banner({ c }: { c: Card }) {
   const dark = c.tone === "dark";
+  const full = offerImgs[c.id];
+  if (full) return <img src={full} alt={c.hl} loading="lazy" draggable={false} className="aspect-[2/1] w-full rounded-2xl object-cover sm:aspect-[5/2] xl:aspect-[2/1]" />;
   return (
-    <Link to={c.to} className={cn("group flex flex-col gap-4 sm:relative sm:isolate sm:block sm:overflow-hidden sm:rounded-2xl", "sm:aspect-[5/2] xl:aspect-[2/1]", dark ? "sm:text-white" : "sm:text-foreground")}>
+    <div className={cn("group flex flex-col gap-4 sm:relative sm:isolate sm:block sm:overflow-hidden sm:rounded-2xl", "sm:aspect-[5/2] xl:aspect-[2/1]", dark ? "sm:text-white" : "sm:text-foreground")}>
       <div className="relative aspect-[2/1] w-full overflow-hidden rounded-2xl sm:absolute sm:inset-0 sm:-z-10 sm:aspect-auto sm:rounded-none">
         {c.wide ? (
           <div className="absolute inset-0 bg-[#063E27]">
@@ -31,9 +38,8 @@ function Banner({ c }: { c: Card }) {
           <mark className="rounded-sm bg-cta px-1.5 text-foreground [box-decoration-break:clone]">{c.hl}</mark>
         </h2>
         <p className={cn("text-pretty leading-snug text-foreground/80", "text-sm", dark && "sm:text-white/90")}>{c.sub}</p>
-        <span className={cn("mt-1 w-fit rounded-full bg-fresh px-5 py-2 text-sm font-bold text-white", dark && "sm:bg-secondary sm:text-foreground")}>{c.cta}</span>
       </div>
-    </Link>
+    </div>
   );
 }
 
@@ -76,7 +82,6 @@ export function OfferBanners() {
     const t = setInterval(() => { if (!hold.current && !document.hidden) step(1); }, 5000);
     return () => clearInterval(t);
   }, []);
-  const arrow = "absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border bg-white shadow-md hover:bg-accent sm:grid";
   return (
     <section className="flex mx-auto max-w-[1240px] flex-col gap-8 px-4 pt-8 sm:gap-5 sm:px-6" aria-label="অফার">
       <div className="relative" onMouseEnter={() => (hold.current = true)} onMouseLeave={() => (hold.current = false)} onFocus={() => (hold.current = true)} onBlur={() => (hold.current = false)}>
@@ -85,8 +90,6 @@ export function OfferBanners() {
             <div key={c.id} className={"w-full shrink-0 snap-start xl:w-[calc((100%-1.25rem)/2)]"}><Banner c={c} /></div>
           ))}
         </div>
-        <button type="button" onClick={() => step(-1)} aria-label="আগের অফার" className={`${arrow} -left-5`}><ChevronLeft size={20} /></button>
-        <button type="button" onClick={() => step(1)} aria-label="পরের অফার" className={`${arrow} -right-5`}><ChevronRight size={20} /></button>
       </div>
     </section>
   );
