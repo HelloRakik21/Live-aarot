@@ -73,9 +73,9 @@ export function SearchBox() {
     <>
       {open && <div className="fixed inset-0 top-[73px] z-10 bg-black/30" aria-hidden />}
       <form ref={box} className="relative z-20 hidden flex-1 md:block" onSubmit={(e) => { e.preventDefault(); go(q); }}>
-        <Search className="absolute left-3.5 top-3 text-foreground" size={18} />
-        <input value={q} onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }} placeholder="সবজি খুঁজুন — বেগুন, বাইগন, কদু…" aria-label="সবজি খুঁজুন" className={`h-11 w-full rounded-full border bg-muted pl-10 pr-10 text-[15px] outline-none ${open ? "border-foreground bg-white ring-1 ring-foreground" : "border-input"}`} />
-        {q && <button type="button" onClick={() => setQ("")} className="absolute right-3 top-3 text-muted-foreground" aria-label="মুছুন"><X size={18} /></button>}
+        <Search className="absolute left-4 top-3.5 text-foreground" size={20} />
+        <input value={q} onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }} placeholder="সবজি খুঁজুন — বেগুন, বাইগন, কদু…" aria-label="সবজি খুঁজুন" className={`h-12 w-full rounded-full border bg-white pl-11 pr-10 text-[16px] font-medium outline-none placeholder:text-foreground/70 ${open ? "border-foreground ring-1 ring-foreground" : "border-[#DCDDDF] hover:border-foreground/40"}`} />
+        {q && <button type="button" onClick={() => setQ("")} className="absolute right-4 top-3.5 text-muted-foreground" aria-label="মুছুন"><X size={18} /></button>}
         {open && (
           <div className="absolute inset-x-0 top-[calc(100%+8px)] max-h-[calc(100vh-110px)] overflow-y-auto rounded-2xl border bg-white p-5 shadow-xl">
             {body}

@@ -19,16 +19,16 @@ export function TickerBar() {
     <ul aria-hidden={hidden} className="flex shrink-0 items-center">
       {items.map((t, i) => (
         <li key={i} className="flex items-center whitespace-nowrap">
-          <span className="px-6 text-sm font-medium text-white/90 sm:text-[15px]">{t}</span>
-          <span aria-hidden className="size-1 shrink-0 rounded-full bg-[#F39C12]" />
+          <span className="px-6 text-sm font-medium text-foreground sm:text-[15px]">{t}</span>
+          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[#D32F2F]" />
         </li>
       ))}
     </ul>
   );
   return (
     <section className="mx-auto max-w-[1240px] px-4 pt-4 sm:px-6" aria-label="তথ্য">
-      <div className="ticker flex items-stretch overflow-hidden rounded-xl bg-[#063E27]">
-        <span className="relative z-10 flex shrink-0 items-center gap-2 bg-[#063E27] px-4 py-3 text-sm font-bold text-[#F39C12] shadow-[8px_0_8px_-4px_#063E27] sm:text-[15px]"><span aria-hidden className="size-2 rounded-full bg-[#F39C12]" />লাইভ আড়ৎ</span>
+      <div className="ticker flex items-stretch overflow-hidden rounded-xl border border-[#F0DFA0] bg-[#FFF4CC]">
+        <span className="relative z-10 flex shrink-0 items-center gap-2 bg-[#FFF4CC] px-4 py-3 text-sm font-extrabold text-[#D32F2F] shadow-[8px_0_8px_-4px_#FFF4CC] sm:text-[15px]"><span aria-hidden className="size-2 rounded-full bg-[#D32F2F]" />লাইভ আড়ৎ</span>
         <div className="flex min-w-0 flex-1 items-center overflow-hidden">
           <div className="ticker-track flex w-max items-center">{row(false)}{row(true)}</div>
         </div>

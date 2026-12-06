@@ -77,7 +77,7 @@ export function HeroCarousel() {
   }, [paused, n]);
 
   return (
-    <section className="mx-auto max-w-[1240px] px-4 pt-6 sm:px-6" aria-roledescription="carousel" aria-label="অফার ও খবর" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
+    <section className="mx-auto max-w-[1240px] px-4 pt-3 sm:px-6" aria-roledescription="carousel" aria-label="অফার ও খবর" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
       <div className="relative overflow-hidden rounded-2xl bg-[#063E27]">
         <div className="relative grid">
           {slides.map((s, k) => (

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Facebook, Globe, MapPin, Menu, Phone, ShoppingBasket } from "lucide-react";
+import { Bell, ChevronDown, Facebook, Globe, MapPin, Menu, Phone, ShoppingBasket, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -64,21 +64,22 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col pb-20 md:pb-0" key={db.settings.numerals}>
       <OrderingBanner topBar />
-      <header className="sticky top-0 z-20 border-b bg-card">
+      <header className="sticky top-0 z-20 border-b bg-[#FBFAF7]">
         <div className="flex items-center gap-2 px-4 py-2 sm:gap-4 sm:px-6">
           <Button variant="ghost" size="icon" className="-ml-2 shrink-0 lg:hidden" aria-label="মেনু" onClick={() => setMenuOpen(true)}><Menu size={22} /></Button>
           <Link to="/" aria-label="live আড়ৎ" className="shrink-0 lg:w-48"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link>
           <SearchBox />
           <button onClick={() => setAreaOpen(true)} className="hidden shrink-0 items-center gap-2 text-left sm:flex" aria-label="এলাকা বদলান">
-            <MapPin size={18} className="text-primary" />
-            <span className="leading-tight"><span className="block text-[11px] text-muted-foreground">ডেলিভারি এলাকা</span><span className="block text-sm font-bold">{area ? area.bn : "বাছাই করুন"}</span></span>
+            <MapPin size={20} className="text-foreground" />
+            <span className="text-[15px] font-semibold">{area ? area.bn : "এলাকা বাছাই করুন"}</span>
+            <ChevronDown size={14} className="text-muted-foreground" />
           </button>
           <div className="flex shrink-0 items-center gap-1.5">
             <button onClick={() => setAreaOpen(true)} className="flex items-center gap-1 rounded-full bg-secondary px-3 py-2 text-sm font-semibold text-primary sm:hidden"><MapPin size={14} />{area ? area.bn : "এলাকা"}</button>
             <TrackOrder />
             <Bell_ />
             <button onClick={() => setCartOpen(true)} className="relative hidden h-11 items-center gap-2 rounded-full bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary-hover md:flex" aria-label="কার্ট">
-              <ShoppingBasket size={20} /><motion.span key={cart.count} initial={{ scale: 1.3 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>{toBn(cart.count)}</motion.span>
+              <ShoppingCart size={20} /><motion.span key={cart.count} initial={{ scale: 1.3 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>{toBn(cart.count)}</motion.span>
             </button>
           </div>
         </div>

@@ -9,8 +9,12 @@ import { ProductCard } from "@/components/ProductCard";
 import { matchProduct } from "@/lib/hooks";
 import { priceDelta } from "@/lib/rules";
 import { useDb } from "@/lib/store";
-import { CATEGORIES } from "@/lib/types";
+import { CATEGORIES, type Product } from "@/lib/types";
 import { cn, taka } from "@/lib/utils";
+
+const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
+  <button type="button" onClick={onClick} aria-pressed={on} className={cn("h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors", on ? "bg-foreground text-white" : "bg-[#ECEEEF] text-foreground hover:bg-[#E0E3E4]")}>{children}</button>
+);
 
 const TAGS = ["আজকের সেরা", "মৌসুমি", "দাম কমেছে"];
 export default function Products() {
@@ -21,7 +25,7 @@ export default function Products() {
   const cat = sp.get("cat") ?? "all";
   const tag = sp.get("tag") ?? "";
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); setSp(n, { replace: true }); };
-  const list = useMemo(() => db.products.filter((p) => p.active && matchProduct(p, q) && (cat === "all" || cat === "baskets" || p.category === cat) && (!tag || (tag === "দাম কমেছে" ? priceDelta(p) < 0 : p.tags.includes(tag)))).sort((a, b) => (sort === "low" ? a.price - b.price : sort === "high" ? b.price - a.price : sort === "name" ? a.bn.localeCompare(b.bn) : 0)), [db.products, q, cat, tag, sort]);
+  const list = useMemo(() => { const out = (p: Product) => !p.active || (db.settings.orderMode === "stock" && (p.stock ?? 0) <= 0); const l = db.products.filter((p) => matchProduct(p, q) && (cat === "all" || cat === "baskets" || p.category === cat) && (!tag || (tag === "দাম কমেছে" ? priceDelta(p) < 0 : p.tags.includes(tag)))).sort((a, b) => (sort === "low" ? a.price - b.price : sort === "high" ? b.price - a.price : sort === "name" ? a.bn.localeCompare(b.bn) : 0)); return [...l.filter((p) => !out(p)), ...l.filter(out)]; }, [db.products, db.settings.orderMode, q, cat, tag, sort]);
   const baskets = db.baskets.filter((b) => b.active);
   const tabs = [{ id: "all", bn: "সব" }, ...CATEGORIES, ...(db.settings.features.baskets && baskets.length ? [{ id: "baskets", bn: "প্রি-মেড বাস্কেট" }] : [])];
   return (
@@ -31,8 +35,11 @@ export default function Products() {
         <div className="w-44"><Pick className="h-10 w-full rounded-full" value={sort} onChange={setSort} options={[{ value: "default", label: "সাজান: ডিফল্ট" }, { value: "low", label: "দাম: কম → বেশি" }, { value: "high", label: "দাম: বেশি → কম" }, { value: "name", label: "নাম অনুযায়ী" }]} /></div>
       </div>
       <div className="relative mb-4 md:hidden"><Search className="absolute left-3.5 top-3 text-muted-foreground" size={18} /><Input className="rounded-full bg-muted pl-10" placeholder="সবজি খুঁজুন — বেগুন / বাইগন / কদু" value={q} onChange={(e) => set("q", e.target.value)} /></div>
-      <div className="mb-3 flex gap-2 overflow-x-auto pb-1 lg:hidden">{tabs.map((t) => <Button key={t.id} size="sm" variant={cat === t.id || (t.id === "all" && !cat) ? "default" : "outline"} className="shrink-0 rounded-full" onClick={() => set("cat", t.id === "all" ? "" : t.id)}>{t.bn}</Button>)}</div>
-      {cat !== "baskets" && <div className="mb-6 flex flex-wrap gap-2">{TAGS.map((t) => <button key={t} onClick={() => set("tag", tag === t ? "" : t)} className={cn("rounded-full border px-3 py-1 text-sm", tag === t ? "border-foreground bg-foreground font-semibold text-white" : "bg-card hover:bg-accent")}>{t}</button>)}</div>}
+      <div className="-mx-4 mb-6 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+        {tabs.map((t) => <Chip key={t.id} on={cat === t.id || (t.id === "all" && !cat)} onClick={() => set("cat", t.id === "all" ? "" : t.id)}>{t.bn}</Chip>)}
+        {cat !== "baskets" && <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-border" />}
+        {cat !== "baskets" && TAGS.map((t) => <Chip key={t} on={tag === t} onClick={() => set("tag", tag === t ? "" : t)}>{t}</Chip>)}
+      </div>
       {cat === "baskets" ? (
         <div className="grid gap-4 md:grid-cols-2">
           {baskets.map((b) => <BasketCard key={b.id} b={b} />)}
