@@ -1,3 +1,4 @@
+import { LoginLink } from "@/components/LoginLink";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -19,7 +20,7 @@ export default function Account() {
   const user = useCustomer();
   const [editing, setEditing] = useState<Address | "new" | null>(null);
   const [name, setName] = useState(user?.name ?? "");
-  if (!user) return <main className="mx-auto max-w-md px-4 py-16 text-center"><Button asChild><Link to="/login?next=/account">লগইন করুন</Link></Button></main>;
+  if (!user) return <main className="mx-auto max-w-md px-4 py-16 text-center"><Button asChild><LoginLink next="/account">লগইন করুন</LoginLink></Button></main>;
   const list = db.addresses.filter((a) => a.phone === user.phone);
   const s = db.settings;
   return (

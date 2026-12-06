@@ -1,3 +1,4 @@
+import { LoginLink } from "@/components/LoginLink";
 import { Link } from "react-router-dom";
 import { PackageSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,7 @@ export function TrackOrder() {
         {!user ? (
           <div className="flex flex-col items-start gap-3 p-4 text-sm">
             <p className="text-muted-foreground">অর্ডারের অবস্থা দেখতে লগইন করুন।</p>
-            <Button size="sm" className="rounded-full" asChild><Link to="/login">লগইন</Link></Button>
+            <Button size="sm" className="rounded-full" asChild><LoginLink>লগইন</LoginLink></Button>
           </div>
         ) : active.length === 0 ? (
           <div className="flex flex-col items-start gap-3 p-4 text-sm">

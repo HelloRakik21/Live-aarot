@@ -1,3 +1,4 @@
+import { LoginLink } from "@/components/LoginLink";
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ClipboardList, HelpCircle, Home, LogIn, ShoppingBasket, Store, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           <span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-bold">{user.name}</span><span className="block text-xs text-muted-foreground">{toBn(user.phone)}</span></span>
         </div>
       ) : (
-        <Button className="mb-2 w-full rounded-full" asChild onClick={onNavigate}><Link to="/login"><LogIn size={18} />লগইন করুন</Link></Button>
+        <Button className="mb-2 w-full rounded-full" asChild onClick={onNavigate}><LoginLink><LogIn size={18} />লগইন করুন</LoginLink></Button>
       )}
       <NavLink to="/" end onClick={onNavigate} className={({ isActive }) => item(isActive)}><Home size={18} />হোম</NavLink>
       <NavLink to="/products" onClick={onNavigate} className={() => item(onProducts && !cat)}><Store size={18} />সব সবজি</NavLink>

@@ -1,3 +1,4 @@
+import { LoginDialog } from "@/components/LoginDialog";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -60,11 +61,15 @@ export default function Layout() {
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   useEffect(() => { runReminders(); const t = setInterval(runReminders, 30000); return () => clearInterval(t); }, [db.device.phone]);
   const link = ({ isActive }: { isActive: boolean }) => cn("rounded-lg px-3 py-2 text-[15px]", isActive ? "bg-secondary font-bold text-primary" : "text-foreground");
-  const hideBar = loc.pathname.startsWith("/checkout") || loc.pathname.startsWith("/cart");
+  const bare = loc.pathname === "/login"; // login screen: logo-only header, no sidebar/footer
+  const hideBar = bare || loc.pathname.startsWith("/checkout") || loc.pathname.startsWith("/cart");
   return (
     <div className="flex min-h-screen flex-col pb-20 md:pb-0" key={db.settings.numerals}>
-      <OrderingBanner topBar />
+      {!bare && <OrderingBanner topBar />}
       <header className="sticky top-0 z-20 border-b bg-[#FBFAF7]">
+        {bare ? (
+          <div className="flex justify-center px-4 py-2"><Link to="/" aria-label="live আড়ৎ"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link></div>
+        ) : (
         <div className="flex items-center gap-2 px-4 py-2 sm:gap-4 sm:px-6">
           <Button variant="ghost" size="icon" className="-ml-2 shrink-0 lg:hidden" aria-label="মেনু" onClick={() => setMenuOpen(true)}><Menu size={22} /></Button>
           <Link to="/" aria-label="live আড়ৎ" className="shrink-0 lg:w-48"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link>
@@ -83,11 +88,13 @@ export default function Layout() {
             </button>
           </div>
         </div>
+        )}
       </header>
       <div className="flex flex-1">
-        <Sidebar />
+        {!bare && <Sidebar />}
         <motion.div key={loc.pathname} className="min-w-0 flex-1" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: "easeOut" }}><Outlet /></motion.div>
       </div>
+      {!bare && (
       <footer className="mt-16 border-t bg-card">
         <div className="mx-auto max-w-[1240px] px-4 pb-6 pt-12 sm:px-6">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
@@ -134,6 +141,7 @@ export default function Layout() {
           </div>
         </div>
       </footer>
+      )}
       <AnimatePresence>
         {!hideBar && cart.count > 0 && (
           <motion.button key="bar" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={{ type: "spring", stiffness: 400, damping: 30 }} onClick={() => setCartOpen(true)} className="fixed inset-x-3 bottom-3 z-20 flex items-center justify-between rounded-xl bg-primary px-5 py-3.5 text-primary-foreground shadow-lg md:hidden">
@@ -154,6 +162,7 @@ export default function Layout() {
         </SheetContent>
       </Sheet>
       <AreaPicker open={areaOpen} onOpenChange={setAreaOpen} />
+      <LoginDialog />
       <Toaster position="top-center" />
     </div>
   );

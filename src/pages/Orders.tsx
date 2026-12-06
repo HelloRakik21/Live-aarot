@@ -1,3 +1,4 @@
+import { LoginLink } from "@/components/LoginLink";
 import { Link, useNavigate } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -14,7 +15,7 @@ export default function Orders() {
   const db = useDb();
   const user = useCustomer();
   const nav = useNavigate();
-  if (!user) return <main className="mx-auto max-w-md px-4 py-16 text-center"><p className="mb-4 text-lg">অর্ডার দেখতে লগইন করুন।</p><Button asChild><Link to="/login?next=/orders">লগইন</Link></Button></main>;
+  if (!user) return <main className="mx-auto max-w-md px-4 py-16 text-center"><p className="mb-4 text-lg">অর্ডার দেখতে লগইন করুন।</p><Button asChild><LoginLink next="/orders">লগইন</LoginLink></Button></main>;
   const list = db.orders.filter((o) => o.userPhone === user.phone);
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
