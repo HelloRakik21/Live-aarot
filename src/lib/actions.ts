@@ -95,7 +95,16 @@ export const logout = () => update((d) => { d.device.phone = ""; });
 export const staffLogout = () => update((d) => { d.device.staffPhone = ""; });
 export const isNewPhone = (raw: string) => !getDb().users.some((u) => u.phone === normalizePhone(raw));
 
-export const updateProfile = (name: string) => update((d) => { const u = d.users.find((x) => x.phone === d.device.phone); if (u) u.name = name; });
+export const updateProfile = (name: string, whatsapp?: string) => update((d) => { const u = d.users.find((x) => x.phone === d.device.phone); if (!u) return; u.name = name; if (whatsapp !== undefined) { if (whatsapp) u.whatsapp = whatsapp; else delete u.whatsapp; } });
+/** Removes the customer's profile and saved addresses and logs out. Past orders stay for the shop's records. */
+export const deleteAccount = () => update((d) => {
+  const phone = d.device.phone;
+  if (!phone) return;
+  d.users = d.users.filter((u) => u.phone !== phone || u.role);
+  d.addresses = d.addresses.filter((x) => x.phone !== phone);
+  d.device.phone = "";
+});
+export const setAvatar = (dataUrl: string) => update((d) => { const u = d.users.find((x) => x.phone === d.device.phone); if (u) { if (dataUrl) u.avatar = dataUrl; else delete u.avatar; } });
 export const setNotifPref = (patch: Partial<User["notif"]>) => update((d) => {
   const u = d.users.find((x) => x.phone === d.device.phone);
   if (!u) return;
@@ -104,7 +113,7 @@ export const setNotifPref = (patch: Partial<User["notif"]>) => update((d) => {
 });
 export const markNotifsRead = () => update((d) => d.notifs.forEach((n) => { if (n.phone === d.device.phone) n.read = true; }));
 
-// ───── ঠিকানা বই ─────
+// ───── ঠিকানা ─────
 export function saveAddress(a: Omit<Address, "id" | "phone"> & { id?: string }): Res<Address> {
   if (!a.areaId) return fail("এলাকা বাছাই করুন");
   if (!a.line.trim()) return fail("বাড়ি/রোড/ফ্লোর লিখুন");

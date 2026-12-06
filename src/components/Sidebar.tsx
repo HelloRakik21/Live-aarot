@@ -1,6 +1,7 @@
+import { Avatar } from "@/components/Avatar";
 import { LoginLink } from "@/components/LoginLink";
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { ClipboardList, HelpCircle, Home, LogIn, ShoppingBasket, Store, User as UserIcon } from "lucide-react";
+import { ClipboardList, HelpCircle, Home, LogIn, LogOut, Settings, ShoppingBasket, Store, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/lib/actions";
 import { useCustomer } from "@/lib/hooks";
@@ -24,7 +25,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     <>
       {user ? (
         <div className="mb-2 flex items-center gap-3 rounded-xl bg-secondary p-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-primary"><UserIcon size={20} /></span>
+          <Avatar user={user} className="size-10 bg-white text-lg" />
           <span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-bold">{user.name}</span><span className="block text-xs text-muted-foreground">{toBn(user.phone)}</span></span>
         </div>
       ) : (
@@ -44,8 +45,8 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       {user && (
         <>
           <div className="my-3 border-t" />
-          <Link to="/account" onClick={onNavigate} className="rounded-lg px-3 py-2.5 text-[15px] font-semibold hover:bg-accent">ঠিকানা ও সেটিংস</Link>
-          <button type="button" onClick={() => { onNavigate?.(); logout(); nav("/"); }} className="rounded-lg px-3 py-2.5 text-left text-[15px] font-semibold text-destructive hover:bg-accent">লগআউট</button>
+          <Link to="/account" onClick={onNavigate} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold hover:bg-accent"><Settings size={18} />ঠিকানা ও সেটিংস</Link>
+          <button type="button" onClick={() => { onNavigate?.(); logout(); nav("/"); }} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] font-semibold text-destructive hover:bg-accent"><LogOut size={18} />লগআউট</button>
         </>
       )}
     </>

@@ -1,7 +1,7 @@
 export type Role = "owner" | "procurement" | "manager" | "rider" | "support" | "accountant";
 export const ROLE_LABEL: Record<Role, string> = { owner: "মালিক", procurement: "ক্রয়কারী", manager: "প্যাকিং/ডেলিভারি ম্যানেজার", rider: "রাইডার", support: "সাপোর্ট", accountant: "হিসাবরক্ষক" };
 
-export type User = { phone: string; name: string; role?: Role; notif: { push: boolean; reminder: boolean; promo: boolean }; failStreak: number; createdAt: number };
+export type User = { phone: string; name: string; avatar?: string; whatsapp?: string; role?: Role; notif: { push: boolean; reminder: boolean; promo: boolean }; failStreak: number; createdAt: number };
 export type Address = { id: string; phone: string; label: string; areaId: string; line: string; landmark: string; note: string; contactPhone: string };
 export type Area = { id: string; bn: string; en: string; aliases: string[]; active: boolean; charge: number };
 export type CategoryId = "essential" | "leafy" | "fruit" | "seasonal" | "spice";
