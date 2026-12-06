@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Pick } from "@/components/Pick";
-import { PayBadge } from "@/components/StatusBadge";
+import { OrderChip, PayBadge } from "@/components/StatusBadge";
 import { Guard, PageTitle } from "./AdminLayout";
 import { DateNav, useDate } from "./Procurement";
 import { OrderSheet } from "./OrderSheet";
@@ -62,7 +62,7 @@ export default function Packing() {
                     <div className="min-w-0 flex-1 text-sm"><button className="font-bold underline" onClick={() => setSel(o.id)}>#{toBn(o.id.replace("AR-", ""))}</button> · {o.userName} · <a href={`tel:${o.addr.phone}`} className="underline">{toBn(o.addr.phone)}</a><p>{o.addr.line} — <b>{o.addr.landmark}</b>{o.addr.note && ` · ${o.addr.note}`}</p><p className="text-muted-foreground">{o.slotLabel} · {o.payMethod === "cash" ? "নগদ" : "bKash"} {taka(o.finalTotal ?? o.totalEst)}</p></div>
                     <PayBadge status={o.payStatus} />
                     <div className="w-36"><Pick value={o.riderPhone ?? ""} onChange={(v) => assignRider(o.id, v)} placeholder="রাইডার" className="h-9 w-full" options={riders.map((r) => ({ value: r.phone, label: r.name }))} /></div>
-                    {["delivered", "partial", "failed"].includes(o.status) ? <Badge variant={o.status === "failed" ? "sale" : "organic"}>{o.status === "failed" ? "ব্যর্থ" : "পৌঁছেছে"}</Badge> : <DeliverButtons id={o.id} />}
+                    {["delivered", "partial", "failed"].includes(o.status) ? <OrderChip status={o.status}>{o.status === "failed" ? "ব্যর্থ" : o.status === "partial" ? "আংশিক" : "পৌঁছেছে"}</OrderChip> : <DeliverButtons id={o.id} />}
                   </Card>
                 ))}
               </div>

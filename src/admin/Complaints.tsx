@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
+import { ComplaintBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -27,7 +27,7 @@ function Row({ c, onOrder }: { c: Complaint; onOrder: () => void }) {
   const canAct = can(staff?.role, "complaints");
   return (
     <Card className="flex flex-col gap-2 p-4">
-      <div className="flex flex-wrap items-center gap-2"><button className="font-bold underline" onClick={onOrder}>#{toBn(c.orderId.replace("AR-", ""))}</button><span>{c.productName} — <b>{c.reason}</b></span><Badge className="ml-auto" variant={c.status === "refunded" || c.status === "adjusted" ? "organic" : c.status === "rejected" ? "muted" : "warning"}>{LABEL[c.status]}</Badge></div>
+      <div className="flex flex-wrap items-center gap-2"><button className="font-bold underline" onClick={onOrder}>#{toBn(c.orderId.replace("AR-", ""))}</button><span>{c.productName} — <b>{c.reason}</b></span><ComplaintBadge className="ml-auto" status={c.status}>{LABEL[c.status]}</ComplaintBadge></div>
       <p className="text-sm text-muted-foreground">{toBn(c.userPhone)} · {fmtTime(c.createdAt)}{c.hasPhoto && " · 📷 ছবি আছে"}{c.note && ` · "${c.note}"`}</p>
       {c.status === "open" && canAct && (
         <div className="flex flex-wrap items-center gap-2">

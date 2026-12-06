@@ -1,9 +1,10 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { CHIP_BASE, TONE } from "@/lib/tones";
 import { cn } from "@/lib/utils";
-const badgeVariants = cva("inline-flex items-center rounded-md px-2 py-1 text-xs font-bold", {
+const badgeVariants = cva(CHIP_BASE, {
   variants: { variant: {
-    default: "bg-primary text-primary-foreground", organic: "bg-success text-white",
-    sale: "bg-destructive text-white", muted: "bg-muted-foreground text-white", warning: "bg-cta text-cta-foreground",
+    default: "bg-primary text-primary-foreground ring-transparent", organic: TONE.emerald,
+    sale: TONE.rose, muted: TONE.neutral, warning: TONE.amber,
   } }, defaultVariants: { variant: "default" },
 });
 export function Badge({ className, variant, ...p }: React.HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeVariants>) {

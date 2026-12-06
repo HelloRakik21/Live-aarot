@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, CalendarClock, CheckCircle2, MessageSquareWarning, PackageX, Phone, TrendingUp, Truck, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { OrderChip } from "@/components/StatusBadge";
+import type { OrderStatus } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Guard, PageTitle } from "./AdminLayout";
@@ -49,7 +51,6 @@ export default function Dashboard() {
     { n: missing.length, t: "বাজারে পাওয়া যায়নি — অর্ডার প্রভাবিত", icon: PackageX, sev: "red", ids: missing.map((o) => o.id) },
     { n: jumps.length, t: `অস্বাভাবিক দামের লাফ (${toBn(s.priceWarnMultiple)}× বা বেশি)`, icon: TrendingUp, sev: "red", link: "/admin/prices" },
   ];
-  const STATUS_TONE: Record<string, Tone> = { delivered: "green", partial: "amber", out: "blue", packing: "blue", sourcing: "amber", placed: "gray", locked: "gray", failed: "red", cancelled: "gray", refund_processing: "amber", refunded: "gray" };
   const allClear = todo.every((x) => x.n === 0);
   return (
     <Guard perm="dashboard">
@@ -84,7 +85,7 @@ export default function Dashboard() {
 
         <Card className="flex flex-col gap-4 p-5 shadow-sm">
           <h2 className="text-lg font-bold">আজকের স্ট্যাটাস</h2>
-          <div className="flex flex-wrap gap-2">{counts.size ? [...counts.entries()].map(([k, n]) => <span key={k} className={`rounded-full px-2.5 py-1 text-xs font-bold ${T[STATUS_TONE[k] ?? "gray"].chip}`}>{STATUS_LABEL[k as keyof typeof STATUS_LABEL]}: {toBn(n)}</span>) : <span className="text-sm text-muted-foreground">আজ কোনো অর্ডার নেই</span>}</div>
+          <div className="flex flex-wrap gap-2">{counts.size ? [...counts.entries()].map(([k, n]) => <OrderChip key={k} status={k as OrderStatus}>{STATUS_LABEL[k as keyof typeof STATUS_LABEL]}: {toBn(n)}</OrderChip>) : <span className="text-sm text-muted-foreground">আজ কোনো অর্ডার নেই</span>}</div>
           <p className="text-sm text-muted-foreground">{ord.reason === "market" ? `এখন বাজার-সময় — অর্ডার বন্ধ, খুলবে ${fmtHM(s.marketEnd)}-এ` : `Cut-off ${fmtHM(s.cutoff)}${ord.minutesToCutoff ? ` · বাকি ${toBn(Math.floor(ord.minutesToCutoff / 60))} ঘণ্টা ${toBn(ord.minutesToCutoff % 60)} মিনিট` : ""}`}</p>
           <div className="mt-auto grid grid-cols-2 gap-2">
             <Button size="sm" asChild><Link to="/admin/packing">প্যাকিং</Link></Button>

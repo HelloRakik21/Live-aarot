@@ -4,7 +4,8 @@ import { PackageSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useCustomer } from "@/lib/hooks";
-import { TRACK_LABEL, STATUS_LABEL, USER_STATUS_LABEL, effStatus, trackIndex } from "@/lib/rules";
+import { StatusBadge } from "@/components/StatusBadge";
+import { TRACK_LABEL, effStatus, trackIndex } from "@/lib/rules";
 import { useDb } from "@/lib/store";
 import { fmtDate } from "@/lib/time";
 import { toBn } from "@/lib/utils";
@@ -45,7 +46,7 @@ export function TrackOrder() {
                 <Link key={o.id} to={`/orders/${o.id}`} className="block border-b p-4 hover:bg-accent">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold">#{toBn(o.id.replace("AR-", ""))}</span>
-                    <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold text-primary">{USER_STATUS_LABEL[st] ?? STATUS_LABEL[st]}</span>
+                    <StatusBadge order={o} forUser />
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">{fmtDate(o.deliveryDate)} · {o.slotLabel}</p>
                   <div className="mt-3 flex gap-1" aria-hidden>{TRACK_LABEL.map((l, i) => <span key={l} className={`h-1.5 flex-1 rounded-full ${i <= idx ? "bg-primary" : "bg-muted"}`} />)}</div>
