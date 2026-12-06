@@ -117,9 +117,9 @@ export default function Home() {
   const shelves: [string, string, typeof db.products][] = useMemo(() => {
     const act = db.products.filter((p) => p.active);
     return [
+      ["নিত্যপ্রয়োজনীয়", "/products?cat=essential", act.filter((p) => p.category === "essential")],
       ["দাম কমেছে", "/products?tag=দাম কমেছে", act.filter((p) => priceDelta(p) < 0)],
       ["মৌসুমি", "/products?tag=মৌসুমি", act.filter((p) => p.tags.includes("মৌসুমি"))],
-      ["নিত্যপ্রয়োজনীয়", "/products?cat=essential", act.filter((p) => p.category === "essential")],
     ];
   }, [db.products]);
   const fill = (items: { productId: string; qty: number }[], msg: string) => { const sk = cartFill(items); toast.success(msg + (sk.length ? ` (${sk.join(", ")} আজ নেই)` : "")); nav("/cart"); };
@@ -127,6 +127,15 @@ export default function Home() {
     <main>
       <TickerBar />
       <HeroCarousel />
+      <TopSelling />
+
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        {shelves.filter(([title]) => title === "নিত্যপ্রয়োজনীয়").map(([title, to, items]) => items.length > 0 && (
+          <Carousel key={title} title={title} to={to}>{items.map((p, i) => <div key={p.id} className="w-40 shrink-0 snap-start sm:w-44"><ProductCard p={p} i={i} /></div>)}</Carousel>
+        ))}
+      </div>
+
+      <Baskets />
 
       {user && db.settings.features.repeatOrder && last && (
         <section className="mx-auto max-w-[1240px] px-4 pt-8 sm:px-6">
@@ -138,8 +147,11 @@ export default function Home() {
         </section>
       )}
 
-      <TopSelling />
-      <Baskets />
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        {shelves.filter(([title]) => title !== "নিত্যপ্রয়োজনীয়").map(([title, to, items]) => items.length > 0 && (
+          <Carousel key={title} title={title} to={to}>{items.map((p, i) => <div key={p.id} className="w-40 shrink-0 snap-start sm:w-44"><ProductCard p={p} i={i} /></div>)}</Carousel>
+        ))}
+      </div>
 
       <section ref={howRef} className="mx-auto h-[300vh] max-w-[1240px] px-4 sm:px-6">
         <div className="sticky top-[88px] py-6">
@@ -180,12 +192,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
-        {shelves.map(([title, to, items]) => items.length > 0 && (
-          <Carousel key={title} title={title} to={to}>{items.map((p, i) => <div key={p.id} className="w-40 shrink-0 snap-start sm:w-44"><ProductCard p={p} i={i} /></div>)}</Carousel>
-        ))}
-      </div>
 
       <OfferBanners />
 

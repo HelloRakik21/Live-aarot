@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Avatar } from "@/components/Avatar";
 import { ThemeToggle } from "./ThemeToggle";
 import { LoginLink } from "@/components/LoginLink";
@@ -38,11 +39,18 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       <NavLink to="/help" onClick={onNavigate} className={({ isActive }) => item(isActive)}><HelpCircle size={18} />সাহায্য</NavLink>
       <div className="my-3 border-t" />
       <p className="px-3 pb-1 text-lg font-bold">ক্যাটাগরি</p>
-      {CATEGORIES.map((c) => {
-        const Icon = catIcon(c.id);
-        return <Link key={c.id} to={`/products?cat=${c.id}`} onClick={onNavigate} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px]", onProducts && cat === c.id ? "bg-foreground font-semibold text-background" : "hover:bg-accent")}><Icon size={18} />{c.bn}</Link>;
-      })}
-      {db.settings.features.baskets && db.baskets.some((b) => b.active) && <Link to="/products?cat=baskets" onClick={onNavigate} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px]", onProducts && cat === "baskets" ? "bg-foreground font-semibold text-background" : "hover:bg-accent")}><ShoppingBasket size={18} />প্রি-মেড বাস্কেট</Link>}
+      {(() => {
+        const basketLink = db.settings.features.baskets && db.baskets.some((b) => b.active) && <Link to="/products?cat=baskets" onClick={onNavigate} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px]", onProducts && cat === "baskets" ? "bg-foreground font-semibold text-background" : "hover:bg-accent")}><ShoppingBasket size={18} />প্রি-মেড বাস্কেট</Link>;
+        return CATEGORIES.map((c) => {
+          const Icon = catIcon(c.id);
+          return (
+            <Fragment key={c.id}>
+              <Link to={`/products?cat=${c.id}`} onClick={onNavigate} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px]", onProducts && cat === c.id ? "bg-foreground font-semibold text-background" : "hover:bg-accent")}><Icon size={18} />{c.bn}</Link>
+              {c.id === "essential" && basketLink}
+            </Fragment>
+          );
+        });
+      })()}
       <div className="my-3 border-t" />
       <ThemeToggle label className="sm:hidden" />
       {user && (

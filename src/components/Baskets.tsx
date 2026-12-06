@@ -9,13 +9,19 @@ import { useOrdering } from "@/lib/hooks";
 import { productImage } from "@/lib/productImage";
 import { useDb } from "@/lib/store";
 import type { Basket } from "@/lib/types";
-import { cn, taka } from "@/lib/utils";
+import { cn, fmtNum, taka } from "@/lib/utils";
 
 /** Optional cover photos: drop src/assets/baskets/<basket id>.jpg|png|webp (ids: bachelor, family). Falls back to the product-photo spread. */
 const covers: Record<string, string> = {};
 for (const [path, url] of Object.entries(import.meta.glob("/src/assets/baskets/*.{jpg,jpeg,png,webp}", { eager: true, query: "?url", import: "default" }) as Record<string, string>)) {
   covers[path.split("/").pop()!.replace(/\.[^.]+$/, "")] = url;
 }
+
+/** "1 কেজি" × 2 → "2 কেজি"; falls back to "<unit> × qty" when the unit has no leading number. */
+const amount = (unit: string, qty: number) => {
+  const m = unit.match(/^([\d.]+)\s*(.+)$/);
+  return m ? `${fmtNum(parseFloat(m[1]) * qty)} ${m[2]}` : `${unit} × ${fmtNum(qty)}`;
+};
 
 export function BasketCard({ b }: { b: Basket }) {
   const db = useDb();
@@ -68,7 +74,7 @@ export function BasketCard({ b }: { b: Basket }) {
               <button type="button" onClick={() => toggle(p!.id)} aria-pressed={on} disabled={!b.editable}
                 className={cn("flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm transition-all", on ? "bg-card font-semibold hover:border-primary" : "bg-muted text-muted-foreground line-through opacity-60", b.editable && "active:scale-95")}>
                 <span className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-muted">{img ? <FadeImg src={img} alt="" className={cn("size-full object-cover", !on && "grayscale")} /> : p!.emoji}</span>
-                {p!.bn} <span className="font-normal text-muted-foreground">× {i.qty}</span>
+                {p!.bn} <span className="font-normal text-muted-foreground">· {amount(p!.unit, i.qty)}</span>
                 {b.editable && (on ? <Check size={14} className="text-primary" /> : <Plus size={14} />)}
               </button>
             </li>); })}

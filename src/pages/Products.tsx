@@ -28,7 +28,8 @@ export default function Products() {
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); setSp(n, { replace: true }); };
   const list = useMemo(() => { const out = (p: Product) => !p.active || (db.settings.orderMode === "stock" && (p.stock ?? 0) <= 0); const l = db.products.filter((p) => matchProduct(p, q) && (cat === "all" || cat === "baskets" || p.category === cat) && (!tag || (tag === "দাম কমেছে" ? priceDelta(p) < 0 : p.tags.includes(tag)))).sort((a, b) => (sort === "low" ? a.price - b.price : sort === "high" ? b.price - a.price : sort === "name" ? a.bn.localeCompare(b.bn) : 0)); return [...l.filter((p) => !out(p)), ...l.filter(out)]; }, [db.products, db.settings.orderMode, q, cat, tag, sort]);
   const baskets = db.baskets.filter((b) => b.active);
-  const tabs = [{ id: "all", bn: "সব" }, ...CATEGORIES, ...(db.settings.features.baskets && baskets.length ? [{ id: "baskets", bn: "প্রি-মেড বাস্কেট" }] : [])];
+  const basketTab = db.settings.features.baskets && baskets.length ? [{ id: "baskets", bn: "প্রি-মেড বাস্কেট" }] : [];
+  const tabs = [{ id: "all", bn: "সব" }, ...CATEGORIES.flatMap((c) => (c.id === "essential" ? [c, ...basketTab] : [c]))];
   return (
     <main className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
       <Breadcrumbs className="mb-4" items={q ? [{ label: "সব সবজি", to: "/products" }, { label: `খোঁজার ফল: ${q}` }] : cat && cat !== "all" ? [{ label: "সব সবজি", to: "/products" }, { label: cat === "baskets" ? "প্রি-মেড বাস্কেট" : (CATEGORIES.find((c) => c.id === cat)?.bn ?? cat) }] : [{ label: "সব সবজি" }]} />
