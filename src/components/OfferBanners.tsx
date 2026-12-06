@@ -60,7 +60,7 @@ export function OfferBanners() {
     drops > 0
       ? { id: "drops", hl: `${fmtNum(drops)}টি সবজির দাম কমেছে`, sub: "আজ বাজারে কমে পাওয়া সবজি দেখুন।", cta: "দেখুন", to: "/products?tag=দাম কমেছে", img: promoGreen, tone: "dark" }
       : { id: "best", hl: "আজকের সেরা সবজি", sub: "আজ বাজারে সবচেয়ে ভালো পাওয়া সবজি।", cta: "দেখুন", to: "/products?tag=আজকের সেরা", img: promoGreen, tone: "dark" },
-    { id: "refund", hl: "অভিযোগ ও রিফান্ড", sub: "সবজি ঠিক না হলে পৌঁছানোর ১ ঘণ্টার মধ্যে জানান।", cta: "জানুন", to: "/help#faq", img: promoOrange, tone: "light" },
+    { id: "refund", hl: "অভিযোগ ও রিফান্ড", sub: "সবজি ঠিক না হলে পৌঁছানোর 1 ঘণ্টার মধ্যে জানান।", cta: "জানুন", to: "/help#faq", img: promoOrange, tone: "light" },
     { id: "season", hl: "মৌসুমি সবজি", sub: "এই সময়ের টাটকা সবজি, সরাসরি বাজার থেকে।", cta: "দেখুন", to: "/products?tag=মৌসুমি", img: promoGreen, tone: "dark" },
   ];
   const step = (d: 1 | -1) => {

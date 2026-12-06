@@ -16,7 +16,7 @@ import { CATEGORIES, type Basket, type CategoryId, type Product } from "@/lib/ty
 import { normalizeDigits, taka, uid } from "@/lib/utils";
 
 const TAGS = ["আজকের সেরা", "মৌসুমি"];
-const blank = (): Product => ({ id: uid("p"), bn: "", en: "", synonyms: [], category: "essential", unit: "১ কেজি", step: 1, price: 0, prevPrice: 0, priceAt: Date.now(), priceBy: "", active: true, tags: [], emoji: "🥬" });
+const blank = (): Product => ({ id: uid("p"), bn: "", en: "", synonyms: [], category: "essential", unit: "1 কেজি", step: 1, price: 0, prevPrice: 0, priceAt: Date.now(), priceBy: "", active: true, tags: [], emoji: "🥬" });
 
 function ProductDialog({ p, onClose }: { p: Product | null; onClose: () => void }) {
   const db = useDb();
@@ -42,7 +42,7 @@ function ProductDialog({ p, onClose }: { p: Product | null; onClose: () => void 
           <Field label="সিনোনিম / আঞ্চলিক নাম (কমা দিয়ে)" hint="সার্চে মিলবে — যেমন: কদু, বেগুন/বাইগন"><Input value={syn} onChange={(e) => setSyn(e.target.value)} /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="ক্যাটাগরি"><Pick value={f.category} onChange={(v) => setF({ ...f, category: v as CategoryId })} options={CATEGORIES.map((c) => ({ value: c.id, label: c.bn }))} /></Field>
-            <Field label="একক (দামের ভিত্তি)"><Input value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder="১ কেজি / ৫০০ গ্রাম / ১ হালি" /></Field>
+            <Field label="একক (দামের ভিত্তি)"><Input value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder="1 কেজি / 500 গ্রাম / 1 হালি" /></Field>
           </div>
           {isNew && <Field label="শুরুর দাম (৳)"><Input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>}
           <Field label="ট্যাগ"><div className="flex gap-4">{TAGS.map((t) => <label key={t} className="flex items-center gap-2"><Checkbox checked={f.tags.includes(t)} onCheckedChange={(v) => setF({ ...f, tags: v ? [...f.tags, t] : f.tags.filter((x) => x !== t) })} />{t}</label>)}</div></Field>

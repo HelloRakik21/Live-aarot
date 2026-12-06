@@ -54,16 +54,16 @@ export const ackPrices = () => update((d) => { for (const id of Object.keys(d.de
 // ───── OTP ও লগইন ─────
 export function requestOtp(raw: string): Res<{ code: string }> {
   const phone = normalizePhone(raw);
-  if (!isValidPhone(phone)) return fail("সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন");
+  if (!isValidPhone(phone)) return fail("সঠিক 11 ডিজিটের মোবাইল নম্বর দিন");
   let res: Res<{ code: string }> = fail("ত্রুটি");
   update((d) => {
     const now = Date.now(), s = d.settings;
     const o = d.otps[phone];
     if (o && o.blockedUntil > now) { res = fail(`অনেকবার চেষ্টা হয়েছে। ${Math.ceil((o.blockedUntil - now) / 60000)} মিনিট পরে চেষ্টা করুন`); return; }
-    if (o && now - (o.expires - s.otpExpirySec * 1000) < 60000) { res = fail("১ মিনিট পরে আবার কোড চান"); return; }
+    if (o && now - (o.expires - s.otpExpirySec * 1000) < 60000) { res = fail("1 মিনিট পরে আবার কোড চান"); return; }
     const win = o && now - o.windowStart < 600000 ? o : undefined;
     const sent = (win?.sent ?? 0) + 1;
-    if (sent > s.otpResendLimit) { d.otps[phone] = { ...o!, blockedUntil: now + 600000 }; res = fail("কোড পাঠানোর সীমা শেষ। ১০ মিনিট পরে চেষ্টা করুন"); return; }
+    if (sent > s.otpResendLimit) { d.otps[phone] = { ...o!, blockedUntil: now + 600000 }; res = fail("কোড পাঠানোর সীমা শেষ। 10 মিনিট পরে চেষ্টা করুন"); return; }
     const code = String(Math.floor(1000 + Math.random() * 9000));
     d.otps[phone] = { phone, code, expires: now + s.otpExpirySec * 1000, sent, windowStart: win?.windowStart ?? now, blockedUntil: 0, tries: 0 };
     res = ok({ code });

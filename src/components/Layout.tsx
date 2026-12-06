@@ -78,7 +78,7 @@ export default function Layout() {
             <TrackOrder />
             <Bell_ />
             <button onClick={() => setCartOpen(true)} className="relative hidden h-11 items-center gap-2 rounded-full bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary-hover md:flex" aria-label="কার্ট">
-              <ShoppingBasket size={20} /><motion.span key={cart.count} initial={{ scale: 1.3 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>{cart.count > 0 ? <>{toBn(cart.count)} · ~{taka(cart.subtotal)}</> : "কার্ট"}</motion.span>
+              <ShoppingBasket size={20} /><motion.span key={cart.count} initial={{ scale: 1.3 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>{toBn(cart.count)}</motion.span>
             </button>
           </div>
         </div>

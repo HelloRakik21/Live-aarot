@@ -31,7 +31,7 @@ const STEPS: { t: string; d: string; Icon: LucideIcon; e: string }[] = [
   { t: "সবজি বাছুন", d: "এলাকা বাছাই করে কার্টে যোগ করুন। লগইন লাগবে না। দাম বাজারদরে আনুমানিক।", Icon: ShoppingBasket, e: "🛒" },
   { t: "অর্ডার নিশ্চিত করুন", d: "ঠিকানা আর সময় দিন। এখন কোনো টাকা দিতে হবে না।", Icon: ClipboardCheck, e: "📝" },
   { t: "সকালে বুঝে নিন", d: "বাজার থেকে কিনে আপনার দরজায়। হাতে পেয়ে নগদ বা বিকাশে দিন।", Icon: Truck, e: "🛵" },
-  { t: "অভিযোগ ও রিফান্ড", d: "পৌঁছানোর পর ১ ঘণ্টার মধ্যে জানান।", Icon: MessageSquareWarning, e: "💬" },
+  { t: "অভিযোগ ও রিফান্ড", d: "পৌঁছানোর পর 1 ঘণ্টার মধ্যে জানান।", Icon: MessageSquareWarning, e: "💬" },
 ];
 
 // One accent per step so the four cards read differently: green = choose, blue = confirm, amber = on the way, red = problem.
@@ -85,7 +85,7 @@ function StepCard({ step, products, areaName, date, a }: { step: number; product
       <div className="flex flex-wrap gap-1.5">
         {["পচা/নষ্ট", "কম ওজন", "ভুল সবজি"].map((t, i) => <span key={t} className="rounded-full border px-2.5 py-1 text-[12px] font-semibold" style={i === 0 ? { background: a.solid, borderColor: a.solid, color: "#fff" } : undefined}>{t}</span>)}
       </div>
-      <p className={`${row} mt-2`}><span className="text-muted-foreground">সময় বাকি</span><b>পৌঁছানোর ১ ঘণ্টা</b></p>
+      <p className={`${row} mt-2`}><span className="text-muted-foreground">সময় বাকি</span><b>পৌঁছানোর 1 ঘণ্টা</b></p>
       <span className={btn} style={{ background: a.solid }}>অভিযোগ জানান</span>
     </>
   );
@@ -143,7 +143,7 @@ export default function Home() {
         <div className="sticky top-[88px] py-6">
           <div className="rounded-2xl border bg-white px-5 py-8 sm:px-10 sm:py-10">
             <div className="mb-6 text-center sm:mb-8">
-              <p className="text-sm font-semibold text-primary">সহজ ৪ ধাপ</p>
+              <p className="text-sm font-semibold text-primary">সহজ 4 ধাপ</p>
               <h2 className="mt-1 text-3xl font-bold sm:text-4xl">কীভাবে কাজ করে</h2>
               <p className="mt-2 text-muted-foreground">কোনো ঝামেলা নেই। আজ রাতে অর্ডার, কাল সকালে সবজি।</p>
             </div>

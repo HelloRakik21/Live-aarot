@@ -51,7 +51,7 @@ export function TopSelling() {
                 </p>
                 {drop > 0 && <span className="w-fit rounded-full bg-[#DDF3E3] px-2.5 py-0.5 text-xs font-bold text-success">সাশ্রয় {taka(drop)}</span>}
                 <div className="mt-1 flex flex-wrap gap-2">
-                  <button type="button" disabled={off} onClick={() => cartAdd(p.id)} className="flex h-10 items-center gap-1.5 rounded-lg border border-primary px-3.5 text-sm font-bold text-primary hover:bg-secondary disabled:opacity-40"><ShoppingBasket size={16} />কার্টে যোগ</button>
+                  <button type="button" disabled={off} onClick={() => cartAdd(p.id)} className="flex h-10 items-center gap-1.5 rounded-lg border border-primary px-3.5 text-sm font-bold text-primary hover:bg-secondary disabled:opacity-40"><ShoppingBasket size={16} /><span className="font-[Inter,sans-serif] leading-none">Add</span></button>
                 </div>
               </div>
             </article>

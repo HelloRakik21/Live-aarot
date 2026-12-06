@@ -39,7 +39,7 @@ export default function Confirmation() {
 
       <Card className="w-full border-fresh/40 bg-secondary text-left"><CardContent className="flex flex-col gap-4">
         <p className="flex items-center gap-2 text-lg font-bold text-primary"><Bell size={18} /> পরের অর্ডার ভুলবেন না</p>
-        <label className="flex items-center justify-between gap-3"><span>রিমাইন্ডার চালু করুন ({fmtHM(s.cutoff)}-এর ১ ঘণ্টা আগে ও রান্নার সময় {fmtHM(s.cookTime)})</span><Switch checked={user.notif.reminder} onCheckedChange={(v) => { setNotifPref({ reminder: v }); }} /></label>
+        <label className="flex items-center justify-between gap-3"><span>রিমাইন্ডার চালু করুন ({fmtHM(s.cutoff)}-এর 1 ঘণ্টা আগে ও রান্নার সময় {fmtHM(s.cookTime)})</span><Switch checked={user.notif.reminder} onCheckedChange={(v) => { setNotifPref({ reminder: v }); }} /></label>
         {s.features.calendarButton && s.channels.calendar && <Button variant="outline" onClick={() => { downloadIcs("আড়তে কালকের সবজি অর্ডার করুন", parseHM(s.cutoff) - 60, dhaka().date); track("calendar_click"); }}><CalendarPlus size={16} />ক্যালেন্ডারে যোগ করুন</Button>}
         {s.channels.push && supported && !user.notif.push && (
           <div className="rounded-lg bg-card p-3">

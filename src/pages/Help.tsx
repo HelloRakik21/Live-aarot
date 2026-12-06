@@ -27,7 +27,7 @@ export default function Help() {
     <main className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10">
       <section>
         <h1 className="mb-5 text-3xl font-bold text-primary">কীভাবে কাজ করে</h1>
-        <div className="grid gap-3 md:grid-cols-3">{[["১. অর্ডার", "আজ রাতের মধ্যে সবজি বেছে অর্ডার দিন।"], ["২. বাজার থেকে সংগ্রহ", "সকালে আমরা বাজার থেকে কিনে প্যাক করি।"], ["৩. দরজায় ডেলিভারি", "সকালে পৌঁছে দিই, হাতে পেয়ে টাকা দিন।"]].map(([t, d]) => <Card key={t} className="p-5"><h3 className="mb-1 text-lg font-bold">{t}</h3><p className="text-muted-foreground">{d}</p></Card>)}</div>
+        <div className="grid gap-3 md:grid-cols-3">{[["1. অর্ডার", "আজ রাতের মধ্যে সবজি বেছে অর্ডার দিন।"], ["2. বাজার থেকে সংগ্রহ", "সকালে আমরা বাজার থেকে কিনে প্যাক করি।"], ["3. দরজায় ডেলিভারি", "সকালে পৌঁছে দিই, হাতে পেয়ে টাকা দিন।"]].map(([t, d]) => <Card key={t} className="p-5"><h3 className="mb-1 text-lg font-bold">{t}</h3><p className="text-muted-foreground">{d}</p></Card>)}</div>
       </section>
       <section id="faq">
         <h2 className="mb-4 text-2xl font-bold text-primary">প্রশ্নোত্তর</h2>

@@ -21,7 +21,7 @@ export function AddressForm({ initial, onSaved, onCancel }: { initial?: Address;
         <Field label="নাম (বাসা / অফিস)"><Pick value={f.label} onChange={(v) => set("label", v)} options={["বাসা", "অফিস", "অন্যান্য"].map((x) => ({ value: x, label: x }))} /></Field>
         <Field label="এলাকা"><Pick value={f.areaId} onChange={(v) => set("areaId", v)} placeholder="এলাকা বাছাই করুন" options={db.areas.filter((a) => a.active).map((a) => ({ value: a.id, label: a.bn }))} /></Field>
       </div>
-      <Field label="বাড়ি / রোড / ব্লক / ফ্লোর" hint="যেমন: বাড়ি ১২, রোড ৫, ৩য় তলা (লিফট আছে/নেই)"><Input value={f.line} onChange={(e) => set("line", e.target.value)} /></Field>
+      <Field label="বাড়ি / রোড / ব্লক / ফ্লোর" hint="যেমন: বাড়ি 12, রোড 5, 3য় তলা (লিফট আছে/নেই)"><Input value={f.line} onChange={(e) => set("line", e.target.value)} /></Field>
       <Field label="ল্যান্ডমার্ক" hint="খুঁজে পেতে সুবিধা হয়: মসজিদের পাশের গলি, সবুজ গেট"><Input value={f.landmark} onChange={(e) => set("landmark", e.target.value)} /></Field>
       <Field label="ডেলিভারি নোট (ঐচ্ছিক)"><Textarea rows={2} value={f.note} onChange={(e) => set("note", e.target.value)} placeholder="যেমন: দারোয়ানের কাছে দিন" /></Field>
       {db.settings.features.mapPin && <Field label="ম্যাপ পিনের লিংক (ঐচ্ছিক)"><Input placeholder="https://maps.google.com/..." /></Field>}

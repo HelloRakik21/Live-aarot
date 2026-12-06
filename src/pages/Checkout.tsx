@@ -1,3 +1,5 @@
+import { FadeImg } from "@/components/FadeImg";
+import { productImage } from "@/lib/productImage";
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -66,12 +68,12 @@ export default function Checkout() {
       <div className="flex flex-col gap-4">
         <PriceChangeAlert />
         <Card><CardContent className="flex flex-col gap-4">
-          <CardTitle>১. ফোন নম্বর ও OTP</CardTitle>
+          <CardTitle>1. ফোন নম্বর ও OTP</CardTitle>
           {user ? <p>{toBn(user.phone)} · {user.name} ✓</p> : <LoginForm />}
         </CardContent></Card>
 
         <Card className={cn(!user && "pointer-events-none opacity-50")}><CardContent className="flex flex-col gap-4">
-          <CardTitle>২. ডেলিভারি ঠিকানা</CardTitle>
+          <CardTitle>2. ডেলিভারি ঠিকানা</CardTitle>
           {!adding && mine.length > 0 && (
             <RadioGroup value={addr?.id ?? ""} onValueChange={setAddrId} className="gap-2">
               {mine.map((a) => (
@@ -87,13 +89,13 @@ export default function Checkout() {
         </CardContent></Card>
 
         <Card className={cn(!user && "pointer-events-none opacity-50")}><CardContent className="flex flex-col gap-3">
-          <CardTitle>৩. ডেলিভারি সময়</CardTitle>
+          <CardTitle>3. ডেলিভারি সময়</CardTitle>
           <p className="text-sm text-muted-foreground">ডেলিভারি তারিখ: <b>{fmtDate(ord.deliveryDate)}</b></p>
           <RadioGroup value={slot?.id ?? ""} onValueChange={setSlotId} className="gap-2">{slots.map((x) => <Opt key={x.id} value={x.id} active={slot?.id === x.id}>{x.label}</Opt>)}</RadioGroup>
         </CardContent></Card>
 
         <Card className={cn(!user && "pointer-events-none opacity-50")}><CardContent className="flex flex-col gap-3">
-          <CardTitle>৪. পেমেন্ট — ডেলিভারির সময়</CardTitle>
+          <CardTitle>4. পেমেন্ট — ডেলিভারির সময়</CardTitle>
           <p className="rounded-lg bg-warning-soft p-3 text-sm">এখন কোনো টাকা দিতে হবে না। সবজি হাতে পেয়ে পেমেন্ট করবেন।</p>
           <RadioGroup value={payM} onValueChange={setPay} className="gap-2">{payOpts.map((k) => <Opt key={k} value={k} active={payM === k}>{PAY_METHOD_LABEL[k]}</Opt>)}</RadioGroup>
           {payM === "bkash" && <p className="text-sm text-muted-foreground">{s.bkashMode === "personal" ? `bKash Send Money: ${toBn(s.bkashNumber)} (ডেলিভারির সময় রাইডারকে দেখান)।` : "bKash পেমেন্ট ডেলিভারির সময় ক্লিয়ার হবে।"}{s.roundTotal && " বিকাশ করলে ভাংতি লাগবে না — মোট পুরো টাকায় রাউন্ড করা হয়।"}</p>}
@@ -102,7 +104,7 @@ export default function Checkout() {
 
       <Card className="h-fit lg:sticky lg:top-28"><CardContent className="flex flex-col gap-3">
         <CardTitle>অর্ডার সারসংক্ষেপ</CardTitle>
-        {cart.lines.map(({ p, qty, line }) => <div key={p.id} className="flex justify-between text-[15px]"><span>{p.emoji} {p.bn} × {fmtNum(qty)}</span><span>~{taka(line)}</span></div>)}
+        {cart.lines.map(({ p, qty, line }) => <div key={p.id} className="flex justify-between text-[15px]"><span className="flex items-center gap-2.5"><span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted">{productImage(p.id) ? <FadeImg src={productImage(p.id)} alt="" className="size-full object-cover" /> : p.emoji}</span>{p.bn} × {fmtNum(qty)}</span><span>~{taka(line)}</span></div>)}
         <hr />
         <div className="flex justify-between"><span>ডেলিভারি চার্জ</span><span>{taka(charge)}</span></div>
         <div className="flex justify-between text-lg font-bold text-primary"><span>আনুমানিক মোট</span><span>~{taka(total)}</span></div>

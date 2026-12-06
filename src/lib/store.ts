@@ -18,6 +18,16 @@ function load(): Db {
         d.areas.push(...makeSeed().areas.filter((a) => !have.has(a.id)));
         // Wording change: the bachelor box description no longer says "একজনের".
         d.baskets?.forEach((b) => { if (b.id === "bachelor" && b.desc === "একজনের এক সপ্তাহের প্রয়োজনীয় সবজি") b.desc = "এক সপ্তাহের প্রয়োজনীয় সবজি"; });
+        // One-time: switch to 1,2,3 digits (the admin can still pick Bengali digits afterwards).
+        if (!localStorage.getItem("aarot.digits.en1")) {
+          const en = (x: string) => x.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c)));
+          d.settings.numerals = "en";
+          d.products.forEach((p) => { p.unit = en(p.unit); });
+          d.orders.forEach((o) => { o.slotLabel = en(o.slotLabel); o.items.forEach((i) => { i.unit = en(i.unit); }); });
+          d.settings.slots.forEach((sl) => { sl.label = en(sl.label); });
+          d.baskets?.forEach((b) => { b.desc = en(b.desc); });
+          localStorage.setItem("aarot.digits.en1", "1");
+        }
         setNumerals(d.settings.numerals); return d;
       }
     }

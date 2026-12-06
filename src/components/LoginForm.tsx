@@ -35,15 +35,15 @@ export function LoginForm({ onDone, staff = false }: { onDone?: () => void; staf
         <>
           <div className="flex flex-col gap-1.5">
             <Label>মোবাইল নম্বর</Label>
-            <Input inputMode="tel" placeholder="01XXXXXXXXX বা +৮৮০..." value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={(e) => e.key === "Enter" && isValidPhone(p) && send()} />
-            {phone && !isValidPhone(p) && <p className="text-sm text-destructive">সঠিক বাংলাদেশি নম্বর দিন (০১X-XXXXXXXX)</p>}
+            <Input inputMode="tel" placeholder="01XXXXXXXXX বা +880..." value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={(e) => e.key === "Enter" && isValidPhone(p) && send()} />
+            {phone && !isValidPhone(p) && <p className="text-sm text-destructive">সঠিক বাংলাদেশি নম্বর দিন (01X-XXXXXXXX)</p>}
             {isValidPhone(p) && operatorOf(p) && <p className="text-sm text-muted-foreground">{operatorOf(p)} নম্বর ✓</p>}
           </div>
           <Button disabled={!isValidPhone(p)} onClick={send}>OTP কোড পাঠান</Button>
         </>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">{toBn(p)} নম্বরে ৪ ডিজিটের কোড পাঠানো হয়েছে।</p>
+          <p className="text-sm text-muted-foreground">{toBn(p)} নম্বরে 4 ডিজিটের কোড পাঠানো হয়েছে।</p>
           <div className="flex flex-col gap-1.5"><Label>OTP কোড</Label><Input inputMode="numeric" maxLength={4} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} autoFocus /></div>
           {needName && <div className="flex flex-col gap-1.5"><Label>আপনার নাম</Label><Input value={name} onChange={(e) => setName(e.target.value)} /></div>}
           <Button disabled={code.length < 4} onClick={verify}>যাচাই করুন</Button>

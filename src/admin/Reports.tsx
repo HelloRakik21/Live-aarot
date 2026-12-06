@@ -79,13 +79,13 @@ export default function Reports() {
       <PageTitle sub="অর্ডার, গ্রাহক আর সফলতার মাপকাঠি">রিপোর্ট</PageTitle>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat icon={ShoppingBag} tone={r.total ? "blue" : "gray"} t="মোট অর্ডার (বাতিল বাদে)" v={toBn(r.total)} s={`${toBn(r.delivered.length)}টি ডেলিভারি হয়েছে`} />
-        <Stat icon={Repeat} tone={repeatTone} t="রিপিট অর্ডার হার" v={pct(r.repeaters, r.users)} s={`${toBn(r.repeaters)}/${toBn(r.users)} ইউজার ২+ অর্ডার করেছেন`} />
+        <Stat icon={Repeat} tone={repeatTone} t="রিপিট অর্ডার হার" v={pct(r.repeaters, r.users)} s={`${toBn(r.repeaters)}/${toBn(r.users)} ইউজার 2+ অর্ডার করেছেন`} />
         <Stat icon={CircleX} tone={lowIsGood(cancelPct, 5, 10)} t="বাতিলের হার" v={pct(r.cancelled.length, db.orders.length)} s={`${toBn(r.cancelled.length)}টি বাতিল`} />
         <Stat icon={MessageSquareWarning} tone={lowIsGood(complPct, 5, 10)} t="অভিযোগ/রিফান্ড হার" v={pct(db.complaints.length, r.delivered.length)} s={`${toBn(db.complaints.length)} অভিযোগ · ${toBn(r.refunded.length)} রিফান্ড`} />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <Panel title="দৈনিক অর্ডার" sub={`শেষ ১৪ দিন${cap ? ` · রং ক্ষমতা (${toBn(cap)}) অনুযায়ী: শতকরা ৭০-এর নিচে সবুজ, ৯০-এর ওপরে লাল` : ""}`}>
+        <Panel title="দৈনিক অর্ডার" sub={`শেষ 14 দিন${cap ? ` · রং ক্ষমতা (${toBn(cap)}) অনুযায়ী: শতকরা 70-এর নিচে সবুজ, 90-এর ওপরে লাল` : ""}`}>
           <div className="flex h-44 items-end gap-1.5">
             {r.days.map((x) => (
               <div key={x.d} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${fmtShort(x.d)}: ${x.n}`}>
@@ -98,7 +98,7 @@ export default function Reports() {
         </Panel>
         <Panel title="এলাকা অনুযায়ী অর্ডার">{r.byArea.length ? <Bars rows={r.byArea.map(([l, n]) => ({ l, n }))} /> : <p className="text-sm text-muted-foreground">এখনো কোনো অর্ডার নেই</p>}</Panel>
         <Panel title="বাতিলের কারণ">{r.reasons.length ? <Bars rows={r.reasons.map(([l, n]) => ({ l, n, tone: "amber" as Tone }))} /> : <p className="text-sm text-muted-foreground">কোনো বাতিল নেই</p>}</Panel>
-        <Panel title="ফানেল (ইভেন্ট)" sub="ডানের শতাংশ: আগের ধাপ থেকে কতজন এসেছে (৬০%+ সবুজ, ৩০%+ হলুদ, নিচে লাল)">
+        <Panel title="ফানেল (ইভেন্ট)" sub="ডানের শতাংশ: আগের ধাপ থেকে কতজন এসেছে (60%+ সবুজ, 30%+ হলুদ, নিচে লাল)">
           <Bars rows={funnel} />
           <p className="mt-4 text-sm text-muted-foreground">প্রথম → দ্বিতীয় অর্ডার রূপান্তর: <b className="text-foreground">{pct(r.repeaters, r.users)}</b></p>
         </Panel>

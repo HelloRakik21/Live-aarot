@@ -15,34 +15,34 @@ const areas: Area[] = [
 
 type P = [string, string, string, string[], CategoryId, string, number, number, string, string[], number?];
 const P: P[] = [
-  ["potato", "আলু (দেশি)", "Potato", ["আলু", "potato"], "essential", "১ কেজি", 40, 42, "🥔", ["আজকের সেরা"]],
-  ["onion", "পেঁয়াজ", "Onion", ["পিঁয়াজ", "onion"], "spice", "১ কেজি", 70, 70, "🧅", []],
-  ["garlic", "রসুন", "Garlic", ["garlic"], "spice", "৫০০ গ্রাম", 110, 120, "🧄", ["দাম কমেছে"]],
-  ["ginger", "আদা", "Ginger", ["ginger"], "spice", "৫০০ গ্রাম", 90, 90, "🫚", []],
-  ["tomato", "টমেটো", "Tomato", ["tomato"], "essential", "১ কেজি", 60, 70, "🍅", ["দাম কমেছে"]],
-  ["brinjal", "বেগুন", "Brinjal", ["বাইগন", "eggplant", "begun"], "essential", "১ কেজি", 80, 80, "🍆", []],
-  ["carrot", "গাজর", "Carrot", ["carrot"], "essential", "১ কেজি", 60, 60, "🥕", []],
-  ["cucumber", "শসা", "Cucumber", ["cucumber"], "essential", "১ কেজি", 50, 55, "🥒", []],
-  ["gourd", "লাউ", "Bottle gourd", ["কদু", "lau"], "essential", "১ পিস", 50, 50, "🥬", ["মৌসুমি"]],
-  ["pumpkin", "মিষ্টি কুমড়া", "Pumpkin", ["কুমড়া", "pumpkin"], "seasonal", "১ কেজি", 45, 40, "🎃", ["মৌসুমি"]],
-  ["chili", "কাঁচা মরিচ", "Green chili", ["মরিচ", "chili"], "spice", "২৫০ গ্রাম", 30, 30, "🌶️", []],
-  ["cauli", "ফুলকপি", "Cauliflower", ["কপি", "cauliflower"], "seasonal", "১ পিস", 40, 45, "🥦", ["মৌসুমি", "আজকের সেরা"]],
-  ["cabbage", "বাঁধাকপি", "Cabbage", ["cabbage"], "seasonal", "১ পিস", 35, 35, "🥬", ["মৌসুমি"]],
-  ["spinach", "পালং শাক", "Spinach", ["palong", "spinach"], "leafy", "১ আঁটি", 20, 20, "🌿", ["আজকের সেরা"]],
-  ["redspinach", "লাল শাক", "Red amaranth", ["লালশাক"], "leafy", "১ আঁটি", 15, 15, "🌿", []],
-  ["pui", "পুঁইশাক", "Malabar spinach", ["pui"], "leafy", "১ আঁটি", 25, 25, "🌿", []],
-  ["coriander", "ধনেপাতা", "Coriander", ["ধনে পাতা", "coriander"], "leafy", "১০০ গ্রাম", 20, 25, "🌿", ["দাম কমেছে"]],
-  ["bean", "শিম", "Bean", ["bean", "sheem"], "seasonal", "৫০০ গ্রাম", 45, 50, "🫘", ["মৌসুমি"]],
-  ["okra", "ঢেঁড়স", "Okra", ["ভেন্ডি", "okra"], "essential", "৫০০ গ্রাম", 35, 35, "🥬", []],
-  ["pointed", "পটল", "Pointed gourd", ["potol"], "essential", "১ কেজি", 60, 60, "🥒", []],
-  ["banana", "কলা (সাগর)", "Banana", ["কলা", "banana"], "fruit", "১ হালি", 50, 50, "🍌", []],
-  ["papaya", "পেঁপে", "Papaya", ["papaya"], "fruit", "১ কেজি", 40, 40, "🍈", []],
-  ["lemon", "লেবু", "Lemon", ["লেবু", "lemon"], "fruit", "১ হালি", 30, 40, "🍋", ["দাম কমেছে"]],
-  ["apple", "আপেল", "Apple", ["apple"], "fruit", "১ কেজি", 260, 250, "🍎", []],
-  ["guava", "পেয়ারা", "Guava", ["guava"], "fruit", "১ কেজি", 90, 90, "🍐", ["মৌসুমি"]],
-  ["radish", "মুলা", "Radish", ["মূলা", "radish"], "seasonal", "১ কেজি", 30, 30, "🥕", ["মৌসুমি"]],
-  ["capsicum", "ক্যাপসিকাম", "Capsicum", ["capsicum"], "essential", "২৫০ গ্রাম", 50, 50, "🫑", []],
-  ["corn", "ভুট্টা", "Corn", ["corn"], "seasonal", "১ কোড়ি", 60, 60, "🌽", ["মৌসুমি"]],
+  ["potato", "আলু (দেশি)", "Potato", ["আলু", "potato"], "essential", "1 কেজি", 40, 42, "🥔", ["আজকের সেরা"]],
+  ["onion", "পেঁয়াজ", "Onion", ["পিঁয়াজ", "onion"], "spice", "1 কেজি", 70, 70, "🧅", []],
+  ["garlic", "রসুন", "Garlic", ["garlic"], "spice", "500 গ্রাম", 110, 120, "🧄", ["দাম কমেছে"]],
+  ["ginger", "আদা", "Ginger", ["ginger"], "spice", "500 গ্রাম", 90, 90, "🫚", []],
+  ["tomato", "টমেটো", "Tomato", ["tomato"], "essential", "1 কেজি", 60, 70, "🍅", ["দাম কমেছে"]],
+  ["brinjal", "বেগুন", "Brinjal", ["বাইগন", "eggplant", "begun"], "essential", "1 কেজি", 80, 80, "🍆", []],
+  ["carrot", "গাজর", "Carrot", ["carrot"], "essential", "1 কেজি", 60, 60, "🥕", []],
+  ["cucumber", "শসা", "Cucumber", ["cucumber"], "essential", "1 কেজি", 50, 55, "🥒", []],
+  ["gourd", "লাউ", "Bottle gourd", ["কদু", "lau"], "essential", "1 পিস", 50, 50, "🥬", ["মৌসুমি"]],
+  ["pumpkin", "মিষ্টি কুমড়া", "Pumpkin", ["কুমড়া", "pumpkin"], "seasonal", "1 কেজি", 45, 40, "🎃", ["মৌসুমি"]],
+  ["chili", "কাঁচা মরিচ", "Green chili", ["মরিচ", "chili"], "spice", "250 গ্রাম", 30, 30, "🌶️", []],
+  ["cauli", "ফুলকপি", "Cauliflower", ["কপি", "cauliflower"], "seasonal", "1 পিস", 40, 45, "🥦", ["মৌসুমি", "আজকের সেরা"]],
+  ["cabbage", "বাঁধাকপি", "Cabbage", ["cabbage"], "seasonal", "1 পিস", 35, 35, "🥬", ["মৌসুমি"]],
+  ["spinach", "পালং শাক", "Spinach", ["palong", "spinach"], "leafy", "1 আঁটি", 20, 20, "🌿", ["আজকের সেরা"]],
+  ["redspinach", "লাল শাক", "Red amaranth", ["লালশাক"], "leafy", "1 আঁটি", 15, 15, "🌿", []],
+  ["pui", "পুঁইশাক", "Malabar spinach", ["pui"], "leafy", "1 আঁটি", 25, 25, "🌿", []],
+  ["coriander", "ধনেপাতা", "Coriander", ["ধনে পাতা", "coriander"], "leafy", "100 গ্রাম", 20, 25, "🌿", ["দাম কমেছে"]],
+  ["bean", "শিম", "Bean", ["bean", "sheem"], "seasonal", "500 গ্রাম", 45, 50, "🫘", ["মৌসুমি"]],
+  ["okra", "ঢেঁড়স", "Okra", ["ভেন্ডি", "okra"], "essential", "500 গ্রাম", 35, 35, "🥬", []],
+  ["pointed", "পটল", "Pointed gourd", ["potol"], "essential", "1 কেজি", 60, 60, "🥒", []],
+  ["banana", "কলা (সাগর)", "Banana", ["কলা", "banana"], "fruit", "1 হালি", 50, 50, "🍌", []],
+  ["papaya", "পেঁপে", "Papaya", ["papaya"], "fruit", "1 কেজি", 40, 40, "🍈", []],
+  ["lemon", "লেবু", "Lemon", ["লেবু", "lemon"], "fruit", "1 হালি", 30, 40, "🍋", ["দাম কমেছে"]],
+  ["apple", "আপেল", "Apple", ["apple"], "fruit", "1 কেজি", 260, 250, "🍎", []],
+  ["guava", "পেয়ারা", "Guava", ["guava"], "fruit", "1 কেজি", 90, 90, "🍐", ["মৌসুমি"]],
+  ["radish", "মুলা", "Radish", ["মূলা", "radish"], "seasonal", "1 কেজি", 30, 30, "🥕", ["মৌসুমি"]],
+  ["capsicum", "ক্যাপসিকাম", "Capsicum", ["capsicum"], "essential", "250 গ্রাম", 50, 50, "🫑", []],
+  ["corn", "ভুট্টা", "Corn", ["corn"], "seasonal", "1 কোড়ি", 60, 60, "🌽", ["মৌসুমি"]],
 ];
 
 function rng(seed: number) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -54,12 +54,12 @@ export function makeSeed(): Db {
   }));
   const baskets: Basket[] = [
     { id: "bachelor", bn: "ব্যাচেলর বক্স", desc: "এক সপ্তাহের প্রয়োজনীয় সবজি", active: true, editable: true, items: [["potato", 1], ["onion", 1], ["tomato", 1], ["chili", 1], ["brinjal", 1], ["spinach", 2]].map(([productId, qty]) => ({ productId: productId as string, qty: qty as number })) },
-    { id: "family", bn: "ছোট পরিবার বক্স", desc: "৩–৪ জনের পরিবারের জন্য", active: true, editable: true, items: [["potato", 2], ["onion", 2], ["tomato", 2], ["carrot", 1], ["gourd", 1], ["okra", 2], ["chili", 1], ["garlic", 1], ["ginger", 1]].map(([productId, qty]) => ({ productId: productId as string, qty: qty as number })) },
+    { id: "family", bn: "ছোট পরিবার বক্স", desc: "3–4 জনের পরিবারের জন্য", active: true, editable: true, items: [["potato", 2], ["onion", 2], ["tomato", 2], ["carrot", 1], ["gourd", 1], ["okra", 2], ["chili", 1], ["garlic", 1], ["ginger", 1]].map(([productId, qty]) => ({ productId: productId as string, qty: qty as number })) },
   ];
   const staff: User[] = ([["01700000001", "মালিক", "owner"], ["01700000002", "রহিম (ক্রয়কারী)", "procurement"], ["01700000003", "করিম (ম্যানেজার)", "manager"], ["01700000004", "সুমন (রাইডার)", "rider"], ["01700000005", "নাজমা (সাপোর্ট)", "support"], ["01700000006", "হিসাবরক্ষক", "accountant"]] as const).map(([phone, name, role]) => ({ phone, name, role, notif: { push: false, reminder: false, promo: false }, failStreak: 0, createdAt: now }));
   const custs = ["আয়েশা সিদ্দিকা", "তানভীর হাসান", "মিতা রহমান", "ফারহান কবির", "সাবিনা ইয়াসমিন", "রাশেদুল ইসলাম", "নুসরাত জাহান", "মাহমুদ হোসেন", "শামীমা আক্তার", "কামরুল হাসান"];
   const users: User[] = [...staff, ...custs.map((name, i) => ({ phone: `0171111${String(1000 + i)}`, name, notif: { push: false, reminder: i % 2 === 0, promo: false }, failStreak: 0, createdAt: now - 20 * 864e5 }))];
-  const lines = ["বাড়ি ১২, রোড ৫, ৩য় তলা", "ফ্ল্যাট ৪বি, রোড ২৭", "হাউজ ৭৮, ব্লক সি", "বাসা ৩৩, লেন ৪, ২য় তলা", "বাড়ি ৯, রোড ১১"];
+  const lines = ["বাড়ি 12, রোড 5, 3য় তলা", "ফ্ল্যাট 4বি, রোড 27", "হাউজ 78, ব্লক সি", "বাসা 33, লেন 4, 2য় তলা", "বাড়ি 9, রোড 11"];
   const landmarks = ["মসজিদের পাশের গলি, সবুজ গেট", "স্কুলের উল্টো দিকে", "ফার্মেসির পাশে, লিফট আছে", "দারোয়ানের কাছে দিন", "নীল রঙের বিল্ডিং"];
   const addresses: Address[] = users.filter((u) => !u.role).map((u, i) => ({ id: "ad" + i, phone: u.phone, label: "বাসা", areaId: areas[i % 7].id, line: lines[i % 5], landmark: landmarks[i % 5], note: "", contactPhone: u.phone }));
 

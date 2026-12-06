@@ -1,3 +1,5 @@
+import { FadeImg } from "@/components/FadeImg";
+import { productImage } from "@/lib/productImage";
 import { Link } from "react-router-dom";
 import { Minus, Plus, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -46,7 +48,7 @@ export function CartPanel({ onNavigate }: { onNavigate?: () => void }) {
       <div className="flex flex-col gap-3">
         {lines.map(({ p, qty, line }) => (
           <div key={p.id} className="flex items-center gap-3">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-secondary text-2xl">{p.emoji}</span>
+            <span className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-secondary text-2xl">{productImage(p.id) ? <FadeImg src={productImage(p.id)} alt={p.bn} className="h-full w-full object-cover" /> : p.emoji}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{p.bn}</p>
               <p className="text-sm text-muted-foreground">~{taka(p.price)} / {p.unit}</p>
