@@ -82,7 +82,7 @@ export function BasketCard({ b }: { b: Basket }) {
       </div>
 
       <button type="button" disabled={!ord.open || !picked.length} onClick={add}
-        className={cn("mt-auto flex h-12 items-center justify-center gap-2 rounded-full font-bold transition-all active:scale-[0.98] disabled:opacity-40", added ? "bg-success text-white" : "bg-cta text-cta-foreground hover:brightness-95")}>
+        className={cn("mt-auto flex h-12 items-center justify-center gap-2 rounded-full font-bold transition-all active:scale-[0.98] disabled:opacity-40", added ? "bg-success text-white" : "bg-cta text-cta-foreground shadow-[0_2px_0_rgba(0,0,0,0.12),0_4px_12px_-2px_rgba(224,176,0,0.55)] hover:shadow-[0_3px_0_rgba(0,0,0,0.12),0_8px_16px_-2px_rgba(224,176,0,0.6)] active:translate-y-px active:shadow-[0_1px_0_rgba(0,0,0,0.12),0_2px_6px_-2px_rgba(224,176,0,0.5)] dark:shadow-[0_0_0_1px_rgba(255,226,74,0.25),0_4px_16px_-2px_rgba(255,226,74,0.3)] hover:brightness-95")}>
         {added ? <><Check size={18} />কার্টে যোগ হয়েছে</> : <><ShoppingBasket size={18} />বাস্কেট কার্টে নিন · ~{taka(total)}</>}
       </button>
     </div>

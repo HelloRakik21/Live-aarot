@@ -8,6 +8,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { SlideCommit } from "@/components/slide-commit";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -47,6 +48,7 @@ export default function Checkout() {
   const [slotId, setSlotId] = useState("");
   const [pay, setPay] = useState("");
   const [busy, setBusy] = useState(false);
+  const [placed, setPlaced] = useState("");
   const [err, setErr] = useState("");
   const addr = mine.find((a) => a.id === (addrId || mine[0]?.id));
   const area = db.areas.find((a) => a.id === addr?.areaId);
@@ -59,16 +61,18 @@ export default function Checkout() {
   const blocked = !ord.open || cart.below;
   const ready = !!user && !!addr && !!area?.active && !!slot && !!payM && !blocked;
 
-  if (!cart.count)
+  if (!cart.count && !placed)
     return <main className="mx-auto max-w-xl px-6 py-20 text-center"><p className="mb-6 text-lg">আপনার কার্ট খালি।</p><Button asChild><Link to="/products">সবজি দেখুন</Link></Button></main>;
 
+  // Runs when the slider is committed. Throws on failure so the slider springs back; the success animation plays before we leave.
   const submit = () => {
-    if (!ready || busy) return;
+    if (!ready || busy) throw new Error("not ready");
     setBusy(true); setErr("");
     const r = placeOrder({ addressId: addr!.id, slotId: slot!.id, payMethod: payM, idem: idem.current });
-    if (!r.ok) { setErr(r.error); setBusy(false); toast.error(r.error); return; }
-    nav(`/confirmation/${r.data.id}`, { replace: true });
+    if (!r.ok) { setErr(r.error); setBusy(false); toast.error(r.error); throw new Error(r.error); }
+    setPlaced(r.data.id);
   };
+  const SLIDE = <SlideCommit label="স্লাইড করে অর্ডার করুন" doneLabel="অর্ডার হয়েছে" disabled={!placed && (!ready || busy)} onCommit={submit} onDone={() => nav(`/confirmation/${placed}`, { replace: true })} />;
 
   return (
     <main className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_360px]">
@@ -122,12 +126,12 @@ export default function Checkout() {
         {cart.below && <p className="text-sm text-destructive">ন্যূনতম অর্ডার {taka(s.minOrder)}</p>}
         {!ord.open && <p className="text-sm text-destructive">এখন অর্ডার নেওয়া বন্ধ।</p>}
         {err && <p className="text-sm text-destructive">{err}</p>}
-        <Button variant="cta" className="max-lg:hidden" size="lg" disabled={!ready || busy} onClick={submit}>{busy ? "অর্ডার হচ্ছে…" : "অর্ডার করুন"}</Button>
+        <div className="max-lg:hidden">{SLIDE}</div>
         <Button variant="ghost" asChild onClick={() => track("checkout_back")}><Link to="/products">আরও সবজি যোগ করুন</Link></Button>
       </CardContent></Card>
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t bg-card px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] lg:hidden">
         <div className="min-w-0"><p className="text-xs text-muted-foreground">আনুমানিক মোট</p><p className="text-lg font-bold text-primary">~{taka(total)}</p></div>
-        <Button variant="cta" size="lg" className="h-12 flex-1 rounded-full text-base font-bold" disabled={!ready || busy} onClick={submit}>{busy ? "অর্ডার হচ্ছে…" : "অর্ডার করুন"}</Button>
+        <div className="min-w-0 flex-1">{SLIDE}</div>
       </div>
     </main>
   );

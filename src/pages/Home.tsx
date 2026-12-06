@@ -6,11 +6,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AreaMap } from "@/components/AreaMap";
-import { OfferBanners } from "@/components/OfferBanners";
 import { TickerBar } from "@/components/TickerBar";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { TopSelling } from "@/components/TopSelling";
 import { Baskets } from "@/components/Baskets";
+import { Reviews } from "@/components/Reviews";
 import { Carousel } from "@/components/Carousel";
 import { ProductCard } from "@/components/ProductCard";
 import { productImage } from "@/lib/productImage";
@@ -193,7 +193,7 @@ export default function Home() {
         </div>
       </section>
 
-      <OfferBanners />
+      <Reviews />
 
       <section className="mx-auto max-w-[1240px] px-4 pt-8 sm:px-6">
         <div className="grid items-center gap-6 rounded-2xl border bg-card p-6 sm:p-8 lg:grid-cols-[1fr_1.3fr]">

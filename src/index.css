@@ -165,3 +165,34 @@
   background: #6FCF8A; animation: step-ring 1.8s ease-out infinite;
 }
 @media (prefers-reduced-motion: reduce) { .step-pulse, .step-pulse::before { animation: none; } .step-pulse::before { opacity: 0.2; transform: scale(1.3); } }
+
+/* Reviews: auto-scrolling lanes (pause on hover/focus) */
+.review-lane { overflow: hidden; }
+.review-col { height: 600px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent); }
+.review-row { -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
+.review-track { display: flex; will-change: transform; animation-timing-function: linear; animation-iteration-count: infinite; }
+.review-col .review-track { flex-direction: column; }
+.review-col .review-item { padding-bottom: 12px; }
+.review-row .review-item { width: min(300px, 80vw); flex: none; padding-right: 12px; display: flex; }
+.review-row .review-item > * { width: 100%; }
+.review-up { animation-name: review-up; animation-duration: 55s; }
+.review-down { animation-name: review-down; animation-duration: 62s; }
+.review-left { animation-name: review-left; animation-duration: 90s; }
+.review-lane:hover .review-track, .review-lane:focus-within .review-track { animation-play-state: paused; }
+@keyframes review-up { to { transform: translateY(-50%); } }
+@keyframes review-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+@keyframes review-left { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .review-track { animation: none; }
+  .review-lane { overflow: auto; }
+}
+
+/* Slide-to-commit: label shine + travelling chevrons */
+.slide-shine {
+  background: linear-gradient(110deg, var(--muted-foreground) 38%, var(--foreground) 50%, var(--muted-foreground) 62%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: slide-shine 2.4s linear infinite;
+}
+@keyframes slide-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.slide-chev { animation: slide-chev 1.2s ease-in-out infinite; opacity: 0.35; }
+@keyframes slide-chev { 0%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
