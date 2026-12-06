@@ -1,56 +1,74 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link, useParams } from "react-router-dom";
-import { Bell, CalendarPlus, Check } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowRight, Check, ShoppingBasket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import { setNotifPref, track } from "@/lib/actions";
-import { askPush, downloadIcs } from "@/lib/notify";
-import { useCustomer, useOrdering } from "@/lib/hooks";
+import { FadeImg } from "@/components/FadeImg";
+import { productImage } from "@/lib/productImage";
+import { useCustomer } from "@/lib/hooks";
 import { PAY_METHOD_LABEL } from "@/lib/rules";
 import { useDb } from "@/lib/store";
-import { addDays, dhaka, fmtDate, fmtHM, parseHM } from "@/lib/time";
-import { taka, toBn } from "@/lib/utils";
+import { addDays, fmtDate, fmtHM } from "@/lib/time";
+import { fmtNum, taka, toBn } from "@/lib/utils";
 
 export default function Confirmation() {
   const { id } = useParams();
   const db = useDb();
   const user = useCustomer();
-  const ord = useOrdering();
-  const [pushAsked, setPushAsked] = useState(false);
   const o = db.orders.find((x) => x.id === id && x.userPhone === user?.phone);
   if (!o || !user) return <main className="px-6 py-20 text-center"><Button asChild><Link to="/">হোমে যান</Link></Button></main>;
   const s = db.settings;
-  const supported = typeof Notification !== "undefined";
-  const askNow = async () => { const r = await askPush(); setPushAsked(true); setNotifPref({ push: r === "granted" }); toast[r === "granted" ? "success" : "info"](r === "granted" ? "ধন্যবাদ! দাম বদলালে জানাব।" : "ঠিক আছে, অর্ডার ঠিকই যাবে। নোটিফিকেশন বেল আইকনে দেখতে পাবেন।"); };
+  const Row = ({ k, children }: { k: string; children: React.ReactNode }) => <div className="flex flex-col gap-0.5"><p className="font-bold">{k}</p><div className="text-[15px] text-muted-foreground">{children}</div></div>;
   return (
-    <main className="mx-auto flex max-w-xl flex-col items-center gap-5 px-4 py-12 text-center">
-      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 14 }} className="grid h-20 w-20 place-items-center rounded-full bg-primary text-white"><Check size={38} /></motion.div>
-      <h1 className="text-4xl font-bold text-primary">অর্ডার নিশ্চিত হয়েছে</h1>
-      <p className="text-lg"><b>{fmtDate(o.deliveryDate)}</b>, {o.slotLabel} পাবেন</p>
-      <Card className="w-full text-left"><CardContent className="flex flex-col gap-1">
-        <p className="text-lg font-bold">অর্ডার নম্বর #{toBn(o.id.replace("AR-", ""))} · {o.addr.areaName}</p>
-        <p className="text-muted-foreground">{PAY_METHOD_LABEL[o.payMethod]} · আনুমানিক ~{taka(o.totalEst)}</p>
-        <p className="text-sm text-muted-foreground">পরিবর্তন/বাতিল: {fmtDate(addDays(o.deliveryDate, -1))} {fmtHM(s.cutoff)} পর্যন্ত।</p>
-        {o.confirmCall && <p className="mt-1 rounded-lg bg-warning-soft p-2 text-sm">আগের ডেলিভারি সমস্যার কারণে আমাদের টিম ফোন করে অর্ডারটি নিশ্চিত করবে।</p>}
-      </CardContent></Card>
+    <main className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_360px]">
+    <div className="flex items-center gap-4 lg:col-span-2">
+      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 14 }} className="grid size-14 shrink-0 place-items-center rounded-full border-2 border-foreground"><Check size={28} /></motion.div>
+      <div>
+        <p className="text-sm text-muted-foreground">অর্ডার #{toBn(o.id.replace("AR-", ""))}</p>
+        <h1 className="text-xl font-bold text-primary sm:text-2xl">ধন্যবাদ, {o.userName}</h1>
+      </div>
+    </div>
 
-      <Card className="w-full border-fresh/40 bg-secondary text-left"><CardContent className="flex flex-col gap-4">
-        <p className="flex items-center gap-2 text-lg font-bold text-primary"><Bell size={18} /> পরের অর্ডার ভুলবেন না</p>
-        <label className="flex items-center justify-between gap-3"><span>রিমাইন্ডার চালু করুন ({fmtHM(s.cutoff)}-এর 1 ঘণ্টা আগে ও রান্নার সময় {fmtHM(s.cookTime)})</span><Switch checked={user.notif.reminder} onCheckedChange={(v) => { setNotifPref({ reminder: v }); }} /></label>
-        {s.features.calendarButton && s.channels.calendar && <Button variant="outline" onClick={() => { downloadIcs("আড়তে কালকের সবজি অর্ডার করুন", parseHM(s.cutoff) - 60, dhaka().date); track("calendar_click"); }}><CalendarPlus size={16} />ক্যালেন্ডারে যোগ করুন</Button>}
-        {s.channels.push && supported && !user.notif.push && (
-          <div className="rounded-lg bg-card p-3">
-            <p className="font-bold">দাম বদলালে জানাতে নোটিফিকেশনের অনুমতি দিন</p>
-            <p className="mt-1 text-sm text-muted-foreground">বাজারে দাম বদলালে এবং cut-off-এর আগে আপনাকে জানাতে পারব। অনুমতি না দিলে ব্রাউজারে কোনো নোটিফিকেশন যাবে না — তবে অর্ডার ঠিকই যাবে, আর সাইটে ঢুকলে কার্টে বদলের বার্তা দেখতে পাবেন।</p>
-            <Button variant="cta" className="mt-3" disabled={pushAsked} onClick={askNow}>অনুমতি দিন</Button>
+      <div className="flex flex-col gap-5">
+        <Card><CardContent className="flex flex-col gap-3">
+          <h2 className="text-xl font-bold">আপনার অর্ডার নিশ্চিত হয়েছে</h2>
+          <p><b>{fmtDate(o.deliveryDate)}</b>, {o.slotLabel} পাবেন</p>
+          <p className="text-sm text-muted-foreground">পরিবর্তন/বাতিল: {fmtDate(addDays(o.deliveryDate, -1))} {fmtHM(s.cutoff)} পর্যন্ত।</p>
+          {o.confirmCall && <p className="rounded-lg bg-warning-soft p-3 text-sm">আগের ডেলিভারি সমস্যার কারণে আমাদের টিম ফোন করে অর্ডারটি নিশ্চিত করবে।</p>}
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button variant="cta" size="lg" asChild className="group h-12 flex-1 rounded-full text-base font-bold shadow-sm transition-transform hover:-translate-y-0.5 active:translate-y-0"><Link to="/products"><ShoppingBasket size={20} />আরও কিনুন<ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></Link></Button>
+            <Button variant="outline" size="lg" asChild className="h-12 flex-1 rounded-full text-base font-semibold"><Link to={`/orders/${o.id}`}>অর্ডার ট্র্যাক করুন</Link></Button>
           </div>
-        )}
-        {!ord.open && <p className="text-xs text-muted-foreground">পরের অর্ডার খুলবে {fmtHM(s.marketEnd)}-এ।</p>}
+        </CardContent></Card>
+
+        <Card><CardContent className="flex flex-col gap-4">
+          <div className="flex items-center justify-between"><h2 className="text-xl font-bold">অর্ডারের বিবরণ</h2><Link to="/account" className="text-sm underline">অ্যাকাউন্ট দেখুন</Link></div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Row k="যোগাযোগ">{toBn(user.phone)}<br />{user.name}</Row>
+            <Row k="পেমেন্ট">{PAY_METHOD_LABEL[o.payMethod]} · আনুমানিক ~{taka(o.totalEst)}</Row>
+            <Row k="ডেলিভারির ঠিকানা">{o.addr.line}<br />{o.addr.landmark && <>{o.addr.landmark}<br /></>}{o.addr.areaName}</Row>
+            <Row k="ডেলিভারির সময়">{fmtDate(o.deliveryDate)}<br />{o.slotLabel}</Row>
+          </div>
+        </CardContent></Card>
+
+      </div>
+
+      <Card className="h-fit lg:sticky lg:top-24"><CardContent className="flex flex-col gap-3">
+        {o.items.map((i) => (
+          <div key={i.productId} className="flex items-center gap-3">
+            <span className="relative shrink-0">
+              <span className="grid size-14 place-items-center overflow-hidden rounded-xl border bg-muted">{productImage(i.productId) ? <FadeImg src={productImage(i.productId)} alt="" className="size-full object-cover" /> : null}</span>
+              <span className="absolute -right-2 -top-2 grid min-w-5 place-items-center rounded-full bg-foreground px-1 text-xs font-bold text-background">{fmtNum(i.qty)}</span>
+            </span>
+            <div className="min-w-0 flex-1"><p className="font-semibold">{i.name}</p><p className="text-sm text-muted-foreground">{i.unit}</p></div>
+            <span className="text-[15px]">~{taka(i.orderPrice * i.qty)}</span>
+          </div>
+        ))}
+        <hr />
+        <div className="flex justify-between text-[15px]"><span>সবজির আনুমানিক দাম</span><span>~{taka(o.subtotalEst)}</span></div>
+        <div className="flex justify-between text-[15px]"><span>ডেলিভারি চার্জ</span><span>{taka(o.deliveryCharge)}</span></div>
+        <div className="flex items-baseline justify-between text-lg font-bold"><span>আনুমানিক মোট</span><span className="text-primary">~{taka(o.totalEst)}</span></div>
       </CardContent></Card>
-      <div className="flex gap-3"><Button asChild><Link to={`/orders/${o.id}`}>অর্ডার ট্র্যাক করুন</Link></Button><Button variant="outline" asChild><Link to="/products">আরও কিনুন</Link></Button></div>
     </main>
   );
 }

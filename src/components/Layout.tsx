@@ -2,7 +2,8 @@ import { LoginDialog } from "@/components/LoginDialog";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Bell, ChevronDown, Facebook, Globe, MapPin, Menu, Phone, ShoppingBasket, ShoppingCart } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bell, CheckCircle2, Clock, CookingPot, PackageCheck, Truck, TrendingUp, ChevronDown, Facebook, Globe, MapPin, Menu, Phone, ShoppingBasket, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -25,6 +26,17 @@ import { useDb } from "@/lib/store";
 import { fmtTime } from "@/lib/time";
 import { cn, taka, toBn } from "@/lib/utils";
 
+const NOTIF_STYLE: Record<string, { Icon: LucideIcon; title: string; tone: string }> = {
+  order_placed: { Icon: CheckCircle2, title: "অর্ডার গৃহীত", tone: "bg-soft-green text-success" },
+  out_for_delivery: { Icon: Truck, title: "ডেলিভারিতে বের হয়েছে", tone: "bg-soft-blue text-blue-ink" },
+  delivered: { Icon: PackageCheck, title: "পৌঁছে গেছে", tone: "bg-soft-green text-success" },
+  price_changed: { Icon: TrendingUp, title: "দাম বদলেছে", tone: "bg-soft-amber text-amber-ink" },
+  cutoff_soon: { Icon: Clock, title: "অর্ডারের সময় শেষ হচ্ছে", tone: "bg-soft-amber text-amber-ink" },
+  cutoff_passed: { Icon: Clock, title: "আজকের অর্ডার বন্ধ", tone: "bg-error-soft text-destructive" },
+  cooking: { Icon: CookingPot, title: "কালকের সবজি ঠিক করুন", tone: "bg-soft-amber text-amber-ink" },
+  delay: { Icon: AlertTriangle, title: "ডেলিভারিতে দেরি", tone: "bg-error-soft text-destructive" },
+};
+
 function Bell_() {
   const db = useDb();
   const mine = db.notifs.filter((n) => n.phone === db.device.phone && n.channel === "onsite");
@@ -42,7 +54,18 @@ function Bell_() {
         <p className="border-b p-3 font-bold">নোটিফিকেশন</p>
         <ScrollArea className="h-72">
           {mine.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">কোনো নোটিফিকেশন নেই</p> : mine.slice(0, 30).map((n) => (
-            <div key={n.id} className={cn("border-b p-3 text-sm", !n.read && "bg-secondary")}><p>{n.text}</p><p className="mt-1 text-xs text-muted-foreground">{fmtTime(n.at)}</p></div>
+            (() => {
+              const st = NOTIF_STYLE[n.event] ?? { Icon: Bell, title: "বার্তা", tone: "bg-accent text-foreground" };
+              return (
+                <div key={n.id} className={cn("flex gap-3 border-b p-3 text-sm", !n.read && "bg-secondary")}>
+                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", st.tone)}><st.Icon size={18} /></span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center justify-between gap-2"><b>{st.title}</b><span className="shrink-0 text-xs text-muted-foreground">{fmtTime(n.at)}</span></p>
+                    <p className="mt-0.5 text-muted-foreground">{n.text}</p>
+                  </div>
+                </div>
+              );
+            })()
           ))}
         </ScrollArea>
       </PopoverContent>
@@ -62,7 +85,7 @@ export default function Layout() {
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   useEffect(() => { runReminders(); const t = setInterval(runReminders, 30000); return () => clearInterval(t); }, [db.device.phone]);
   const link = ({ isActive }: { isActive: boolean }) => cn("rounded-lg px-3 py-2 text-[15px]", isActive ? "bg-secondary font-bold text-primary" : "text-foreground");
-  const lean = loc.pathname.startsWith("/checkout") || loc.pathname === "/cart"; // checkout/cart: back button + logo only
+  const lean = loc.pathname.startsWith("/checkout") || loc.pathname === "/cart" || loc.pathname.startsWith("/confirmation"); // checkout/cart: back button + logo only
   const bare = loc.pathname === "/login" || lean; // logo-only header, no sidebar/footer
   const hideBar = bare || loc.pathname.startsWith("/checkout") || loc.pathname.startsWith("/cart");
   return (
@@ -71,7 +94,7 @@ export default function Layout() {
       <header className="sticky top-0 z-20 border-b bg-header">
         {lean ? (
           <div className="relative flex items-center justify-center px-4 py-2">
-            <button type="button" onClick={() => nav(-1)} aria-label="পেছনে যান" className="absolute left-3 grid size-10 place-items-center rounded-full hover:bg-accent sm:left-6"><ArrowLeft size={22} /></button>
+            {!loc.pathname.startsWith("/confirmation") && <button type="button" onClick={() => nav(-1)} aria-label="পেছনে যান" className="absolute left-3 grid size-10 place-items-center rounded-full hover:bg-accent sm:left-6"><ArrowLeft size={22} /></button>}
             <Link to="/" aria-label="live আড়ৎ"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link>
           </div>
         ) : bare ? (

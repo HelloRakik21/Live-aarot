@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AddressForm } from "@/components/AddressForm";
+import { AddressActions } from "@/components/AddressActions";
+import { AddressDialog } from "@/components/AddressDialog";
+import { WhatsAppField } from "@/components/WhatsAppField";
 import { LoginForm } from "@/components/LoginForm";
 import { PriceChangeAlert } from "@/components/CartPanel";
 import { placeOrder, track } from "@/lib/actions";
@@ -75,7 +77,7 @@ export default function Checkout() {
         <PriceChangeAlert />
         <Card><CardContent className="flex flex-col gap-4">
           <CardTitle className="text-xl font-bold">1. ফোন নম্বর ও OTP</CardTitle>
-          {user ? <p>{toBn(user.phone)} · {user.name} ✓</p> : <LoginForm />}
+          {user ? <><p>{toBn(user.phone)} · {user.name} ✓</p><WhatsAppField user={user} /></> : <LoginForm />}
         </CardContent></Card>
 
         <Card className={cn(!user && "pointer-events-none opacity-50")}><CardContent className="flex flex-col gap-4">
@@ -85,13 +87,14 @@ export default function Checkout() {
               {mine.map((a) => (
                 <Opt key={a.id} value={a.id} active={addr?.id === a.id}>
                   <div className="font-normal text-foreground"><p className="font-bold">{a.label} · {db.areas.find((x) => x.id === a.areaId)?.bn}</p><p className="text-sm">{a.line}</p><p className="text-sm text-muted-foreground">{a.landmark}</p></div>
+                  <span className="ml-auto flex shrink-0 items-center"><AddressActions a={a} onDeleted={() => addrId === a.id && setAddrId("")} /></span>
                 </Opt>
               ))}
             </RadioGroup>
           )}
           {area && !area.active && <Alert variant="destructive"><AlertDescription>এই এলাকায় এখন ডেলিভারি নেই। অন্য ঠিকানা বাছুন।</AlertDescription></Alert>}
-          {adding || mine.length === 0 ? <AddressForm onSaved={(a) => { setAddrId(a.id); setAdding(false); }} onCancel={mine.length ? () => setAdding(false) : undefined} />
-            : <Button variant="outline" className="w-fit" onClick={() => setAdding(true)}><Plus size={16} />নতুন ঠিকানা</Button>}
+          <Button variant="outline" className="w-fit rounded-full" onClick={() => setAdding(true)}><Plus size={16} />{mine.length ? "নতুন ঠিকানা" : "ঠিকানা যোগ করুন"}</Button>
+          <AddressDialog open={adding} onOpenChange={setAdding} onSaved={(a) => { setAddrId(a.id); setAdding(false); }} />
         </CardContent></Card>
 
         <Card className={cn(!user && "pointer-events-none opacity-50")}><CardContent className="flex flex-col gap-3">

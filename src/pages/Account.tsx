@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import whatsappLogo from "@/assets/whatsapp.png";
 import { StatusBadge } from "@/components/StatusBadge";
-import { AddressForm } from "@/components/AddressForm";
+import { AddressActions } from "@/components/AddressActions";
+import { AddressDialog } from "@/components/AddressDialog";
 import { Avatar, fileToAvatar } from "@/components/Avatar";
 import { LoginLink } from "@/components/LoginLink";
 import { deleteAccount, deleteAddress, setAvatar, setNotifPref, updateProfile } from "@/lib/actions";
@@ -95,6 +96,7 @@ export default function Account() {
 
       <section className="mt-12 flex flex-col gap-3">
         <H2>হোয়াটসঅ্যাপ নম্বর</H2>
+        <p className="-mt-1 text-sm text-muted-foreground">অর্ডারের আপডেট, দামের পরিবর্তন ও ডেলিভারির তথ্য এই নম্বরে হোয়াটসঅ্যাপে জানানো হবে।</p>
         {editWa ? (
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
@@ -112,18 +114,14 @@ export default function Account() {
 
       <section className="mt-12 flex flex-col gap-4">
         <H2>ঠিকানা</H2>
-        {editing ? <AddressForm initial={editing === "new" ? undefined : editing} onSaved={() => { setEditing(null); toast.success("ঠিকানা সংরক্ষিত"); }} onCancel={() => setEditing(null)} /> : (
-          <>
-            {list.length === 0 ? <p className="text-muted-foreground">কোনো ঠিকানা নেই।</p> : list.map((a) => (
-              <div key={a.id} className="flex items-start gap-3 rounded-xl border p-4">
-                <div className="flex-1 text-[15px]"><p className="font-bold">{a.label} · {db.areas.find((x) => x.id === a.areaId)?.bn}</p><p>{a.line}</p><p className="text-sm text-muted-foreground">{a.landmark}{a.note && ` · ${a.note}`}</p></div>
-                <Button size="sm" variant="ghost" aria-label="সম্পাদনা" onClick={() => setEditing(a)}><Pencil size={15} /></Button>
-                <Button size="sm" variant="ghost" aria-label="মুছুন" onClick={() => deleteAddress(a.id)}><Trash2 size={15} /></Button>
-              </div>
-            ))}
-            <div><Button className={softBtn} onClick={() => setEditing("new")}><Plus size={16} />নতুন ঠিকানা</Button></div>
-          </>
-        )}
+        {list.length === 0 ? <p className="text-muted-foreground">কোনো ঠিকানা নেই।</p> : list.map((a) => (
+          <div key={a.id} className="flex items-start gap-3 rounded-xl border p-4">
+            <div className="flex-1 text-[15px]"><p className="font-bold">{a.label} · {db.areas.find((x) => x.id === a.areaId)?.bn}</p><p>{a.line}</p><p className="text-sm text-muted-foreground">{a.landmark}{a.note && ` · ${a.note}`}</p></div>
+            <AddressActions a={a} />
+          </div>
+        ))}
+        <div><Button className={softBtn} onClick={() => setEditing("new")}><Plus size={16} />নতুন ঠিকানা</Button></div>
+        <AddressDialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)} onSaved={() => { setEditing(null); toast.success("ঠিকানা সংরক্ষিত"); }} />
       </section>
 
       <section className="mt-12 flex flex-col gap-4">
