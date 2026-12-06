@@ -18,6 +18,7 @@ export function LoginForm({ onDone, staff = false, big = false }: { onDone?: () 
   const [needName, setNeedName] = useState(false);
   const [err, setErr] = useState("");
   const [wait, setWait] = useState(0);
+  const [demo, setDemo] = useState("");
   useEffect(() => { if (wait <= 0) return; const t = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(t); }, [wait]);
   const p = normalizePhone(phone);
   const send = () => {
@@ -25,6 +26,7 @@ export function LoginForm({ onDone, staff = false, big = false }: { onDone?: () 
     const r = requestOtp(phone);
     if (!r.ok) return setErr(r.error);
     setNeedName(!staff && isNewPhone(phone)); setStep("otp"); setWait(60);
+    setDemo(String(r.data.code));
     toast.info(`ডেমো মোড: আপনার OTP কোড ${toBn(r.data.code)}`, { duration: 15000 });
   };
   const verify = () => {
@@ -34,7 +36,7 @@ export function LoginForm({ onDone, staff = false, big = false }: { onDone?: () 
     toast.success(`স্বাগতম, ${r.data.name}`); onDone?.();
     return true;
   };
-  if (big) return <PopupFlow {...{ step, phone, setPhone, p, code, setCode, name, setName, needName, err, wait, send, verify, back: () => { setStep("phone"); setCode(""); setErr(""); } }} />;
+  if (big) return <PopupFlow {...{ demo, step, phone, setPhone, p, code, setCode, name, setName, needName, err, wait, send, verify, back: () => { setStep("phone"); setCode(""); setErr(""); } }} />;
   return (
     <div className="flex flex-col gap-3">
       {step === "phone" ? (
@@ -83,10 +85,10 @@ function OtpBoxes({ value, onChange, disabled, shake }: { value: string; onChang
   );
 }
 
-type FlowProps = { step: "phone" | "otp"; phone: string; setPhone: (v: string) => void; p: string; code: string; setCode: (v: string) => void; name: string; setName: (v: string) => void; needName: boolean; err: string; wait: number; send: () => void; verify: () => boolean; back: () => void };
+type FlowProps = { demo: string; step: "phone" | "otp"; phone: string; setPhone: (v: string) => void; p: string; code: string; setCode: (v: string) => void; name: string; setName: (v: string) => void; needName: boolean; err: string; wait: number; send: () => void; verify: () => boolean; back: () => void };
 
 /** The big login popup (Instacart-style): phone step, then 4-box code step with auto-submit. */
-function PopupFlow({ step, phone, setPhone, p, code, setCode, name, setName, needName, err, wait, send, verify, back }: FlowProps) {
+function PopupFlow({ demo, step, phone, setPhone, p, code, setCode, name, setName, needName, err, wait, send, verify, back }: FlowProps) {
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(false);
   useEffect(() => {
@@ -124,6 +126,7 @@ function PopupFlow({ step, phone, setPhone, p, code, setCode, name, setName, nee
               <DialogTitle className="text-2xl font-bold sm:text-[26px]">ফোন যাচাই করুন</DialogTitle>
               <DialogDescription className="mt-3 text-[15px] leading-relaxed text-foreground">আমরা <b>{toBn(p)}</b> নম্বরে 4 ডিজিটের কোড পাঠিয়েছি।<br />কোডটির মেয়াদ কিছুক্ষণ।</DialogDescription>
             </div>
+            {demo && <p className="rounded-lg bg-[#FFF4CC] px-3 py-2 text-center text-sm">ডেমো মোড: আপনার কোড <b className="text-base tracking-widest">{toBn(demo)}</b></p>}
             <OtpBoxes value={code} onChange={setCode} disabled={busy} shake={shake} />
             {needName && (
               <>
