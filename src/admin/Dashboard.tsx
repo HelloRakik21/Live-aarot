@@ -28,7 +28,7 @@ export default function Dashboard() {
   todays.forEach((o) => counts.set(effStatus(o, s), (counts.get(effStatus(o, s)) ?? 0) + 1));
   const calls = db.orders.filter((o) => o.confirmCall === "pending" && o.status !== "cancelled");
   const openComplaints = db.complaints.filter((c) => ["open", "refund_requested", "approved"].includes(c.status));
-  const pendingPay = db.orders.filter((o) => o.status === "delivered" && o.payStatus === "pending");
+  const pendingPay = db.orders.filter((o) => ["delivered", "partial"].includes(o.status) && o.payStatus === "pending");
   const missing = db.orders.filter((o) => !["delivered", "cancelled"].includes(o.status) && o.items.some((i) => i.status === "unavailable"));
   const jumps = db.products.filter((p) => p.prevPrice > 0 && (p.price / p.prevPrice >= s.priceWarnMultiple || p.price / p.prevPrice <= 1 / s.priceWarnMultiple));
   const cod = live.filter((o) => o.payMethod === "cash" && !["delivered", "partial"].includes(o.status)).reduce((a, o) => a + o.totalEst, 0);
@@ -47,7 +47,7 @@ export default function Dashboard() {
   const todo: { n: number; t: string; icon: typeof Phone; sev: Tone; ids?: string[]; link?: string }[] = [
     { n: calls.length, t: "ফোন কনফার্মেশন বাকি", icon: Phone, sev: "amber", ids: calls.map((o) => o.id) },
     { n: openComplaints.length, t: "অভিযোগ/রিফান্ড চলমান", icon: MessageSquareWarning, sev: compTone, link: "/admin/complaints" },
-    { n: pendingPay.length, t: "bKash পেমেন্ট ক্লিয়ার বাকি (পৌঁছেছে)", icon: Wallet, sev: "amber", ids: pendingPay.map((o) => o.id) },
+    { n: pendingPay.length, t: "পেমেন্ট ক্লিয়ার বাকি (পৌঁছেছে)", icon: Wallet, sev: "amber", ids: pendingPay.map((o) => o.id) },
     { n: missing.length, t: "বাজারে পাওয়া যায়নি — অর্ডার প্রভাবিত", icon: PackageX, sev: "red", ids: missing.map((o) => o.id) },
     { n: jumps.length, t: `অস্বাভাবিক দামের লাফ (${toBn(s.priceWarnMultiple)}× বা বেশি)`, icon: TrendingUp, sev: "red", link: "/admin/prices" },
   ];

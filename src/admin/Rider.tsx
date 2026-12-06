@@ -20,7 +20,7 @@ import { fmtNum, taka, toBn } from "@/lib/utils";
 
 const FAILS = ["কেউ নেই", "ফোন ধরেননি", "ঠিকানা পাওয়া যায়নি", "গ্রাহক নিতে অস্বীকার করেছেন", "অন্যান্য"];
 
-export function DeliverButtons({ id }: { id: string }) {
+export function DeliverButtons({ id, label = "পৌঁছেছে" }: { id: string; label?: string }) {
   const db = useDb();
   const o = db.orders.find((x) => x.id === id)!;
   const [open, setOpen] = useState<"ok" | "fail" | null>(null);
@@ -30,7 +30,7 @@ export function DeliverButtons({ id }: { id: string }) {
   const total = Math.round(activeItems(o).reduce((a, i) => a + (i.packedQty ?? i.qty) * (i.actualPrice ?? i.orderPrice), 0) + o.deliveryCharge);
   return (
     <>
-      <div className="flex gap-1.5"><Button size="sm" onClick={() => setOpen("ok")}>পৌঁছেছে</Button><Button size="sm" variant="outline" onClick={() => setOpen("fail")}>ব্যর্থ</Button></div>
+      <div className="flex gap-1.5"><Button size="sm" variant={label === "পৌঁছেছে" ? "default" : "outline"} onClick={() => setOpen("ok")}>{label}</Button><Button size="sm" variant="outline" onClick={() => setOpen("fail")}>ব্যর্থ</Button></div>
       <Dialog open={open === "ok"} onOpenChange={(v) => !v && setOpen(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>পৌঁছেছে — {taka(total)} নিন</DialogTitle><DialogDescription>পেমেন্ট কীভাবে পেলেন?</DialogDescription></DialogHeader>
@@ -62,14 +62,14 @@ function DoorFlow({ id }: { id: string }) {
   const total = Math.round(o.finalTotal ?? o.totalEst);
   if (o.status !== "out") return <DeliverButtons id={id} />;
   if (!o.arrivedAt) {
-    return <div className="flex flex-wrap items-center gap-1.5">{o.payClaim && <p className="w-full text-sm font-semibold text-success">গ্রাহক আগেই {PAY_NAME[o.payClaim.method]}{o.payClaim.method === "cash" ? " বাছাই করেছেন" : `-এ পাঠিয়েছেন (${o.payClaim.txn})`}</p>}<Button size="sm" onClick={() => { markArrived(id); toast.success("গ্রাহককে পেমেন্টের জন্য জানানো হয়েছে"); }}><DoorOpen size={16} />দরজায় পৌঁছেছি</Button><DeliverButtons id={id} /></div>;
+    return <div className="flex flex-wrap items-center gap-1.5">{o.payClaim && <p className="w-full text-sm font-semibold text-success">গ্রাহক আগেই {PAY_NAME[o.payClaim.method]}{o.payClaim.method === "cash" ? " বাছাই করেছেন" : `-এ পাঠিয়েছেন (${o.payClaim.txn})`}</p>}<Button size="sm" onClick={() => { markArrived(id); toast.success("গ্রাহককে পেমেন্টের জন্য জানানো হয়েছে"); }}><DoorOpen size={16} />দরজায় পৌঁছেছি</Button><DeliverButtons id={id} label="পেমেন্ট নিয়ে সম্পন্ন" /></div>;
   }
   const c = o.payClaim;
   if (!c) {
     return (
       <div className="flex flex-col gap-2">
         <p className="flex items-center gap-2 rounded-lg bg-muted p-3 text-sm font-semibold"><Loader2 size={16} className="animate-spin text-primary [animation-duration:2s] motion-reduce:animate-none" />গ্রাহকের পেমেন্টের অপেক্ষা…</p>
-        <DeliverButtons id={id} />
+        <DeliverButtons id={id} label="নিজে পেমেন্ট নিয়ে সম্পন্ন" />
       </div>
     );
   }
@@ -97,7 +97,7 @@ export default function Rider() {
     <Guard perm="rider">
       <div className="mx-auto max-w-xl">
         <div className="mb-4 flex items-center gap-2"><h1 className="text-2xl font-bold text-primary">রাইডার — {fmtDate(today)}</h1><div className="ml-auto flex items-center gap-2 text-sm">{staff.role === "owner" && <label className="flex items-center gap-1.5">সব<Switch checked={all} onCheckedChange={setAll} /></label>}{staff.role === "rider" && <Button size="sm" variant="outline" onClick={staffLogout} asChild><Link to="/admin/login">লগআউট</Link></Button>}</div></div>
-        <div className="mb-4 grid grid-cols-3 gap-2 text-center"><Card className="p-3"><p className="text-2xl font-bold">{toBn(todo.length)}</p><p className="text-xs text-muted-foreground">বাকি</p></Card><Card className="p-3"><p className="text-2xl font-bold">{toBn(done.length)}</p><p className="text-xs text-muted-foreground">শেষ</p></Card><Card className="p-3"><p className="text-xl font-bold">{taka(cash)}</p><p className="text-xs text-muted-foreground">নগদ জমা</p></Card></div>
+        <div className="mb-4 grid grid-cols-3 gap-2 text-center"><Card className="p-3"><p className="text-2xl font-bold">{toBn(todo.length)}</p><p className="text-xs text-muted-foreground">বাকি</p></Card><Card className="p-3"><p className="text-2xl font-bold">{toBn(done.length)}</p><p className="text-xs text-muted-foreground">শেষ</p></Card><Card className="p-3"><p className="text-xl font-bold">{taka(cash)}</p><p className="text-xs text-muted-foreground">ক্যাশ জমা</p></Card></div>
         <div className="flex flex-col gap-3">
           {[...todo, ...done].map((o) => {
             const fin = ["delivered", "partial", "failed"].includes(o.status);
@@ -107,7 +107,7 @@ export default function Rider() {
                 <p className="flex items-start gap-1.5 text-[15px]"><MapPin size={16} className="mt-1 shrink-0 text-primary" /><span><b>{o.addr.areaName}</b> · {o.addr.line}<br /><span className="text-lg font-bold">{o.addr.landmark}</span>{o.addr.note && <><br /><span className="text-muted-foreground">নোট: {o.addr.note}</span></>}</span></p>
                 <p className="text-sm text-muted-foreground">{activeItems(o).map((i) => `${i.name}×${fmtNum(i.qty)}`).join(", ")}</p>
                 <div className="flex items-center gap-2">
-                  <span className="text-lg font-bold text-primary">{PAY_NAME[o.payMethod as keyof typeof PAY_NAME] ?? o.payMethod} {taka(o.finalTotal ?? o.totalEst)}</span>
+                  <span className="text-lg font-bold text-primary">{PAY_NAME[(o.payClaim?.method ?? o.payMethod) as keyof typeof PAY_NAME] ?? o.payMethod} {taka(o.finalTotal ?? o.totalEst)}</span>
                   <Button size="sm" variant="outline" asChild className="ml-auto"><a href={`tel:${o.addr.phone}`}><Phone size={14} />{toBn(o.addr.phone)}</a></Button>
                 </div>
                 {!fin ? <DoorFlow id={o.id} /> : o.status === "failed" ? <Badge variant="sale" className="w-fit">ব্যর্থ — {o.failReason}</Badge> : o.payStatus === "pending" ? <div className="flex flex-wrap items-center gap-2">{o.payClaim && <p className="w-full text-sm font-semibold text-success">গ্রাহক {PAY_NAME[o.payClaim.method]} {o.payClaim.method === "cash" ? "বাছাই করেছেন" : `পাঠিয়েছেন (${o.payClaim.txn})`}</p>}<Button size="sm" onClick={() => { clearPayment(o.id); toast.success("পেমেন্ট ক্লিয়ার"); }}>পেমেন্ট ক্লিয়ার</Button></div> : <p className="flex items-center gap-2 rounded-lg bg-soft-green p-3 text-sm font-bold text-success"><CheckCircle2 size={18} />পেমেন্ট ক্লিয়ার — আপনি যেতে পারেন</p>}
