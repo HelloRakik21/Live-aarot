@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Check, Minus, Phone, Plus } from "lucide-react";
@@ -75,7 +76,8 @@ export default function OrderDetail() {
   };
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8">
-      <div className="flex flex-wrap items-center gap-2"><h1 className="text-3xl font-bold text-primary">অর্ডার #{toBn(o.id.replace("AR-", ""))}</h1><StatusBadge order={o} forUser /><PayBadge status={o.payStatus} /></div>
+      <Breadcrumbs items={[{ label: "আমার অর্ডার", to: "/orders" }, { label: `#${toBn(o.id.replace("AR-", ""))}` }]} />
+      <div className="flex flex-wrap items-center gap-2"><h1 className="text-xl font-bold text-primary sm:text-2xl">অর্ডার #{toBn(o.id.replace("AR-", ""))}</h1><StatusBadge order={o} forUser /><PayBadge status={o.payStatus} /></div>
 
       {o.status === "cancelled" ? (
         <Alert><AlertTitle>অর্ডার বাতিল হয়েছে</AlertTitle><AlertDescription>কারণ: {o.cancelReason}</AlertDescription></Alert>

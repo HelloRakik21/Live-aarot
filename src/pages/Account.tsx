@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, ChevronRight, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -49,7 +50,8 @@ export default function Account() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="text-3xl font-bold sm:text-4xl">আমার অ্যাকাউন্ট</h1>
+      <Breadcrumbs className="mb-4" items={[{ label: "আমার অ্যাকাউন্ট" }]} />
+      <h1 className="text-xl font-bold text-primary sm:text-2xl">আমার অ্যাকাউন্ট</h1>
 
       <section className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
         <div className="relative w-fit shrink-0">

@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { LoginLink } from "@/components/LoginLink";
 import { Link, useNavigate } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
@@ -19,7 +20,8 @@ export default function Orders() {
   const list = db.orders.filter((o) => o.userPhone === user.phone);
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="mb-6 text-3xl font-bold text-primary">আমার অর্ডার</h1>
+      <Breadcrumbs className="mb-4" items={[{ label: "আমার অর্ডার" }]} />
+      <h1 className="mb-6 text-xl font-bold text-primary sm:text-2xl">আমার অর্ডার</h1>
       {list.length === 0 && <Card className="p-8 text-center"><p className="mb-4">এখনো কোনো অর্ডার নেই।</p><Button asChild><Link to="/products">সবজি দেখুন</Link></Button></Card>}
       <div className="flex flex-col gap-3">
         {list.map((o) => (

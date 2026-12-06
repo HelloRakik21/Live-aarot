@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FadeImg } from "@/components/FadeImg";
 import { productImage } from "@/lib/productImage";
 import { useMemo, useRef, useState } from "react";
@@ -65,6 +66,7 @@ export default function Checkout() {
 
   return (
     <main className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_380px]">
+      <Breadcrumbs className="lg:col-span-2 -mb-2" items={[{ label: "কার্ট", to: "/cart" }, { label: "চেকআউট" }]} />
       <div className="flex flex-col gap-4">
         <PriceChangeAlert />
         <Card><CardContent className="flex flex-col gap-4">

@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Phone } from "lucide-react";
@@ -25,12 +26,13 @@ export default function Help() {
   ];
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10">
+      <Breadcrumbs items={[{ label: "সাহায্য" }]} />
       <section>
-        <h1 className="mb-5 text-3xl font-bold text-primary">কীভাবে কাজ করে</h1>
+        <h1 className="mb-5 text-xl font-bold text-primary sm:text-2xl">কীভাবে কাজ করে</h1>
         <div className="grid gap-3 md:grid-cols-3">{[["1. অর্ডার", "আজ রাতের মধ্যে সবজি বেছে অর্ডার দিন।"], ["2. বাজার থেকে সংগ্রহ", "সকালে আমরা বাজার থেকে কিনে প্যাক করি।"], ["3. দরজায় ডেলিভারি", "সকালে পৌঁছে দিই, হাতে পেয়ে টাকা দিন।"]].map(([t, d]) => <Card key={t} className="p-5"><h3 className="mb-1 text-lg font-bold">{t}</h3><p className="text-muted-foreground">{d}</p></Card>)}</div>
       </section>
       <section id="faq">
-        <h2 className="mb-4 text-2xl font-bold text-primary">প্রশ্নোত্তর</h2>
+        <h2 className="mb-4 text-xl font-bold text-primary sm:text-2xl">প্রশ্নোত্তর</h2>
         <Accordion type="single" collapsible className="rounded-xl border bg-card px-4">{faq.map(([q, a], i) => <AccordionItem key={i} value={String(i)}><AccordionTrigger className="text-left text-base">{q}</AccordionTrigger><AccordionContent className="text-[15px]">{a}</AccordionContent></AccordionItem>)}</Accordion>
       </section>
       <section className="grid gap-4 md:grid-cols-2">

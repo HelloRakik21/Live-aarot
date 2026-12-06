@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Search } from "lucide-react";
@@ -30,8 +31,9 @@ export default function Products() {
   const tabs = [{ id: "all", bn: "সব" }, ...CATEGORIES, ...(db.settings.features.baskets && baskets.length ? [{ id: "baskets", bn: "প্রি-মেড বাস্কেট" }] : [])];
   return (
     <main className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
+      <Breadcrumbs className="mb-4" items={q ? [{ label: "সব সবজি", to: "/products" }, { label: `খোঁজার ফল: ${q}` }] : cat && cat !== "all" ? [{ label: "সব সবজি", to: "/products" }, { label: cat === "baskets" ? "প্রি-মেড বাস্কেট" : (CATEGORIES.find((c) => c.id === cat)?.bn ?? cat) }] : [{ label: "সব সবজি" }]} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{q ? `"${q}" খুঁজে পাওয়া গেছে` : (CATEGORIES.find((c) => c.id === cat)?.bn ?? "সব সবজি")}</h1>
+        <h1 className="text-xl font-bold text-primary sm:text-2xl">{q ? `"${q}" খুঁজে পাওয়া গেছে` : (CATEGORIES.find((c) => c.id === cat)?.bn ?? "সব সবজি")}</h1>
         <div className="w-44"><Pick className="h-10 w-full rounded-full" value={sort} onChange={setSort} options={[{ value: "default", label: "সাজান: ডিফল্ট" }, { value: "low", label: "দাম: কম → বেশি" }, { value: "high", label: "দাম: বেশি → কম" }, { value: "name", label: "নাম অনুযায়ী" }]} /></div>
       </div>
       <div className="relative mb-4 md:hidden"><Search className="absolute left-3.5 top-3 text-muted-foreground" size={18} /><Input className="rounded-full bg-muted pl-10" placeholder="সবজি খুঁজুন — বেগুন / বাইগন / কদু" value={q} onChange={(e) => set("q", e.target.value)} /></div>
