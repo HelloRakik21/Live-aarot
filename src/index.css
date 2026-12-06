@@ -79,3 +79,9 @@
   header, nav, .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* Scrolling info bar (TickerBar). Content is rendered twice, so -50% loops seamlessly. */
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { animation: ticker 40s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }

@@ -15,7 +15,7 @@ export default function Leads() {
   const counts = useMemo(() => { const m = new Map<string, number>(); leads.forEach((l) => m.set(l.areaName, (m.get(l.areaName) ?? 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1]); }, [leads]);
   const list = leads.filter((l) => !area || l.areaName === area);
   const restock = db.leads.filter((l) => l.kind === "restock");
-  const msg = `আড়ত এখন ${area || "আপনার এলাকায়"} ডেলিভারি শুরু করেছে! আজ রাতে অর্ডার করুন, কাল সকালে টাটকা সবজি পান।`;
+  const msg = `আড়ৎ এখন ${area || "আপনার এলাকায়"} ডেলিভারি শুরু করেছে! আজ রাতে অর্ডার করুন, কাল সকালে টাটকা সবজি পান।`;
   return (
     <Guard perm="leads">
       <PageTitle>লিড ও ওয়েটলিস্ট</PageTitle>

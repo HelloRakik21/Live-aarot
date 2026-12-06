@@ -67,7 +67,7 @@ export default function Layout() {
       <header className="sticky top-0 z-20 border-b bg-card">
         <div className="flex items-center gap-2 px-4 py-2 sm:gap-4 sm:px-6">
           <Button variant="ghost" size="icon" className="-ml-2 shrink-0 lg:hidden" aria-label="মেনু" onClick={() => setMenuOpen(true)}><Menu size={22} /></Button>
-          <Link to="/" aria-label="live আড়ত" className="shrink-0 lg:w-48"><img src={logo} alt="live আড়ত" className="h-14 w-auto" /></Link>
+          <Link to="/" aria-label="live আড়ৎ" className="shrink-0 lg:w-48"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link>
           <SearchBox />
           <button onClick={() => setAreaOpen(true)} className="hidden shrink-0 items-center gap-2 text-left sm:flex" aria-label="এলাকা বদলান">
             <MapPin size={18} className="text-primary" />
@@ -91,7 +91,7 @@ export default function Layout() {
         <div className="mx-auto max-w-[1240px] px-4 pb-6 pt-12 sm:px-6">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
             <div className="flex flex-col gap-4">
-              <Link to="/" aria-label="live আড়ত"><img src={logo} alt="live আড়ত" className="h-14 w-auto" /></Link>
+              <Link to="/" aria-label="live আড়ৎ"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link>
               <p className="max-w-xs text-[15px] leading-relaxed text-muted-foreground">আগের দিন অর্ডার করুন। আমরা সকালে বাজার থেকে কিনে আপনার দরজায় পৌঁছে দিই।</p>
               <div className="flex flex-col gap-2.5 text-[15px]">
                 <p className="flex items-center gap-2.5"><MapPin size={18} className="text-muted-foreground" />ধানমন্ডি, ঢাকা, বাংলাদেশ</p>
@@ -124,7 +124,7 @@ export default function Layout() {
             </nav>
           </div>
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6 text-sm text-muted-foreground">
-            <p>© {toBn(new Date().getFullYear())} live আড়ত — টাটকা সবজি, সকালে দরজায়</p>
+            <p>© {toBn(new Date().getFullYear())} live আড়ৎ — টাটকা সবজি, সকালে দরজায়</p>
             <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <span className="font-semibold text-foreground">পেমেন্ট:</span>
               <img src={payBkash} alt="বিকাশ" className="h-6 w-auto" />

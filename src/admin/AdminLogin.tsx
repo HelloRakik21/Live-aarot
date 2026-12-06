@@ -15,7 +15,7 @@ export default function AdminLogin() {
   if (staff) return <Navigate to={staff.role === "rider" ? "/rider" : "/admin"} replace />;
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 px-4 py-10">
-      <h1 className="text-center text-3xl font-bold text-primary">আড়ত অ্যাডমিন</h1>
+      <h1 className="text-center text-3xl font-bold text-primary">আড়ৎ অ্যাডমিন</h1>
       <Card><CardContent className="flex flex-col gap-4"><CardTitle>স্টাফ লগইন</CardTitle><LoginForm staff onDone={() => nav("/admin")} /></CardContent></Card>
       <Card className="border-dashed"><CardContent className="flex flex-col gap-2">
         <p className="text-sm font-bold">ডেমো: দ্রুত লগইন (প্রোডাকশনে থাকবে না)</p>

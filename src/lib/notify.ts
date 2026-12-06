@@ -15,7 +15,7 @@ export function notify(d: Db, phone: string, event: EventKey, vars: Record<strin
   if (s.channels.onsite) push("onsite", "sent");
   if (s.channels.push && user?.notif.push) {
     push("push", "sent");
-    if (d.device.phone === phone && "Notification" in window && Notification.permission === "granted") new Notification("আড়ত", { body: text });
+    if (d.device.phone === phone && "Notification" in window && Notification.permission === "granted") new Notification("আড়ৎ", { body: text });
   }
   if (s.channels.whatsapp) push("whatsapp", "queued");
   if (s.channels.sms) push("sms", "queued");

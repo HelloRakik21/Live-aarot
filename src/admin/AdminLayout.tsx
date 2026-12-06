@@ -51,7 +51,7 @@ export default function AdminLayout() {
       ))}
     </nav>
   );
-  const brand = <Link to="/admin" className="flex items-center gap-2.5 px-2"><span className="grid h-10 w-12 place-items-center rounded-lg bg-white p-1"><img src={logo} alt="live আড়ত" className="h-full w-auto" /></span><span className="leading-tight"><span className="block text-[15px] font-bold text-white">অ্যাডমিন</span><span className="block text-[11px] text-white/60">live আড়ত</span></span></Link>;
+  const brand = <Link to="/admin" className="flex items-center gap-2.5 px-2"><span className="grid h-10 w-12 place-items-center rounded-lg bg-white p-1"><img src={logo} alt="live আড়ৎ" className="max-h-full max-w-full object-contain" /></span><span className="leading-tight"><span className="block text-[15px] font-bold text-white">অ্যাডমিন</span><span className="block text-[11px] text-white/60">live আড়ৎ</span></span></Link>;
   const who = <div className="hidden items-center gap-2 text-sm sm:flex"><span className="grid h-8 w-8 place-items-center rounded-full bg-secondary font-bold text-foreground">{staff.name.slice(0, 1)}</span><span className="leading-tight"><span className="block font-semibold">{staff.name}</span><span className="block text-[11px] text-muted-foreground">{ROLE_LABEL[staff.role!]}</span></span></div>;
   return (
     <div className="min-h-screen bg-muted">

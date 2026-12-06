@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AreaMap } from "@/components/AreaMap";
 import { OfferBanners } from "@/components/OfferBanners";
+import { TickerBar } from "@/components/TickerBar";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { TopSelling } from "@/components/TopSelling";
 import { Baskets } from "@/components/Baskets";
@@ -124,6 +125,7 @@ export default function Home() {
   const fill = (items: { productId: string; qty: number }[], msg: string) => { const sk = cartFill(items); toast.success(msg + (sk.length ? ` (${sk.join(", ")} আজ নেই)` : "")); nav("/cart"); };
   return (
     <main>
+      <TickerBar />
       <HeroCarousel />
 
       {user && db.settings.features.repeatOrder && last && (
