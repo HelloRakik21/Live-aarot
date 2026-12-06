@@ -172,6 +172,7 @@
 .review-row { -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
 .review-track { display: flex; will-change: transform; animation-timing-function: linear; animation-iteration-count: infinite; }
 .review-col .review-track { flex-direction: column; }
+.review-row .review-track { width: max-content; }
 .review-col .review-item { padding-bottom: 12px; }
 .review-row .review-item { width: min(300px, 80vw); flex: none; padding-right: 12px; display: flex; }
 .review-row .review-item > * { width: 100%; }

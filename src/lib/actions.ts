@@ -111,6 +111,7 @@ export const setNotifPref = (patch: Partial<User["notif"]>) => update((d) => {
   Object.assign(u.notif, patch);
   if (patch.reminder) evt(d, "reminder_click");
 });
+export const dismissNotif = (id: string) => update((d) => { const n = d.notifs.find((x) => x.id === id && x.phone === d.device.phone); if (n) n.dismissed = true; });
 export const markNotifsRead = () => update((d) => d.notifs.forEach((n) => { if (n.phone === d.device.phone) n.read = true; }));
 
 // ───── ঠিকানা ─────

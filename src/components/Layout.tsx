@@ -19,7 +19,8 @@ import { SearchBox } from "./SearchBox";
 import { ThemeToggle } from "./ThemeToggle";
 import { TrackOrder } from "./TrackOrder";
 import { Sidebar, SidebarNav } from "./Sidebar";
-import { markNotifsRead, runReminders, selectArea } from "@/lib/actions";
+import { dismissNotif, markNotifsRead, runReminders, selectArea } from "@/lib/actions";
+import { SwipeToDelete } from "@/components/swipe-to-delete";
 import { useCart } from "@/lib/hooks";
 import { CATEGORIES } from "@/lib/types";
 import { useDb } from "@/lib/store";
@@ -39,7 +40,7 @@ const NOTIF_STYLE: Record<string, { Icon: LucideIcon; title: string; tone: strin
 
 function Bell_() {
   const db = useDb();
-  const mine = db.notifs.filter((n) => n.phone === db.device.phone && n.channel === "onsite");
+  const mine = db.notifs.filter((n) => n.phone === db.device.phone && n.channel === "onsite" && !n.dismissed);
   const unread = mine.filter((n) => !n.read).length;
   if (!db.device.phone || !db.settings.channels.onsite) return null;
   return (
@@ -53,20 +54,18 @@ function Bell_() {
       <PopoverContent align="end" className="w-80 p-0">
         <p className="border-b p-3 font-bold">নোটিফিকেশন</p>
         <ScrollArea className="h-72">
-          {mine.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">কোনো নোটিফিকেশন নেই</p> : mine.slice(0, 30).map((n) => (
-            (() => {
-              const st = NOTIF_STYLE[n.event] ?? { Icon: Bell, title: "বার্তা", tone: "bg-accent text-foreground" };
-              return (
-                <div key={n.id} className={cn("flex gap-3 border-b p-3 text-sm", !n.read && "bg-secondary")}>
-                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", st.tone)}><st.Icon size={18} /></span>
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center justify-between gap-2"><b>{st.title}</b><span className="shrink-0 text-xs text-muted-foreground">{fmtTime(n.at)}</span></p>
-                    <p className="mt-0.5 text-muted-foreground">{n.text}</p>
-                  </div>
+          {mine.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">কোনো নোটিফিকেশন নেই</p> : mine.slice(0, 30).map((n) => {
+            const st = NOTIF_STYLE[n.event] ?? { Icon: Bell, title: "বার্তা", tone: "bg-accent text-foreground" };
+            return (
+              <SwipeToDelete key={n.id} label={st.title} onDelete={() => dismissNotif(n.id)} className="border-b" contentClassName={cn("flex gap-3 p-3 text-sm", !n.read && "!bg-secondary")}>
+                <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", st.tone)}><st.Icon size={18} /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center justify-between gap-2"><b>{st.title}</b><span className="shrink-0 text-xs text-muted-foreground">{fmtTime(n.at)}</span></p>
+                  <p className="mt-0.5 text-muted-foreground">{n.text}</p>
                 </div>
-              );
-            })()
-          ))}
+              </SwipeToDelete>
+            );
+          })}
         </ScrollArea>
       </PopoverContent>
     </Popover>

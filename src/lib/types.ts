@@ -31,7 +31,7 @@ export type Complaint = {
   status: "open" | "refund_requested" | "approved" | "refunded" | "rejected" | "adjusted"; resolution: "refund" | "adjust"; amount: number; createdAt: number; txn?: string;
 };
 export type Lead = { id: string; kind: "area" | "restock"; contact: string; areaName: string; consent: boolean; at: number; note?: string };
-export type NotifLog = { id: string; phone: string; channel: string; event: string; text: string; at: number; status: string; read: boolean };
+export type NotifLog = { id: string; phone: string; channel: string; event: string; text: string; at: number; status: string; read: boolean; dismissed?: boolean };
 export type AuditLog = { id: string; at: number; by: string; action: string; target: string; before: string; after: string };
 export type EventLog = { name: string; at: number; phone?: string; meta?: string };
 export type Procure = { bought: boolean; actual?: number; notFound?: boolean };
