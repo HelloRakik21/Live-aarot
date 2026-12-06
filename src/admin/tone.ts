@@ -1,8 +1,8 @@
 // Data-driven colours for admin: green = fine, blue = in progress/neutral, amber = watch, red = needs action, gray = nothing yet.
 export const T = {
-  green: { chip: "bg-[#E3F4E3] text-success", bar: "bg-success" },
-  blue: { chip: "bg-[#E6EEFB] text-[#2A5BD7]", bar: "bg-[#3B82F6]" },
-  amber: { chip: "bg-[#FFF1D6] text-[#B26A00]", bar: "bg-[#F59E0B]" },
+  green: { chip: "bg-soft-green text-success", bar: "bg-success" },
+  blue: { chip: "bg-soft-blue text-blue-ink", bar: "bg-[#3B82F6]" },
+  amber: { chip: "bg-soft-amber text-amber-ink", bar: "bg-[#F59E0B]" },
   red: { chip: "bg-error-soft text-destructive", bar: "bg-destructive" },
   gray: { chip: "bg-muted text-muted-foreground", bar: "bg-border" },
 } as const;

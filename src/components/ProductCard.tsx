@@ -41,14 +41,14 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
             </AnimatePresence>
           )}
         </div>
-        {off && <span className="absolute left-2 top-2 rounded bg-foreground/80 px-2 py-0.5 text-[11px] font-bold text-white">{p.active ? "শেষ" : "আজ নেই"}</span>}
+        {off && <span className="absolute left-2 top-2 rounded bg-foreground/80 px-2 py-0.5 text-[11px] font-bold text-background">{p.active ? "শেষ" : "আজ নেই"}</span>}
         {off && (
-          <button type="button" className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full border bg-white shadow" aria-label="স্টকে এলে জানান" onClick={() => { const r = submitLead({ contact: phone || "", areaName: "", consent: !!phone, kind: "restock", note: p.bn }); r.ok ? toast.success("স্টকে এলে জানাব") : toast.error("লগইন করে আবার চেষ্টা করুন"); }}><Bell size={16} /></button>
+          <button type="button" className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full border bg-card shadow" aria-label="স্টকে এলে জানান" onClick={() => { const r = submitLead({ contact: phone || "", areaName: "", consent: !!phone, kind: "restock", note: p.bn }); r.ok ? toast.success("স্টকে এলে জানাব") : toast.error("লগইন করে আবার চেষ্টা করুন"); }}><Bell size={16} /></button>
         )}
       </div>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="text-lg font-bold leading-none">~{taka(p.price)}</span>
-        {delta < 0 && <span className="inline-flex items-center gap-1 rounded bg-[#DDF3E3] px-1.5 py-0.5 text-[11px] font-bold text-success"><TrendingDown size={12} />দাম কমেছে</span>}
+        {delta < 0 && <span className="inline-flex items-center gap-1 rounded bg-soft-green px-1.5 py-0.5 text-[11px] font-bold text-success"><TrendingDown size={12} />দাম কমেছে</span>}
         {delta > 0 && <span className="inline-flex items-center gap-1 rounded bg-error-soft px-1.5 py-0.5 text-[11px] font-bold text-destructive"><TrendingUp size={12} />দাম বেড়েছে</span>}
         {tag && delta >= 0 && <span className="rounded bg-cta px-1.5 py-0.5 text-[11px] font-bold">{tag}</span>}
       </p>

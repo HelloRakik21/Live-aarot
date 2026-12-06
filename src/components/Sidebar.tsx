@@ -1,4 +1,5 @@
 import { Avatar } from "@/components/Avatar";
+import { ThemeToggle } from "./ThemeToggle";
 import { LoginLink } from "@/components/LoginLink";
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ClipboardList, HelpCircle, Home, LogIn, LogOut, Settings, ShoppingBasket, Store, User as UserIcon } from "lucide-react";
@@ -10,7 +11,7 @@ import { catIcon } from "@/lib/categoryIcons";
 import { CATEGORIES } from "@/lib/types";
 import { cn, toBn } from "@/lib/utils";
 
-const item = (on: boolean) => cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold", on ? "bg-foreground text-white" : "hover:bg-accent");
+const item = (on: boolean) => cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold", on ? "bg-foreground text-background" : "hover:bg-accent");
 
 /** Nav links + categories. Used inside the desktop sidebar and the mobile menu drawer. */
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
@@ -25,7 +26,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     <>
       {user ? (
         <div className="mb-2 flex items-center gap-3 rounded-xl bg-secondary p-3">
-          <Avatar user={user} className="size-10 bg-white text-lg" />
+          <Avatar user={user} className="size-10 bg-card text-lg" />
           <span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-bold">{user.name}</span><span className="block text-xs text-muted-foreground">{toBn(user.phone)}</span></span>
         </div>
       ) : (
@@ -39,9 +40,11 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       <p className="px-3 pb-1 text-lg font-bold">ক্যাটাগরি</p>
       {CATEGORIES.map((c) => {
         const Icon = catIcon(c.id);
-        return <Link key={c.id} to={`/products?cat=${c.id}`} onClick={onNavigate} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px]", onProducts && cat === c.id ? "bg-foreground font-semibold text-white" : "hover:bg-accent")}><Icon size={18} />{c.bn}</Link>;
+        return <Link key={c.id} to={`/products?cat=${c.id}`} onClick={onNavigate} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px]", onProducts && cat === c.id ? "bg-foreground font-semibold text-background" : "hover:bg-accent")}><Icon size={18} />{c.bn}</Link>;
       })}
-      {db.settings.features.baskets && db.baskets.some((b) => b.active) && <Link to="/products?cat=baskets" onClick={onNavigate} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px]", onProducts && cat === "baskets" ? "bg-foreground font-semibold text-white" : "hover:bg-accent")}><ShoppingBasket size={18} />প্রি-মেড বাস্কেট</Link>}
+      {db.settings.features.baskets && db.baskets.some((b) => b.active) && <Link to="/products?cat=baskets" onClick={onNavigate} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px]", onProducts && cat === "baskets" ? "bg-foreground font-semibold text-background" : "hover:bg-accent")}><ShoppingBasket size={18} />প্রি-মেড বাস্কেট</Link>}
+      <div className="my-3 border-t" />
+      <ThemeToggle label className="sm:hidden" />
       {user && (
         <>
           <div className="my-3 border-t" />

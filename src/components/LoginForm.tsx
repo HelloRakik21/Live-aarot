@@ -9,7 +9,7 @@ import { isNewPhone, requestOtp, verifyOtp } from "@/lib/actions";
 import { isValidPhone, normalizePhone, operatorOf, toBn } from "@/lib/utils";
 
 export function LoginForm({ onDone, staff = false, big = false, onClose }: { onDone?: () => void; staff?: boolean; big?: boolean; onClose?: () => void }) {
-  const inp = big ? "h-14 rounded-lg border-2 border-[#C9CCCF] px-4 text-base focus-visible:border-foreground focus-visible:ring-0" : "";
+  const inp = big ? "h-14 rounded-lg border-2 border-field px-4 text-base focus-visible:border-foreground focus-visible:ring-0" : "";
   const btn = big ? "h-14 rounded-full text-base font-bold" : "";
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phone, setPhone] = useState("");
@@ -79,7 +79,7 @@ function OtpBoxes({ value, onChange, disabled, shake }: { value: string; onChang
           value={(value[i] ?? "").trim()}
           onChange={(e) => { const d = e.target.value.replace(/\D/g, "").slice(-1); set(i, d); if (d && i < 3) refs.current[i + 1]?.focus(); }}
           onKeyDown={(e) => { if (e.key === "Backspace" && !value[i]?.trim() && i > 0) { refs.current[i - 1]?.focus(); } if (e.key === "ArrowLeft" && i > 0) refs.current[i - 1]?.focus(); if (e.key === "ArrowRight" && i < 3) refs.current[i + 1]?.focus(); }}
-          className="size-16 rounded-lg border-2 border-[#E1E3E5] bg-white text-center text-2xl font-bold outline-none focus:border-foreground disabled:bg-[#EEF0F1]" />
+          className="size-16 rounded-lg border-2 border-field bg-card text-center text-2xl font-bold outline-none focus:border-foreground disabled:bg-muted" />
       ))}
     </div>
   );
@@ -107,7 +107,7 @@ function PopupFlow({ onClose, demo, step, phone, setPhone, p, code, setCode, nam
     : inDialog
       ? <DialogClose className="grid size-10 place-items-center rounded-full hover:bg-accent" aria-label="বন্ধ করুন"><X size={22} /></DialogClose>
       : <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full hover:bg-accent" aria-label="বন্ধ করুন"><X size={22} /></button>;
-  const inp = "h-14 rounded-lg border-2 border-[#C9CCCF] px-4 text-base focus-visible:border-foreground focus-visible:ring-0";
+  const inp = "h-14 rounded-lg border-2 border-field px-4 text-base focus-visible:border-foreground focus-visible:ring-0";
   return (
     <>
       {top}
@@ -132,7 +132,7 @@ function PopupFlow({ onClose, demo, step, phone, setPhone, p, code, setCode, nam
               <Title className="text-2xl font-bold sm:text-[26px]">ফোন যাচাই করুন</Title>
               <Desc className="mt-3 text-[15px] leading-relaxed text-foreground">আমরা <b>{toBn(p)}</b> নম্বরে 4 ডিজিটের কোড পাঠিয়েছি।<br />কোডটির মেয়াদ কিছুক্ষণ।</Desc>
             </div>
-            {demo && <p className="rounded-lg bg-[#FFF4CC] px-3 py-2 text-center text-sm">ডেমো মোড: আপনার কোড <b className="text-base tracking-widest">{toBn(demo)}</b></p>}
+            {demo && <p className="rounded-lg bg-ticker px-3 py-2 text-center text-sm">ডেমো মোড: আপনার কোড <b className="text-base tracking-widest">{toBn(demo)}</b></p>}
             <OtpBoxes value={code} onChange={setCode} disabled={busy} shake={shake} />
             {needName && (
               <>

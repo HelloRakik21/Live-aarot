@@ -30,7 +30,7 @@ export function TopSelling() {
           const soldOut = db.settings.orderMode === "stock" && (p.stock ?? 0) <= 0;
           const off = !ord.open || soldOut;
           return (
-            <article key={p.id} className="relative flex items-center gap-4 rounded-xl border bg-white p-4 sm:gap-6 sm:p-5">
+            <article key={p.id} className="relative flex items-center gap-4 rounded-xl border bg-card p-4 sm:gap-6 sm:p-5">
               <span className="absolute right-0 top-3 flex items-center gap-1 rounded-l-md bg-destructive px-2 py-1 text-xs font-bold text-white"><Flame size={12} />বেশি বিক্রি</span>
               <div className="relative w-32 shrink-0 sm:w-44">
                 <div className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-xl bg-muted text-6xl">
@@ -49,7 +49,7 @@ export function TopSelling() {
                   <span className="text-xl font-bold text-primary">~{taka(p.price)}</span>
                   {drop > 0 && <span className="text-base text-muted-foreground line-through">{taka(p.prevPrice)}</span>}
                 </p>
-                {drop > 0 && <span className="w-fit rounded-full bg-[#DDF3E3] px-2.5 py-0.5 text-xs font-bold text-success">সাশ্রয় {taka(drop)}</span>}
+                {drop > 0 && <span className="w-fit rounded-full bg-soft-green px-2.5 py-0.5 text-xs font-bold text-success">সাশ্রয় {taka(drop)}</span>}
                 <div className="mt-1 flex flex-wrap gap-2">
                   <button type="button" disabled={off} onClick={() => cartAdd(p.id)} className="flex h-10 items-center gap-1.5 rounded-lg border border-primary px-3.5 text-sm font-bold text-primary hover:bg-secondary disabled:opacity-40"><ShoppingBasket size={16} /><span className="font-[Inter,sans-serif] leading-none">Add</span></button>
                 </div>

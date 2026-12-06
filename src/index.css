@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Aarot tokens (Figma "Aarot-2.0-Design-System" থেকে) mapped to shadcn variables */
 :root {
@@ -30,8 +31,69 @@
   --warning-soft: #FFF6D6;
   --error-soft: #FDE8E8;
   --radius: 12px;
+  --header: #FBFAF7;
+  --chip: #EFECE6;
+  --chip-hover: #E4E0D8;
+  --soft-green: #DDF3E3;
+  --soft-blue: #E6EEFB;
+  --soft-amber: #FFF1D6;
+  --blue-ink: #2A5BD7;
+  --amber-ink: #B26A00;
+  --field: #C9CCCF;
+  --btn-soft: #F1F1EF;
+  --btn-soft-hover: #E7E7E4;
+  --ticker: #FFF4CC;
+  --ticker-border: #F0DFA0;
+  color-scheme: light;
+}
+.dark {
+  --background: #121513;
+  --foreground: #E8ECEA;
+  --card: #1A1E1C;
+  --card-foreground: #E8ECEA;
+  --secondary: #272B26;
+  --secondary-foreground: #E8ECEA;
+  --muted: #1F2321;
+  --muted-foreground: #9AA5A0;
+  --accent: #262B28;
+  --accent-foreground: #E8ECEA;
+  --destructive: #EF5350;
+  --border: #2E3431;
+  --input: #444B47;
+  --popover: #1A1E1C;
+  --popover-foreground: #E8ECEA;
+  --success: #4CAF50;
+  --warning-soft: #3A3210;
+  --error-soft: #3D1C1C;
+  --header: #161A18;
+  --chip: #262B28;
+  --chip-hover: #303633;
+  --soft-green: #17301D;
+  --soft-blue: #17243D;
+  --soft-amber: #3A2B10;
+  --blue-ink: #8FB1FF;
+  --amber-ink: #F5B84B;
+  --field: #4A514D;
+  --btn-soft: #262B28;
+  --btn-soft-hover: #30363A;
+  --ticker: #2E2A12;
+  --ticker-border: #4A4220;
+  color-scheme: dark;
 }
 @theme inline {
+  --color-header: var(--header);
+  --color-chip: var(--chip);
+  --color-chip-hover: var(--chip-hover);
+  --color-soft-green: var(--soft-green);
+  --color-soft-blue: var(--soft-blue);
+  --color-soft-amber: var(--soft-amber);
+  --color-blue-ink: var(--blue-ink);
+  --color-amber-ink: var(--amber-ink);
+  --color-field: var(--field);
+  --color-btn-soft: var(--btn-soft);
+  --color-btn-soft-hover: var(--btn-soft-hover);
+  --color-ticker: var(--ticker);
+  --color-ticker-border: var(--ticker-border);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

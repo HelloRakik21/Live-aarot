@@ -24,7 +24,7 @@ const EditLink = ({ onClick, children }: { onClick: () => void; children: React.
   <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 text-sm font-medium leading-none text-muted-foreground hover:text-foreground"><Pencil size={13} /><span className="font-[Inter,sans-serif]">{children}</span></button>
 );
 const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="text-xl font-semibold">{children}</h2>;
-const softBtn = "h-11 rounded-lg bg-[#F1F1EF] px-4 font-semibold text-foreground hover:bg-[#E7E7E4]";
+const softBtn = "h-11 rounded-lg bg-btn-soft px-4 font-semibold text-foreground hover:bg-btn-soft-hover";
 
 /** Account overview: photo, name, numbers, then addresses, notifications and delete. */
 export default function Account() {
@@ -57,7 +57,7 @@ export default function Account() {
         <div className="relative w-fit shrink-0">
           <Avatar user={user} className="size-28 text-5xl sm:size-32" />
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; try { setAvatar(await fileToAvatar(f)); toast.success("ছবি আপডেট হয়েছে"); } catch (err) { toast.error((err as Error).message); } }} />
-          <button type="button" onClick={() => fileRef.current?.click()} aria-label="ছবি বদলান" className="absolute bottom-1 right-1 grid size-8 place-items-center rounded-full border-2 border-white bg-[#6B6F72] text-white shadow hover:bg-foreground"><Pencil size={14} /></button>
+          <button type="button" onClick={() => fileRef.current?.click()} aria-label="ছবি বদলান" className="absolute bottom-1 right-1 grid size-8 place-items-center rounded-full border-2 border-card bg-[#6B6F72] text-white shadow hover:bg-foreground"><Pencil size={14} /></button>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           {editName ? (

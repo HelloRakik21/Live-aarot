@@ -15,6 +15,7 @@ import payBkash from "@/assets/pay-bkash.png";
 import payNagad from "@/assets/pay-nagad.png";
 import { OrderingBanner } from "./OrderingBanner";
 import { SearchBox } from "./SearchBox";
+import { ThemeToggle } from "./ThemeToggle";
 import { TrackOrder } from "./TrackOrder";
 import { Sidebar, SidebarNav } from "./Sidebar";
 import { markNotifsRead, runReminders, selectArea } from "@/lib/actions";
@@ -66,7 +67,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col pb-20 md:pb-0" key={db.settings.numerals}>
       {!bare && <OrderingBanner topBar />}
-      <header className="sticky top-0 z-20 border-b bg-[#FBFAF7]">
+      <header className="sticky top-0 z-20 border-b bg-header">
         {bare ? (
           <div className="flex justify-center px-4 py-2"><Link to="/" aria-label="live আড়ৎ"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link></div>
         ) : (
@@ -81,6 +82,7 @@ export default function Layout() {
           </button>
           <div className="flex shrink-0 items-center gap-1.5">
             <button onClick={() => setAreaOpen(true)} className="flex items-center gap-1 rounded-full bg-secondary px-3 py-2 text-sm font-semibold text-primary sm:hidden"><MapPin size={14} />{area ? area.bn : "এলাকা"}</button>
+            <ThemeToggle className="hidden sm:flex" />
             <TrackOrder />
             <Bell_ />
             <button onClick={() => setCartOpen(true)} className="relative hidden h-11 items-center gap-2 rounded-full bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary-hover md:flex" aria-label="কার্ট">
@@ -135,8 +137,8 @@ export default function Layout() {
             <p>© {toBn(new Date().getFullYear())} live আড়ৎ — টাটকা সবজি, সকালে দরজায়</p>
             <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <span className="font-semibold text-foreground">পেমেন্ট:</span>
-              <img src={payBkash} alt="বিকাশ" className="h-6 w-auto" />
-              <img src={payNagad} alt="নগদ" className="h-6 w-auto" />
+              <img src={payBkash} alt="বিকাশ" className="h-8 w-auto rounded-md bg-white px-2 py-1" />
+              <img src={payNagad} alt="নগদ" className="h-8 w-auto rounded-md bg-white px-2 py-1" />
             </p>
           </div>
         </div>

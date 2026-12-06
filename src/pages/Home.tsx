@@ -143,7 +143,7 @@ export default function Home() {
 
       <section ref={howRef} className="mx-auto h-[300vh] max-w-[1240px] px-4 sm:px-6">
         <div className="sticky top-[88px] py-6">
-          <div className="rounded-2xl border bg-white px-5 py-8 sm:px-10 sm:py-10">
+          <div className="rounded-2xl border bg-card px-5 py-8 sm:px-10 sm:py-10">
             <div className="mb-6 text-center sm:mb-8">
               <p className="text-sm font-semibold text-primary">সহজ 4 ধাপ</p>
               <h2 className="mt-1 text-3xl font-bold sm:text-4xl">কীভাবে কাজ করে</h2>
@@ -158,9 +158,9 @@ export default function Home() {
                     </motion.div>
                   </AnimatePresence>
                 </div>
-                <span className="absolute right-[4%] top-[48%] z-10 rounded-full px-4 py-1.5 text-sm font-bold shadow transition-colors" style={{ background: ACCENT[step].pill }}>ধাপ {step + 1} / {STEPS.length}</span>
+                <span className="absolute right-[4%] top-[48%] z-10 rounded-full px-4 py-1.5 text-sm font-bold text-[#1C2320] shadow transition-colors" style={{ background: ACCENT[step].pill }}>ধাপ {step + 1} / {STEPS.length}</span>
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }} className="absolute bottom-0 right-0 hidden w-[68%] rounded-2xl border bg-white p-3 shadow-xl sm:block">
+                  <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }} className="absolute bottom-0 right-0 hidden w-[68%] rounded-2xl border bg-card p-3 shadow-xl sm:block">
                     <StepCard step={step} products={db.products.filter((p) => p.active)} areaName={area?.bn} date={ord.deliveryDate} a={ACCENT[step]} />
                   </motion.div>
                 </AnimatePresence>
@@ -170,7 +170,7 @@ export default function Home() {
                   const on = step === i;
                   return (
                     <button key={t} type="button" onClick={() => jump(i)} aria-current={on} className="flex items-start gap-4 border-l-[3px] py-3.5 pl-5 text-left transition-colors sm:py-5" style={{ borderColor: on ? ACCENT[i].solid : undefined }}>
-                      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border transition-colors sm:h-12 sm:w-12 ${on ? "border-transparent" : "bg-white"}`} style={on ? { background: ACCENT[i].pill, color: ACCENT[i].solid } : undefined}><Icon size={22} /></span>
+                      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border transition-colors sm:h-12 sm:w-12 ${on ? "border-transparent" : "bg-card"}`} style={on ? { background: ACCENT[i].pill, color: ACCENT[i].solid } : undefined}><Icon size={22} /></span>
                       <span><span className="block text-lg font-semibold sm:text-xl">{t}</span><span className={`mt-1 block text-[15px] leading-snug transition-colors ${on ? "text-foreground" : "text-muted-foreground"}`}>{d}</span></span>
                     </button>
                   );
@@ -190,13 +190,13 @@ export default function Home() {
       <OfferBanners />
 
       <section className="mx-auto max-w-[1240px] px-4 pt-8 sm:px-6">
-        <div className="grid items-center gap-6 rounded-2xl border bg-white p-6 sm:p-8 lg:grid-cols-[1fr_1.3fr]">
+        <div className="grid items-center gap-6 rounded-2xl border bg-card p-6 sm:p-8 lg:grid-cols-[1fr_1.3fr]">
           <div className="flex flex-col gap-4">
             <h2 className="text-2xl font-bold">আমরা কোথায় ডেলিভারি দিই</h2>
             <p className="text-lg text-muted-foreground">ম্যাপে আপনার এলাকায় ক্লিক করুন। সেই এলাকার জন্য সবজি আর ডেলিভারি সময় দেখাবে।</p>
             <div className="flex flex-wrap gap-2">
               {db.areas.filter((a) => a.active).map((a) => (
-                <button key={a.id} onClick={() => selectArea(a.id)} aria-pressed={area?.id === a.id} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${area?.id === a.id ? "border-foreground bg-foreground text-white" : "bg-white hover:bg-accent"}`}>{a.bn}</button>
+                <button key={a.id} onClick={() => selectArea(a.id)} aria-pressed={area?.id === a.id} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${area?.id === a.id ? "border-foreground bg-foreground text-background" : "bg-card hover:bg-accent"}`}>{a.bn}</button>
               ))}
             </div>
           </div>

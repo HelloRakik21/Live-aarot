@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <script>try{var t=localStorage.getItem("aarot.theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark"){document.documentElement.classList.add("dark");document.querySelector('meta[name=theme-color]').setAttribute("content","#121513")}}catch(e){}</script>
     <title>আড়ৎ — টাটকা সবজি, সকালে দরজায়</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -14,6 +16,8 @@
       #splash img{width:96px;height:96px;border-radius:24px;animation:splash-pulse 1.2s ease-in-out infinite}
       #splash .bar{width:120px;height:4px;border-radius:4px;background:#E3F4E3;overflow:hidden}
       #splash .bar i{display:block;height:100%;width:40%;border-radius:4px;background:#1F8A4C;animation:splash-bar 1s ease-in-out infinite}
+      .dark #splash{background:#121513}
+      .dark #splash .bar{background:#17301D}
       @keyframes splash-pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.08);opacity:1}}
       @keyframes splash-bar{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
       @media (prefers-reduced-motion:reduce){#splash img,#splash .bar i{animation:none}}

@@ -14,7 +14,7 @@ import { CATEGORIES, type Product } from "@/lib/types";
 import { cn, taka } from "@/lib/utils";
 
 const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
-  <button type="button" onClick={onClick} aria-pressed={on} className={cn("h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors", on ? "bg-[#2A2927] text-white" : "bg-[#EFECE6] text-foreground hover:bg-[#E4E0D8]")}>{children}</button>
+  <button type="button" onClick={onClick} aria-pressed={on} className={cn("h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors", on ? "bg-foreground text-background" : "bg-chip text-foreground hover:bg-chip-hover")}>{children}</button>
 );
 
 const TAGS = ["আজকের সেরা", "মৌসুমি", "দাম কমেছে"];

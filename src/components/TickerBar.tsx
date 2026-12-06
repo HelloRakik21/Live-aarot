@@ -27,8 +27,8 @@ export function TickerBar() {
   );
   return (
     <section className="mx-auto max-w-[1240px] px-4 pt-4 sm:px-6" aria-label="তথ্য">
-      <div className="ticker flex items-stretch overflow-hidden rounded-xl border border-[#F0DFA0] bg-[#FFF4CC]">
-        <span className="relative z-10 flex shrink-0 items-center gap-2 bg-[#FFF4CC] px-4 py-3 text-sm font-extrabold text-[#D32F2F] shadow-[8px_0_8px_-4px_#FFF4CC] sm:text-[15px]"><span aria-hidden className="size-2 rounded-full bg-[#D32F2F]" />লাইভ আড়ৎ</span>
+      <div className="ticker flex items-stretch overflow-hidden rounded-xl border border-ticker-border bg-ticker">
+        <span className="relative z-10 flex shrink-0 items-center gap-2 bg-ticker px-4 py-3 text-sm font-extrabold text-[#D32F2F] shadow-[8px_0_8px_-4px_var(--ticker)] sm:text-[15px]"><span aria-hidden className="size-2 rounded-full bg-[#D32F2F]" />লাইভ আড়ৎ</span>
         <div className="flex min-w-0 flex-1 items-center overflow-hidden">
           <div className="ticker-track flex w-max items-center">{row(false)}{row(true)}</div>
         </div>

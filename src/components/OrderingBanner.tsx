@@ -21,7 +21,7 @@ function ScheduleBar() {
   const isoAt = (hm: string) => new Date(`${today}T${hm.padStart(5, "0")}:00+06:00`).getTime();
   const when = o.deliveryDate === addDays(today, 1) ? "কাল সকালে" : `${fmtDate(o.deliveryDate)} সকালে`;
   const name = user?.name ? `, ${user.name}` : "";
-  let target = 0, title = "", sub = "", box = "bg-white text-foreground"; // bar is always light green; urgency shows on the countdown box
+  let target = 0, title = "", sub = "", box = "bg-card text-foreground"; // bar is always light green; urgency shows on the countdown box
   if (o.open && o.minutesToCutoff > 0) {
     target = isoAt(s.cutoff);
     const left = Math.floor((target - Date.now()) / 1000);
@@ -40,7 +40,7 @@ function ScheduleBar() {
   const clock = `${unit(Math.floor(left / 3600), "h")} : ${unit(Math.floor((left % 3600) / 60), "m")} : ${unit(left % 60, "s")}`;
   return (
     <div className="px-3 pt-2 sm:px-6">
-      <div className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-lg bg-[#DDF3E3] px-4 py-2.5 text-center text-foreground sm:text-left`}>
+      <div className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-2 rounded-lg bg-soft-green px-4 py-2.5 text-center text-foreground sm:text-left`}>
         {target > 0 && <span className={`rounded-md ${box} px-3 py-1.5 font-mono text-lg font-bold tabular-nums leading-none shadow-sm sm:text-xl`} aria-label={`${clock} left`}>{clock}</span>}
         <div className="min-w-0">
           <p className="text-[15px] font-bold leading-snug sm:text-base">{title}</p>

@@ -22,7 +22,7 @@ function Banner({ c }: { c: Card }) {
   const full = offerImgs[c.id];
   if (full) return <img src={full} alt={c.hl} loading="lazy" draggable={false} className="aspect-[2/1] w-full rounded-2xl object-cover sm:aspect-[5/2] xl:aspect-[2/1]" />;
   return (
-    <div className={cn("group flex flex-col gap-4 sm:relative sm:isolate sm:block sm:overflow-hidden sm:rounded-2xl", "sm:aspect-[5/2] xl:aspect-[2/1]", dark ? "sm:text-white" : "sm:text-foreground")}>
+    <div className={cn("group flex flex-col gap-4 sm:relative sm:isolate sm:block sm:overflow-hidden sm:rounded-2xl", "sm:aspect-[5/2] xl:aspect-[2/1]", dark ? "sm:text-white" : "sm:text-[#1C2320]")}>
       <div className="relative aspect-[2/1] w-full overflow-hidden rounded-2xl sm:absolute sm:inset-0 sm:-z-10 sm:aspect-auto sm:rounded-none">
         {c.wide ? (
           <div className="absolute inset-0 bg-[#063E27]">
@@ -35,9 +35,9 @@ function Banner({ c }: { c: Card }) {
       </div>
       <div className="flex flex-col gap-2.5 sm:h-full sm:max-w-[55%] sm:justify-center sm:gap-2 sm:p-6 lg:gap-3 lg:p-8">
         <h2 className={cn("text-balance font-extrabold leading-tight", "text-xl sm:text-2xl xl:text-xl 2xl:text-2xl")}>
-          <mark className="rounded-sm bg-cta px-1.5 text-foreground [box-decoration-break:clone]">{c.hl}</mark>
+          <mark className="rounded-sm bg-cta px-1.5 text-cta-foreground [box-decoration-break:clone]">{c.hl}</mark>
         </h2>
-        <p className={cn("text-pretty leading-snug text-foreground/80", "text-sm", dark && "sm:text-white/90")}>{c.sub}</p>
+        <p className={cn("text-pretty leading-snug text-foreground/80", "text-sm", dark ? "sm:text-white/90" : "sm:text-[#1C2320]/80")}>{c.sub}</p>
       </div>
     </div>
   );
