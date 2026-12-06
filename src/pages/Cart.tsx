@@ -70,11 +70,17 @@ export default function Cart() {
         <div className="flex justify-between text-lg font-bold text-primary"><span>মোট ({s.cartPriceLabel})</span><span>~{taka(total)}</span></div>
         {below && <p className="rounded-lg bg-error-soft p-3 text-sm text-destructive">ন্যূনতম অর্ডার {taka(s.minOrder)}। আরও {taka(s.minOrder - subtotal)} টাকার সবজি যোগ করুন।</p>}
         {!ord.open && <p className="rounded-lg bg-error-soft p-3 text-sm text-destructive">{ord.reason === "market" ? "এখন বাজার-সময়, অর্ডার সাময়িক বন্ধ। কার্ট সংরক্ষিত থাকবে।" : "আজকের অর্ডার বন্ধ।"}</p>}
-        <Button variant="cta" size="lg" disabled={blocked} asChild={!blocked} onClick={() => track("checkout_start")}>
+        <Button variant="cta" size="lg" className="max-lg:hidden" disabled={blocked} asChild={!blocked} onClick={() => track("checkout_start")}>
           {blocked ? <span>অর্ডারের ধাপে যান</span> : <Link to="/checkout">অর্ডারের ধাপে যান</Link>}
         </Button>
         <p className="text-center text-xs text-muted-foreground">দাম বাজারদরে আনুমানিক। এখন কোনো টাকা দিতে হবে না।</p>
       </CardContent></Card>
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t bg-card px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] lg:hidden">
+        <div className="min-w-0"><p className="text-xs text-muted-foreground">মোট ({s.cartPriceLabel})</p><p className="text-lg font-bold text-primary">~{taka(total)}</p></div>
+        <Button variant="cta" size="lg" className="h-12 flex-1 rounded-full text-base font-bold" disabled={blocked} asChild={!blocked} onClick={() => track("checkout_start")}>
+          {blocked ? <span>অর্ডারের ধাপে যান</span> : <Link to="/checkout">অর্ডারের ধাপে যান</Link>}
+        </Button>
+      </div>
     </main>
   );
 }

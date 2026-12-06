@@ -40,7 +40,7 @@ export default function Products() {
       <div className="mb-6 flex flex-wrap items-center gap-2">
         {tabs.map((t) => <Chip key={t.id} on={cat === t.id || (t.id === "all" && !cat)} onClick={() => set("cat", t.id === "all" ? "" : t.id)}>{t.bn}</Chip>)}
         {cat !== "baskets" && <span aria-hidden className="mx-1 hidden h-5 w-px shrink-0 bg-border sm:block" />}
-        {cat !== "baskets" && TAGS.map((t) => <Chip key={t} on={tag === t} onClick={() => set("tag", tag === t ? "" : t)}>{t}</Chip>)}
+        {cat !== "baskets" && TAGS.filter((t) => tag === t || !CATEGORIES.some((c) => c.bn === t)).map((t) => <Chip key={t} on={tag === t} onClick={() => set("tag", tag === t ? "" : t)}>{t}</Chip>)}
       </div>
       {cat === "baskets" ? (
         <div className="grid gap-4 md:grid-cols-2">

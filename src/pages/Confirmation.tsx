@@ -36,8 +36,8 @@ export default function Confirmation() {
           <p className="text-sm text-muted-foreground">পরিবর্তন/বাতিল: {fmtDate(addDays(o.deliveryDate, -1))} {fmtHM(s.cutoff)} পর্যন্ত।</p>
           {o.confirmCall && <p className="rounded-lg bg-warning-soft p-3 text-sm">আগের ডেলিভারি সমস্যার কারণে আমাদের টিম ফোন করে অর্ডারটি নিশ্চিত করবে।</p>}
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button variant="cta" size="lg" asChild className="group h-12 flex-1 rounded-full text-base font-bold shadow-sm transition-transform hover:-translate-y-0.5 active:translate-y-0"><Link to="/products"><ShoppingBasket size={20} />আরও কিনুন<ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></Link></Button>
-            <Button variant="outline" size="lg" asChild className="h-12 flex-1 rounded-full text-base font-semibold"><Link to={`/orders/${o.id}`}>অর্ডার ট্র্যাক করুন</Link></Button>
+            <Button variant="cta" size="lg" asChild className="group h-12 sm:flex-1 rounded-full text-base font-bold shadow-sm transition-transform hover:-translate-y-0.5 active:translate-y-0"><Link to="/products"><ShoppingBasket size={20} />আরও কিনুন<ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></Link></Button>
+            <Button variant="outline" size="lg" asChild className="h-12 sm:flex-1 rounded-full text-base font-semibold"><Link to={`/orders/${o.id}`}>অর্ডার ট্র্যাক করুন</Link></Button>
           </div>
         </CardContent></Card>
 

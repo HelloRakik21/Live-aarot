@@ -122,9 +122,13 @@ export default function Checkout() {
         {cart.below && <p className="text-sm text-destructive">ন্যূনতম অর্ডার {taka(s.minOrder)}</p>}
         {!ord.open && <p className="text-sm text-destructive">এখন অর্ডার নেওয়া বন্ধ।</p>}
         {err && <p className="text-sm text-destructive">{err}</p>}
-        <Button variant="cta" size="lg" disabled={!ready || busy} onClick={submit}>{busy ? "অর্ডার হচ্ছে…" : "অর্ডার করুন"}</Button>
+        <Button variant="cta" className="max-lg:hidden" size="lg" disabled={!ready || busy} onClick={submit}>{busy ? "অর্ডার হচ্ছে…" : "অর্ডার করুন"}</Button>
         <Button variant="ghost" asChild onClick={() => track("checkout_back")}><Link to="/products">আরও সবজি যোগ করুন</Link></Button>
       </CardContent></Card>
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t bg-card px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] lg:hidden">
+        <div className="min-w-0"><p className="text-xs text-muted-foreground">আনুমানিক মোট</p><p className="text-lg font-bold text-primary">~{taka(total)}</p></div>
+        <Button variant="cta" size="lg" className="h-12 flex-1 rounded-full text-base font-bold" disabled={!ready || busy} onClick={submit}>{busy ? "অর্ডার হচ্ছে…" : "অর্ডার করুন"}</Button>
+      </div>
     </main>
   );
 }
