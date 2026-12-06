@@ -56,7 +56,7 @@ export function OfferBanners() {
     { id: "wide", wide: true, hl: "কাল সকালে টাটকা সবজি", sub: "আজ রাতে অর্ডার করুন, বাজার থেকে দরজায়।", cta: "সবজি দেখুন", to: "/products", img: wide, tone: "dark" },
     free
       ? { id: "free", hl: "ডেলিভারি চার্জ ফ্রি", sub: "সব এলাকায়। আজ রাতে অর্ডার, কাল সকালে দরজায়।", cta: "অর্ডার করুন", to: "/products", img: promoOrange, tone: "light" }
-      : { id: "pay", hl: "ডেলিভারির সময় পেমেন্ট", sub: "আগে কোনো টাকা নেই। হাতে পেয়ে নগদ বা বিকাশে দিন।", cta: "অর্ডার করুন", to: "/products", img: promoOrange, tone: "light" },
+      : { id: "pay", hl: "ডেলিভারির সময় পেমেন্ট", sub: "আগে কোনো টাকা নেই। হাতে পেয়ে ক্যাশ, বিকাশ বা নগদে দিন।", cta: "অর্ডার করুন", to: "/products", img: promoOrange, tone: "light" },
     drops > 0
       ? { id: "drops", hl: `${fmtNum(drops)}টি সবজির দাম কমেছে`, sub: "আজ বাজারে কমে পাওয়া সবজি দেখুন।", cta: "দেখুন", to: "/products?tag=দাম কমেছে", img: promoGreen, tone: "dark" }
       : { id: "best", hl: "আজকের সেরা সবজি", sub: "আজ বাজারে সবচেয়ে ভালো পাওয়া সবজি।", cta: "দেখুন", to: "/products?tag=আজকের সেরা", img: promoGreen, tone: "dark" },

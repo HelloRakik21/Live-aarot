@@ -26,7 +26,7 @@ export default function Orders() {
         <Input type="date" className="h-10 bg-card" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} />
         <Pick className="h-10 w-full bg-card" value={f.area} onChange={(v) => setF({ ...f, area: v })} options={[{ value: ALL, label: "সব এলাকা" }, ...db.areas.map((a) => ({ value: a.id, label: a.bn }))]} />
         <Pick className="h-10 w-full bg-card" value={f.status} onChange={(v) => setF({ ...f, status: v })} options={[{ value: ALL, label: "সব স্ট্যাটাস" }, ...Object.entries(STATUS_LABEL).map(([k, l]) => ({ value: k, label: l }))]} />
-        <Pick className="h-10 w-full bg-card" value={f.pay} onChange={(v) => setF({ ...f, pay: v })} options={[{ value: ALL, label: "সব পেমেন্ট" }, { value: "pending", label: "অপেক্ষামাণ" }, { value: "paid_cash", label: "পরিশোধিত (নগদ)" }, { value: "paid_bkash", label: "পরিশোধিত (bKash)" }, { value: "paid_nagad", label: "পরিশোধিত (নগদ)" }, { value: "failed", label: "ব্যর্থ" }, { value: "refunded", label: "রিফান্ড" }]} />
+        <Pick className="h-10 w-full bg-card" value={f.pay} onChange={(v) => setF({ ...f, pay: v })} options={[{ value: ALL, label: "সব পেমেন্ট" }, { value: "pending", label: "অপেক্ষামাণ" }, { value: "paid_cash", label: "পরিশোধিত (ক্যাশ)" }, { value: "paid_bkash", label: "পরিশোধিত (bKash)" }, { value: "paid_nagad", label: "পরিশোধিত (নগদ)" }, { value: "failed", label: "ব্যর্থ" }, { value: "refunded", label: "রিফান্ড" }]} />
       </div>
       <p className="mb-2 text-sm text-muted-foreground">{toBn(list.length)}টি অর্ডার</p>
       <div className="overflow-x-auto rounded-xl border bg-card">

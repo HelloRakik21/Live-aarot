@@ -41,7 +41,7 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   placed: "গৃহীত", locked: "লকড", sourcing: "ক্রয় চলছে", packing: "প্যাক হচ্ছে", out: "পথে", delivered: "পৌঁছেছে", cancelled: "বাতিল", partial: "আংশিক ডেলিভারি", failed: "ডেলিভারি ব্যর্থ", refund_processing: "রিফান্ড প্রক্রিয়ায়", refunded: "রিফান্ড সম্পন্ন",
 };
 export const USER_STATUS_LABEL: Partial<Record<OrderStatus, string>> = { sourcing: "প্রস্তুত হচ্ছে", locked: "লকড (আর বদলানো যাবে না)" };
-export const PAY_LABEL = { pending: "অপেক্ষামাণ", paid_cash: "পরিশোধিত (নগদ)", paid_bkash: "পরিশোধিত (bKash)", paid_nagad: "পরিশোধিত (নগদ)", failed: "ব্যর্থ", refunded: "রিফান্ড" } as const;
+export const PAY_LABEL = { pending: "অপেক্ষামাণ", paid_cash: "পরিশোধিত (ক্যাশ)", paid_bkash: "পরিশোধিত (bKash)", paid_nagad: "পরিশোধিত (নগদ)", failed: "ব্যর্থ", refunded: "রিফান্ড" } as const;
 export const PAY_METHOD_LABEL: Record<string, string> = { cash: "ক্যাশ", bkash: "bKash", nagad: "নগদ (Nagad)", card: "কার্ড" };
 
 export const TRACK_STEPS: OrderStatus[] = ["placed", "sourcing", "packing", "out", "delivered"];

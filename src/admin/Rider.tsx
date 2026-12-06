@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Pick } from "@/components/Pick";
 import { PayBadge } from "@/components/StatusBadge";
 import { Guard } from "./AdminLayout";
-import { clearBkash, markArrived, markDelivered, markFailed, staffLogout } from "@/lib/actions";
+import { clearPayment, markArrived, markDelivered, markFailed, staffLogout } from "@/lib/actions";
 import { useStaff } from "@/lib/hooks";
 import { activeItems } from "@/lib/rules";
 import { useDb } from "@/lib/store";
@@ -24,7 +24,7 @@ export function DeliverButtons({ id }: { id: string }) {
   const db = useDb();
   const o = db.orders.find((x) => x.id === id)!;
   const [open, setOpen] = useState<"ok" | "fail" | null>(null);
-  const [method, setMethod] = useState<"cash" | "bkash">(o.payMethod === "bkash" ? "bkash" : "cash");
+  const [method, setMethod] = useState<"cash" | "bkash" | "nagad">(o.payMethod === "bkash" || o.payMethod === "nagad" ? o.payMethod : "cash");
   const [cleared, setCleared] = useState(false);
   const [why, setWhy] = useState(FAILS[0]);
   const total = Math.round(activeItems(o).reduce((a, i) => a + (i.packedQty ?? i.qty) * (i.actualPrice ?? i.orderPrice), 0) + o.deliveryCharge);
@@ -34,11 +34,12 @@ export function DeliverButtons({ id }: { id: string }) {
       <Dialog open={open === "ok"} onOpenChange={(v) => !v && setOpen(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>পৌঁছেছে — {taka(total)} নিন</DialogTitle><DialogDescription>পেমেন্ট কীভাবে পেলেন?</DialogDescription></DialogHeader>
-          <RadioGroup value={method} onValueChange={(v) => setMethod(v as "cash" | "bkash")} className="gap-2">
-            <label className="flex items-center gap-3 rounded-xl border p-3"><RadioGroupItem value="cash" />নগদ {taka(total)}</label>
+          <RadioGroup value={method} onValueChange={(v) => setMethod(v as "cash" | "bkash" | "nagad")} className="gap-2">
+            <label className="flex items-center gap-3 rounded-xl border p-3"><RadioGroupItem value="cash" />ক্যাশ {taka(total)}</label>
             <label className="flex items-center gap-3 rounded-xl border p-3"><RadioGroupItem value="bkash" />bKash ({toBn(db.settings.bkashNumber)})</label>
+            <label className="flex items-center gap-3 rounded-xl border p-3"><RadioGroupItem value="nagad" />নগদ ({toBn(db.settings.nagadNumber)})</label>
           </RadioGroup>
-          {method === "bkash" && <label className="flex items-center justify-between rounded-lg bg-secondary p-3"><span>টাকা এসেছে — "পেমেন্ট ক্লিয়ার"</span><Switch checked={cleared} onCheckedChange={setCleared} /></label>}
+          {method !== "cash" && <label className="flex items-center justify-between rounded-lg bg-secondary p-3"><span>টাকা এসেছে — "পেমেন্ট ক্লিয়ার"</span><Switch checked={cleared} onCheckedChange={setCleared} /></label>}
           <Button onClick={() => { markDelivered(id, method, cleared); setOpen(null); toast.success("পৌঁছেছে চিহ্নিত"); }}>নিশ্চিত করুন</Button>
         </DialogContent>
       </Dialog>
@@ -61,7 +62,7 @@ function DoorFlow({ id }: { id: string }) {
   const total = Math.round(o.finalTotal ?? o.totalEst);
   if (o.status !== "out") return <DeliverButtons id={id} />;
   if (!o.arrivedAt) {
-    return <div className="flex flex-wrap gap-1.5"><Button size="sm" onClick={() => { markArrived(id); toast.success("গ্রাহককে পেমেন্টের জন্য জানানো হয়েছে"); }}><DoorOpen size={16} />দরজায় পৌঁছেছি</Button><DeliverButtons id={id} /></div>;
+    return <div className="flex flex-wrap items-center gap-1.5">{o.payClaim && <p className="w-full text-sm font-semibold text-success">গ্রাহক আগেই {PAY_NAME[o.payClaim.method]}{o.payClaim.method === "cash" ? " বাছাই করেছেন" : `-এ পাঠিয়েছেন (${o.payClaim.txn})`}</p>}<Button size="sm" onClick={() => { markArrived(id); toast.success("গ্রাহককে পেমেন্টের জন্য জানানো হয়েছে"); }}><DoorOpen size={16} />দরজায় পৌঁছেছি</Button><DeliverButtons id={id} /></div>;
   }
   const c = o.payClaim;
   if (!c) {
@@ -106,10 +107,10 @@ export default function Rider() {
                 <p className="flex items-start gap-1.5 text-[15px]"><MapPin size={16} className="mt-1 shrink-0 text-primary" /><span><b>{o.addr.areaName}</b> · {o.addr.line}<br /><span className="text-lg font-bold">{o.addr.landmark}</span>{o.addr.note && <><br /><span className="text-muted-foreground">নোট: {o.addr.note}</span></>}</span></p>
                 <p className="text-sm text-muted-foreground">{activeItems(o).map((i) => `${i.name}×${fmtNum(i.qty)}`).join(", ")}</p>
                 <div className="flex items-center gap-2">
-                  <span className="text-lg font-bold text-primary">{o.payMethod === "cash" ? "নগদ" : "bKash"} {taka(o.finalTotal ?? o.totalEst)}</span>
+                  <span className="text-lg font-bold text-primary">{PAY_NAME[o.payMethod as keyof typeof PAY_NAME] ?? o.payMethod} {taka(o.finalTotal ?? o.totalEst)}</span>
                   <Button size="sm" variant="outline" asChild className="ml-auto"><a href={`tel:${o.addr.phone}`}><Phone size={14} />{toBn(o.addr.phone)}</a></Button>
                 </div>
-                {!fin ? <DoorFlow id={o.id} /> : o.status === "failed" ? <Badge variant="sale" className="w-fit">ব্যর্থ — {o.failReason}</Badge> : o.payStatus === "pending" ? <Button size="sm" variant="outline" onClick={() => clearBkash(o.id)}>পেমেন্ট ক্লিয়ার</Button> : <p className="flex items-center gap-2 rounded-lg bg-soft-green p-3 text-sm font-bold text-success"><CheckCircle2 size={18} />পেমেন্ট ক্লিয়ার — আপনি যেতে পারেন</p>}
+                {!fin ? <DoorFlow id={o.id} /> : o.status === "failed" ? <Badge variant="sale" className="w-fit">ব্যর্থ — {o.failReason}</Badge> : o.payStatus === "pending" ? <div className="flex flex-wrap items-center gap-2">{o.payClaim && <p className="w-full text-sm font-semibold text-success">গ্রাহক {PAY_NAME[o.payClaim.method]} {o.payClaim.method === "cash" ? "বাছাই করেছেন" : `পাঠিয়েছেন (${o.payClaim.txn})`}</p>}<Button size="sm" onClick={() => { clearPayment(o.id); toast.success("পেমেন্ট ক্লিয়ার"); }}>পেমেন্ট ক্লিয়ার</Button></div> : <p className="flex items-center gap-2 rounded-lg bg-soft-green p-3 text-sm font-bold text-success"><CheckCircle2 size={18} />পেমেন্ট ক্লিয়ার — আপনি যেতে পারেন</p>}
               </Card>
             );
           })}

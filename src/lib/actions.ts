@@ -397,18 +397,29 @@ export function markArrived(id: string) {
     notify(d, o.userPhone, "arrived", { order: o.id, total: taka(Math.round(o.finalTotal ?? o.totalEst)) });
   });
 }
-/** Customer: picks how they pay at the door (and the bKash/Nagad TrxID). The rider then clears it. */
+/** Customer: picks how they pay (any time before delivery, or at the door) (and the bKash/Nagad TrxID). The rider then clears it. */
 export function submitPayClaim(id: string, method: "cash" | "bkash" | "nagad", txn?: string): Res<null> {
   let res: Res<null> = { ok: true, data: null };
   update((d) => {
     const o = find(d, id);
     if (!o || o.userPhone !== d.device.phone) { res = fail("অর্ডার পাওয়া যায়নি"); return; }
-    if (!o.arrivedAt || o.status !== "out") { res = fail("এখন পেমেন্টের সময় নয়"); return; }
+    if (!["placed", "locked", "sourcing", "packing", "out", "delivered", "partial"].includes(o.status) || o.payStatus !== "pending") { res = fail("এখন পেমেন্টের সময় নয়"); return; }
     if (method !== "cash" && !(txn && txn.trim().length >= 6)) { res = fail("ট্রানজেকশন আইডি দিন"); return; }
     o.payClaim = { method, txn: txn?.trim(), at: Date.now() };
     hist(o, o.userName, `পেমেন্ট: ${method === "cash" ? "ক্যাশ দেবেন" : `${method === "nagad" ? "নগদ" : "bKash"} পাঠিয়েছেন (${txn?.trim()})`}`);
   });
   return res;
+}
+/** Staff: confirm the customer's payment (uses the method the customer picked, else the order's). Works after delivery too. */
+export function clearPayment(id: string) {
+  update((d) => {
+    const o = find(d, id); if (!o || o.payStatus !== "pending") return;
+    const m = (o.payClaim?.method ?? o.payMethod) as string;
+    o.payStatus = m === "cash" ? "paid_cash" : m === "nagad" ? "paid_nagad" : "paid_bkash";
+    o.payMethod = m;
+    if (m === "cash") o.cashReceived = o.finalTotal ?? o.totalEst;
+    hist(o, staffName(d), `পেমেন্ট ক্লিয়ার (${m === "cash" ? "ক্যাশ" : m === "nagad" ? "নগদ" : "bKash"})`); audit(d, "পেমেন্ট ক্লিয়ার", id, "pending", o.payStatus);
+  });
 }
 export const clearBkash = (id: string) => update((d) => { const o = find(d, id); if (!o) return; o.payStatus = o.payMethod === "nagad" ? "paid_nagad" : "paid_bkash"; hist(o, staffName(d), "পেমেন্ট ক্লিয়ার"); audit(d, "পেমেন্ট ক্লিয়ার", id, "pending", o.payStatus); });
 export function markFailed(id: string, reason: string) {

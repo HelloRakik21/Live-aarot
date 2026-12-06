@@ -38,7 +38,7 @@ export default function SettingsPage() {
         <ul className="grid gap-1 text-sm md:grid-cols-2">
           <li>{prev.open ? `আজ ${fmtHM(d.cutoff)}-এর মধ্যে অর্ডার → ${fmtDate(prev.deliveryDate)} সকালে` : prev.reason === "market" ? `অর্ডার বন্ধ, খুলবে ${fmtHM(d.marketEnd)}-এ` : "আজকের অর্ডার বন্ধ (সীমা পূর্ণ)"}</li>
           <li>সময়: {d.slots.filter((s) => s.active).map((s) => s.label).join(" / ") || "—"}</li>
-          <li>পেমেন্ট: {[d.payments.cash && "নগদ", d.payments.bkash && "bKash", d.payments.nagad && "Nagad", d.payments.card && "কার্ড"].filter(Boolean).join(", ")}</li>
+          <li>পেমেন্ট: {[d.payments.cash && "ক্যাশ", d.payments.bkash && "bKash", d.payments.nagad && "Nagad", d.payments.card && "কার্ড"].filter(Boolean).join(", ")}</li>
           <li>ন্যূনতম অর্ডার {taka(d.minOrder)} · ডেলিভারি চার্জ (ডিফল্ট) {taka(d.defaultDeliveryCharge)}</li>
           <li>মোড: {d.orderMode === "preorder" ? "প্রি-অর্ডার (অর্ডার অনুযায়ী কেনা)" : "স্টক মোড (গুদামে রাখা সবজি)"}</li>
           <li>সংখ্যা: {d.numerals === "bn" ? "১২৩ (বাংলা)" : "123 (ইংরেজি)"}</li>
@@ -75,7 +75,7 @@ export default function SettingsPage() {
         </AccordionContent></AccordionItem>
 
         <AccordionItem value="pay"><AccordionTrigger>পেমেন্ট</AccordionTrigger><AccordionContent className="grid gap-3 md:grid-cols-2">
-          <Sw label="নগদ (ডেলিভারির সময় ক্যাশ)" checked={d.payments.cash} onChange={(v) => set((s) => { s.payments.cash = v; })} />
+          <Sw label="ক্যাশ (রাইডারকে হাতে দেওয়া)" checked={d.payments.cash} onChange={(v) => set((s) => { s.payments.cash = v; })} />
           <Sw label="bKash (রাইডার পৌঁছালে)" checked={d.payments.bkash} onChange={(v) => set((s) => { s.payments.bkash = v; })} />
           <Sw label="Nagad (পরে)" checked={d.payments.nagad} onChange={(v) => set((s) => { s.payments.nagad = v; })} />
           <Sw label="কার্ড (পরে)" checked={d.payments.card} onChange={(v) => set((s) => { s.payments.card = v; })} />

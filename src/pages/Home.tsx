@@ -31,7 +31,7 @@ for (const [path, url] of Object.entries(import.meta.glob("/src/assets/how-it-wo
 const STEPS: { t: string; d: string; Icon: LucideIcon; e: string }[] = [
   { t: "সবজি বাছুন", d: "এলাকা বাছাই করে কার্টে যোগ করুন। লগইন লাগবে না। দাম বাজারদরে আনুমানিক।", Icon: ShoppingBasket, e: "🛒" },
   { t: "অর্ডার নিশ্চিত করুন", d: "ঠিকানা আর সময় দিন। এখন কোনো টাকা দিতে হবে না।", Icon: ClipboardCheck, e: "📝" },
-  { t: "সকালে বুঝে নিন", d: "বাজার থেকে কিনে আপনার দরজায়। হাতে পেয়ে নগদ বা বিকাশে দিন।", Icon: Truck, e: "🛵" },
+  { t: "সকালে বুঝে নিন", d: "বাজার থেকে কিনে আপনার দরজায়। হাতে পেয়ে ক্যাশ, বিকাশ বা নগদে দিন।", Icon: Truck, e: "🛵" },
   { t: "অভিযোগ ও রিফান্ড", d: "পৌঁছানোর পর 1 ঘণ্টার মধ্যে জানান।", Icon: MessageSquareWarning, e: "💬" },
 ];
 
@@ -77,7 +77,7 @@ function StepCard({ step, products, areaName, date, a }: { step: number; product
           </li>
         ))}
       </ol>
-      <span className="mt-2.5 block rounded-lg py-1.5 text-center text-[13px] font-semibold" style={{ background: a.soft, color: a.solid }}>নগদ বা বিকাশে দিন</span>
+      <span className="mt-2.5 block rounded-lg py-1.5 text-center text-[13px] font-semibold" style={{ background: a.soft, color: a.solid }}>ক্যাশ, বিকাশ বা নগদে দিন</span>
     </>
   );
   return (

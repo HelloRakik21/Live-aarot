@@ -13,7 +13,7 @@ import { DateNav, useDate } from "./Procurement";
 import { OrderSheet } from "./OrderSheet";
 import { assignRider, bulkStatus, markConfirmCall, markPacked, setOrderStatus, setPacked } from "@/lib/actions";
 import { DeliverButtons } from "./Rider";
-import { activeItems } from "@/lib/rules";
+import { PAY_METHOD_LABEL, activeItems } from "@/lib/rules";
 import { useDb } from "@/lib/store";
 import { fmtNum, taka, toBn } from "@/lib/utils";
 
@@ -59,7 +59,7 @@ export default function Packing() {
               <div className="flex flex-col gap-2">
                 {orders.filter((o) => o.addr.areaName === a).sort((x, y) => x.slotId.localeCompare(y.slotId)).map((o) => (
                   <Card key={o.id} className="flex flex-col gap-2 p-3 lg:flex-row lg:items-center">
-                    <div className="min-w-0 flex-1 text-sm"><button className="font-bold underline" onClick={() => setSel(o.id)}>#{toBn(o.id.replace("AR-", ""))}</button> · {o.userName} · <a href={`tel:${o.addr.phone}`} className="underline">{toBn(o.addr.phone)}</a><p>{o.addr.line} — <b>{o.addr.landmark}</b>{o.addr.note && ` · ${o.addr.note}`}</p><p className="text-muted-foreground">{o.slotLabel} · {o.payMethod === "cash" ? "নগদ" : "bKash"} {taka(o.finalTotal ?? o.totalEst)}</p></div>
+                    <div className="min-w-0 flex-1 text-sm"><button className="font-bold underline" onClick={() => setSel(o.id)}>#{toBn(o.id.replace("AR-", ""))}</button> · {o.userName} · <a href={`tel:${o.addr.phone}`} className="underline">{toBn(o.addr.phone)}</a><p>{o.addr.line} — <b>{o.addr.landmark}</b>{o.addr.note && ` · ${o.addr.note}`}</p><p className="text-muted-foreground">{o.slotLabel} · {PAY_METHOD_LABEL[o.payMethod]?.split(" (")[0] ?? o.payMethod} {taka(o.finalTotal ?? o.totalEst)}</p></div>
                     <PayBadge status={o.payStatus} />
                     <div className="w-36"><Pick value={o.riderPhone ?? ""} onChange={(v) => assignRider(o.id, v)} placeholder="রাইডার" className="h-9 w-full" options={riders.map((r) => ({ value: r.phone, label: r.name }))} /></div>
                     {["delivered", "partial", "failed"].includes(o.status) ? <OrderChip status={o.status}>{o.status === "failed" ? "ব্যর্থ" : o.status === "partial" ? "আংশিক" : "পৌঁছেছে"}</OrderChip> : <DeliverButtons id={o.id} />}

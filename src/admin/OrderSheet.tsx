@@ -8,7 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Pick } from "@/components/Pick";
 import { PayBadge, StatusBadge } from "@/components/StatusBadge";
-import { adminCancel, adminEditItems, assignRider, clearBkash, markConfirmCall, setOrderStatus } from "@/lib/actions";
+import { adminCancel, adminEditItems, assignRider, clearPayment, markConfirmCall, setOrderStatus } from "@/lib/actions";
 import { useStaff } from "@/lib/hooks";
 import { can } from "@/lib/perms";
 import { PAY_METHOD_LABEL, STATUS_LABEL, orderSubtotal } from "@/lib/rules";
@@ -68,7 +68,7 @@ export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => 
                     <Pick value={o.status} onChange={(v) => setOrderStatus(o.id, v as OrderStatus)} className="h-10 w-full" options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
                     <Pick value={o.riderPhone ?? ""} onChange={(v) => assignRider(o.id, v)} placeholder="রাইডার" className="h-10 w-full" options={riders.map((r) => ({ value: r.phone, label: r.name }))} />
                   </div>
-                  {o.payStatus === "pending" && o.payMethod === "bkash" && o.status === "delivered" && <Button variant="outline" onClick={() => clearBkash(o.id)}>bKash পেমেন্ট ক্লিয়ার করুন</Button>}
+                  {o.payStatus === "pending" && ["delivered", "partial"].includes(o.status) && <Button variant="outline" onClick={() => clearPayment(o.id)}>পেমেন্ট ক্লিয়ার করুন{o.payClaim && ` (${o.payClaim.method === "cash" ? "ক্যাশ" : o.payClaim.method === "nagad" ? "নগদ" : "bKash"}${o.payClaim.txn ? ` · ${o.payClaim.txn}` : ""})`}</Button>}
                   {!["delivered", "cancelled", "out", "failed"].includes(o.status) && <div className="flex gap-2"><Input placeholder="বাতিলের কারণ (ভুয়া/ডুপ্লিকেট...)" value={reason} onChange={(e) => setReason(e.target.value)} /><Button variant="destructive" disabled={!reason.trim()} onClick={() => { adminCancel(o.id, reason); toast.success("বাতিল হয়েছে"); }}>বাতিল</Button></div>}
                 </div>
               )}

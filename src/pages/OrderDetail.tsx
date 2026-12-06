@@ -85,7 +85,7 @@ export default function OrderDetail() {
         <div className="flex flex-wrap items-center gap-2"><h1 className="text-xl font-bold text-primary sm:text-2xl">অর্ডার #{toBn(o.id.replace("AR-", ""))}</h1><StatusBadge order={o} forUser /><PayBadge status={o.payStatus} /></div>
       </div>
 
-      {o.status === "out" && o.arrivedAt && <div className="lg:col-span-2"><ArrivalPay o={o} /></div>}
+      {["placed", "locked", "sourcing", "packing", "out", "delivered", "partial"].includes(o.status) && o.payStatus === "pending" && <div className="lg:col-span-2"><ArrivalPay o={o} /></div>}
 
       <div className="lg:col-span-2">
         {o.status === "cancelled" ? (
@@ -126,7 +126,7 @@ export default function OrderDetail() {
 
         <Card><CardContent className="flex flex-col gap-1 text-[15px]">
           <CardTitle className="mb-1 text-xl font-bold">পেমেন্ট</CardTitle>
-          <p>{PAY_METHOD_LABEL[o.payMethod]}{o.payStatus === "pending" && o.status !== "cancelled" && " — রাইডার পৌঁছালে পরিশোধ করবেন"}</p>
+          <p>{PAY_METHOD_LABEL[o.payMethod]}{o.payStatus === "pending" && o.status !== "cancelled" && (["delivered", "partial"].includes(o.status) ? " — পেমেন্ট বাকি" : " — রাইডার পৌঁছালে পরিশোধ করবেন")}</p>
           {o.payStatus === "pending" && (o.payMethod === "bkash" || o.payMethod === "nagad") && <p className="text-muted-foreground">Send Money নম্বর: <b className="text-foreground">{toBn(o.payMethod === "nagad" ? s.nagadNumber : s.bkashNumber)}</b></p>}
           <p className="text-muted-foreground">{o.finalTotal ? "চূড়ান্ত মোট" : "আনুমানিক মোট"}: {o.finalTotal ? taka(o.finalTotal) : `~${taka(Math.round(orderSubtotal(o) + o.deliveryCharge))}`}</p>
         </CardContent></Card>

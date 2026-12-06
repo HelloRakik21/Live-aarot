@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, Copy, Loader2, MapPin } from "lucide-react";
+import { CheckCircle2, Copy, Loader2, MapPin, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import payBkash from "@/assets/pay-bkash.png";
 import payNagad from "@/assets/pay-nagad.png";
@@ -25,14 +25,16 @@ export function ArrivalPay({ o }: { o: Order }) {
   const total = Math.round(o.finalTotal ?? o.totalEst);
   const number = m === "nagad" ? s.nagadNumber : s.bkashNumber;
   const claim = o.payClaim;
+  const done = o.status === "delivered" || o.status === "partial";
+  const here = !!o.arrivedAt || done;
 
   if (claim) {
     return (
       <div className="flex items-start gap-3 rounded-2xl border border-primary/30 bg-soft-green p-4" role="status">
         <Loader2 size={22} className="mt-0.5 shrink-0 animate-spin text-primary [animation-duration:2s] motion-reduce:animate-none" />
         <div>
-          <p className="font-bold">{claim.method === "cash" ? "রাইডারকে ক্যাশ দিন" : "রাইডার পেমেন্ট নিশ্চিত করছেন…"}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{NAME[claim.method]} · {taka(total)}{claim.txn && ` · TrxID ${claim.txn}`}। নিশ্চিত হলেই রাইডার চলে যাবেন।</p>
+          <p className="font-bold">{!here ? "পেমেন্টের তথ্য জমা হয়েছে" : done ? "পেমেন্ট নিশ্চিত করা হচ্ছে…" : claim.method === "cash" ? "রাইডারকে ক্যাশ দিন" : "রাইডার পেমেন্ট নিশ্চিত করছেন…"}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{NAME[claim.method]} · {taka(total)}{claim.txn && ` · TrxID ${claim.txn}`}। {done ? "নিশ্চিত হলে পেমেন্ট ‘পরিশোধিত’ হয়ে যাবে।" : here ? "নিশ্চিত হলেই রাইডার চলে যাবেন।" : claim.method === "cash" ? "রাইডার এলে ক্যাশ দিন।" : "রাইডার এলে নিশ্চিত করবেন।"}</p>
         </div>
       </div>
     );
@@ -47,10 +49,10 @@ export function ArrivalPay({ o }: { o: Order }) {
   return (
     <section className="flex flex-col gap-4 rounded-2xl border-2 border-primary/40 bg-card p-4 sm:p-5" aria-labelledby="arrive-h">
       <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-soft-green text-primary"><MapPin size={22} /></span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-soft-green text-primary">{here ? <MapPin size={22} /> : <Wallet size={22} />}</span>
         <div>
-          <h2 id="arrive-h" className="text-lg font-bold sm:text-xl">রাইডার আপনার দরজায় পৌঁছেছেন</h2>
-          <p className="text-sm text-muted-foreground">পেমেন্ট করুন। রাইডার নিশ্চিত করার পর চলে যাবেন।</p>
+          <h2 id="arrive-h" className="text-lg font-bold sm:text-xl">{done ? "পেমেন্ট বাকি আছে" : here ? "রাইডার আপনার দরজায় পৌঁছেছেন" : "পেমেন্ট করুন"}</h2>
+          <p className="text-sm text-muted-foreground">{done ? "আপনার সবজি পৌঁছে গেছে। এখনই পেমেন্ট করে দিন।" : here ? "পেমেন্ট করুন। রাইডার নিশ্চিত করার পর চলে যাবেন।" : "এখনই পাঠাতে পারেন, অথবা রাইডার এলে। রাইডার এসে নিশ্চিত করবেন।"}</p>
         </div>
         <p className="ml-auto text-right"><span className="block text-xs text-muted-foreground">পরিশোধ্য</span><span className="text-xl font-bold text-primary">{taka(total)}</span></p>
       </div>
@@ -78,7 +80,7 @@ export function ArrivalPay({ o }: { o: Order }) {
 
       {err && <p className="text-sm text-destructive">{err}</p>}
       <Button variant="cta" size="lg" className="h-12 rounded-full text-base font-bold" onClick={send}>
-        <CheckCircle2 size={18} />{m === "cash" ? "ক্যাশ দিচ্ছি" : "পেমেন্ট করেছি"}
+        <CheckCircle2 size={18} />{m === "cash" ? "ক্যাশে দেব" : "পেমেন্ট করেছি"}
       </Button>
     </section>
   );

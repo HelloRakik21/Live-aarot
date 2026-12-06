@@ -41,7 +41,7 @@ export default function Dashboard() {
   const stats: { icon: typeof Truck; tone: Tone; label: string; value: string; sub: string; pct?: number; link?: string }[] = [
     { icon: Truck, tone: delTone, label: "আজকের ডেলিভারি", value: `${toBn(done)} / ${toBn(live.length)}`, sub: failed ? `${toBn(failed)}টি ব্যর্থ · সম্পন্ন (গতকাল নেওয়া অর্ডার)` : "সম্পন্ন (গতকাল নেওয়া অর্ডার)", pct: delPct },
     { icon: CalendarClock, tone: capTone, label: "আগামীকালের অর্ডার", value: toBn(next.length), sub: `${toBn(next.length)}/${toBn(s.dailyCapacity)} ক্ষমতা · আনুমানিক ${taka(next.reduce((a, o) => a + o.totalEst, 0))}`, pct: capPct },
-    { icon: Wallet, tone: cod > 0 ? "amber" : "gray", label: "আদায় বাকি (নগদ)", value: taka(cod), sub: "আনুমানিক, এখনো পৌঁছায়নি" },
+    { icon: Wallet, tone: cod > 0 ? "amber" : "gray", label: "আদায় বাকি", value: taka(cod), sub: "আনুমানিক, এখনো পৌঁছায়নি" },
     { icon: compTone === "green" ? CheckCircle2 : AlertTriangle, tone: compTone, label: "অভিযোগ / রিফান্ড", value: toBn(openComplaints.length), sub: openComplaints.length ? "চলমান, দেখা দরকার" : "কিছু বাকি নেই", link: "/admin/complaints" },
   ];
   const todo: { n: number; t: string; icon: typeof Phone; sev: Tone; ids?: string[]; link?: string }[] = [
