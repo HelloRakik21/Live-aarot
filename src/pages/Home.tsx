@@ -155,30 +155,8 @@ export default function Home() {
         </section>
       )}
 
-      <OfferBanners />
       <TopSelling />
       <Baskets />
-
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
-        {shelves.map(([title, to, items]) => items.length > 0 && (
-          <Carousel key={title} title={title} to={to}>{items.map((p, i) => <div key={p.id} className="w-40 shrink-0 snap-start sm:w-44"><ProductCard p={p} i={i} /></div>)}</Carousel>
-        ))}
-      </div>
-
-      <section className="mx-auto max-w-[1240px] px-4 pt-8 sm:px-6">
-        <div className="grid items-center gap-6 rounded-2xl border bg-white p-6 sm:p-8 lg:grid-cols-[1fr_1.3fr]">
-          <div className="flex flex-col gap-4">
-            <h2 className="text-2xl font-bold">আমরা কোথায় ডেলিভারি দিই</h2>
-            <p className="text-lg text-muted-foreground">ম্যাপে আপনার এলাকায় ক্লিক করুন। সেই এলাকার জন্য সবজি আর ডেলিভারি সময় দেখাবে।</p>
-            <div className="flex flex-wrap gap-2">
-              {db.areas.filter((a) => a.active).map((a) => (
-                <button key={a.id} onClick={() => selectArea(a.id)} aria-pressed={area?.id === a.id} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${area?.id === a.id ? "border-foreground bg-foreground text-white" : "bg-white hover:bg-accent"}`}>{a.bn}</button>
-              ))}
-            </div>
-          </div>
-          <div className="overflow-hidden rounded-xl"><AreaMap /></div>
-        </div>
-      </section>
 
       <section ref={howRef} className="mx-auto h-[300vh] max-w-[1240px] px-4 sm:px-6">
         <div className="sticky top-[88px] py-6">
@@ -217,6 +195,29 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        {shelves.map(([title, to, items]) => items.length > 0 && (
+          <Carousel key={title} title={title} to={to}>{items.map((p, i) => <div key={p.id} className="w-40 shrink-0 snap-start sm:w-44"><ProductCard p={p} i={i} /></div>)}</Carousel>
+        ))}
+      </div>
+
+      <OfferBanners />
+
+      <section className="mx-auto max-w-[1240px] px-4 pt-8 sm:px-6">
+        <div className="grid items-center gap-6 rounded-2xl border bg-white p-6 sm:p-8 lg:grid-cols-[1fr_1.3fr]">
+          <div className="flex flex-col gap-4">
+            <h2 className="text-2xl font-bold">আমরা কোথায় ডেলিভারি দিই</h2>
+            <p className="text-lg text-muted-foreground">ম্যাপে আপনার এলাকায় ক্লিক করুন। সেই এলাকার জন্য সবজি আর ডেলিভারি সময় দেখাবে।</p>
+            <div className="flex flex-wrap gap-2">
+              {db.areas.filter((a) => a.active).map((a) => (
+                <button key={a.id} onClick={() => selectArea(a.id)} aria-pressed={area?.id === a.id} className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${area?.id === a.id ? "border-foreground bg-foreground text-white" : "bg-white hover:bg-accent"}`}>{a.bn}</button>
+              ))}
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-xl"><AreaMap /></div>
         </div>
       </section>
     </main>
