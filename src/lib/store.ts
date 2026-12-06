@@ -28,6 +28,8 @@ function load(): Db {
           d.baskets?.forEach((b) => { b.desc = en(b.desc); });
           localStorage.setItem("aarot.digits.en1", "1");
         }
+        // One-time: Nagad payment on by default (admin can switch it off afterwards).
+        if (!localStorage.getItem("aarot.pay.nagad1")) { d.settings.payments.nagad = true; localStorage.setItem("aarot.pay.nagad1", "1"); }
         setNumerals(d.settings.numerals); return d;
       }
     }

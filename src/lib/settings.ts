@@ -32,7 +32,7 @@ export const defaultSettings: Settings = {
     { id: "s2", label: "সকাল 9টা – 11টা", active: true, areaIds: [] },
   ],
   areaSlots: false,
-  payments: { cash: true, bkash: true, nagad: false, card: false },
+  payments: { cash: true, bkash: true, nagad: true, card: false },
   bkashMode: "personal", bkashNumber: "01700000000", roundTotal: true, firstOrderLimit: 0,
   channels: { push: true, onsite: true, calendar: true, whatsapp: false, sms: false },
   templates: {

@@ -2,7 +2,7 @@ import { LoginDialog } from "@/components/LoginDialog";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, ChevronDown, Facebook, Globe, MapPin, Menu, Phone, ShoppingBasket, ShoppingCart } from "lucide-react";
+import { ArrowLeft, Bell, ChevronDown, Facebook, Globe, MapPin, Menu, Phone, ShoppingBasket, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -62,13 +62,19 @@ export default function Layout() {
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   useEffect(() => { runReminders(); const t = setInterval(runReminders, 30000); return () => clearInterval(t); }, [db.device.phone]);
   const link = ({ isActive }: { isActive: boolean }) => cn("rounded-lg px-3 py-2 text-[15px]", isActive ? "bg-secondary font-bold text-primary" : "text-foreground");
-  const bare = loc.pathname === "/login"; // login screen: logo-only header, no sidebar/footer
+  const lean = loc.pathname.startsWith("/checkout"); // checkout: back button + logo only
+  const bare = loc.pathname === "/login" || lean; // logo-only header, no sidebar/footer
   const hideBar = bare || loc.pathname.startsWith("/checkout") || loc.pathname.startsWith("/cart");
   return (
-    <div className="flex min-h-screen flex-col pb-20 md:pb-0" key={db.settings.numerals}>
+    <div className={cn("flex min-h-screen flex-col pb-20 md:pb-0", lean && "bg-muted")} key={db.settings.numerals}>
       {!bare && <OrderingBanner topBar />}
       <header className="sticky top-0 z-20 border-b bg-header">
-        {bare ? (
+        {lean ? (
+          <div className="relative flex items-center justify-center px-4 py-2">
+            <button type="button" onClick={() => nav(-1)} aria-label="পেছনে যান" className="absolute left-3 grid size-10 place-items-center rounded-full hover:bg-accent sm:left-6"><ArrowLeft size={22} /></button>
+            <Link to="/" aria-label="live আড়ৎ"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link>
+          </div>
+        ) : bare ? (
           <div className="flex justify-center px-4 py-2"><Link to="/" aria-label="live আড়ৎ"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link></div>
         ) : (
         <div className="flex items-center gap-2 px-4 py-2 sm:gap-4 sm:px-6">

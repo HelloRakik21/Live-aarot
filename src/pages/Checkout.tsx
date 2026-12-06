@@ -1,5 +1,7 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FadeImg } from "@/components/FadeImg";
+import payBkash from "@/assets/pay-bkash.png";
+import payNagad from "@/assets/pay-nagad.png";
 import { productImage } from "@/lib/productImage";
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -19,9 +21,11 @@ import { useDb } from "@/lib/store";
 import { fmtDate, fmtHM } from "@/lib/time";
 import { cn, fmtNum, taka, toBn, uid } from "@/lib/utils";
 
+const PAY_LOGO: Record<string, string> = { bkash: payBkash, nagad: payNagad };
+
 function Opt({ value, children, active }: { value: string; children: React.ReactNode; active: boolean }) {
   return (
-    <label className={cn("flex cursor-pointer items-center gap-3 rounded-xl border p-4", active ? "border-primary bg-secondary font-bold text-primary" : "bg-card")}>
+    <label className={cn("flex cursor-pointer items-center gap-3 rounded-xl border p-4", active ? "border-foreground bg-card font-bold ring-1 ring-foreground" : "bg-card hover:bg-accent")}>
       <RadioGroupItem value={value} />{children}
     </label>
   );
@@ -65,17 +69,17 @@ export default function Checkout() {
   };
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_380px]">
+    <main className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_360px]">
       <Breadcrumbs className="lg:col-span-2 -mb-2" items={[{ label: "কার্ট", to: "/cart" }, { label: "চেকআউট" }]} />
       <div className="flex flex-col gap-4">
         <PriceChangeAlert />
         <Card><CardContent className="flex flex-col gap-4">
-          <CardTitle>1. ফোন নম্বর ও OTP</CardTitle>
+          <CardTitle className="text-xl font-bold">1. ফোন নম্বর ও OTP</CardTitle>
           {user ? <p>{toBn(user.phone)} · {user.name} ✓</p> : <LoginForm />}
         </CardContent></Card>
 
         <Card className={cn(!user && "pointer-events-none opacity-50")}><CardContent className="flex flex-col gap-4">
-          <CardTitle>2. ডেলিভারি ঠিকানা</CardTitle>
+          <CardTitle className="text-xl font-bold">2. ডেলিভারি ঠিকানা</CardTitle>
           {!adding && mine.length > 0 && (
             <RadioGroup value={addr?.id ?? ""} onValueChange={setAddrId} className="gap-2">
               {mine.map((a) => (
@@ -91,21 +95,21 @@ export default function Checkout() {
         </CardContent></Card>
 
         <Card className={cn(!user && "pointer-events-none opacity-50")}><CardContent className="flex flex-col gap-3">
-          <CardTitle>3. ডেলিভারি সময়</CardTitle>
+          <CardTitle className="text-xl font-bold">3. ডেলিভারি সময়</CardTitle>
           <p className="text-sm text-muted-foreground">ডেলিভারি তারিখ: <b>{fmtDate(ord.deliveryDate)}</b></p>
           <RadioGroup value={slot?.id ?? ""} onValueChange={setSlotId} className="gap-2">{slots.map((x) => <Opt key={x.id} value={x.id} active={slot?.id === x.id}>{x.label}</Opt>)}</RadioGroup>
         </CardContent></Card>
 
         <Card className={cn(!user && "pointer-events-none opacity-50")}><CardContent className="flex flex-col gap-3">
-          <CardTitle>4. পেমেন্ট — ডেলিভারির সময়</CardTitle>
+          <CardTitle className="text-xl font-bold">4. পেমেন্ট</CardTitle>
           <p className="rounded-lg bg-warning-soft p-3 text-sm">এখন কোনো টাকা দিতে হবে না। সবজি হাতে পেয়ে পেমেন্ট করবেন।</p>
-          <RadioGroup value={payM} onValueChange={setPay} className="gap-2">{payOpts.map((k) => <Opt key={k} value={k} active={payM === k}>{PAY_METHOD_LABEL[k]}</Opt>)}</RadioGroup>
+          <RadioGroup value={payM} onValueChange={setPay} className="gap-2">{payOpts.map((k) => <Opt key={k} value={k} active={payM === k}>{PAY_LOGO[k] ? <><img src={PAY_LOGO[k]} alt={PAY_METHOD_LABEL[k]} className="h-8 w-auto rounded-md bg-white px-2 py-1" /><span className="font-normal text-muted-foreground">ডেলিভারির সময়</span></> : PAY_METHOD_LABEL[k]}</Opt>)}</RadioGroup>
           {payM === "bkash" && <p className="text-sm text-muted-foreground">{s.bkashMode === "personal" ? `bKash Send Money: ${toBn(s.bkashNumber)} (ডেলিভারির সময় রাইডারকে দেখান)।` : "bKash পেমেন্ট ডেলিভারির সময় ক্লিয়ার হবে।"}{s.roundTotal && " বিকাশ করলে ভাংতি লাগবে না — মোট পুরো টাকায় রাউন্ড করা হয়।"}</p>}
         </CardContent></Card>
       </div>
 
-      <Card className="h-fit lg:sticky lg:top-28"><CardContent className="flex flex-col gap-3">
-        <CardTitle>অর্ডার সারসংক্ষেপ</CardTitle>
+      <Card className="h-fit lg:sticky lg:top-24"><CardContent className="flex flex-col gap-3">
+        <CardTitle className="text-xl font-bold">অর্ডার সারসংক্ষেপ</CardTitle>
         {cart.lines.map(({ p, qty, line }) => <div key={p.id} className="flex justify-between text-[15px]"><span className="flex items-center gap-2.5"><span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted">{productImage(p.id) ? <FadeImg src={productImage(p.id)} alt="" className="size-full object-cover" /> : p.emoji}</span>{p.bn} × {fmtNum(qty)}</span><span>~{taka(line)}</span></div>)}
         <hr />
         <div className="flex justify-between"><span>ডেলিভারি চার্জ</span><span>{taka(charge)}</span></div>

@@ -42,7 +42,7 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
 };
 export const USER_STATUS_LABEL: Partial<Record<OrderStatus, string>> = { sourcing: "প্রস্তুত হচ্ছে", locked: "লকড (আর বদলানো যাবে না)" };
 export const PAY_LABEL = { pending: "অপেক্ষামাণ", paid_cash: "পরিশোধিত (নগদ)", paid_bkash: "পরিশোধিত (bKash)", failed: "ব্যর্থ", refunded: "রিফান্ড" } as const;
-export const PAY_METHOD_LABEL: Record<string, string> = { cash: "নগদ (ডেলিভারির সময়)", bkash: "bKash (ডেলিভারির সময়)", nagad: "নগদ (Nagad)", card: "কার্ড" };
+export const PAY_METHOD_LABEL: Record<string, string> = { cash: "ক্যাশ (ডেলিভারির সময়)", bkash: "bKash (ডেলিভারির সময়)", nagad: "নগদ (Nagad)", card: "কার্ড" };
 
 export const TRACK_STEPS: OrderStatus[] = ["placed", "sourcing", "packing", "out", "delivered"];
 export const TRACK_LABEL = ["অর্ডার গৃহীত", "বাজার থেকে সংগ্রহ", "প্যাক", "পথে", "পৌঁছেছে"];
