@@ -85,7 +85,7 @@ export default function Layout() {
   useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   useEffect(() => { runReminders(); const t = setInterval(runReminders, 30000); return () => clearInterval(t); }, [db.device.phone]);
   const link = ({ isActive }: { isActive: boolean }) => cn("rounded-lg px-3 py-2 text-[15px]", isActive ? "bg-secondary font-bold text-primary" : "text-foreground");
-  const lean = loc.pathname.startsWith("/checkout") || loc.pathname === "/cart" || loc.pathname.startsWith("/confirmation"); // checkout/cart: back button + logo only
+  const lean = loc.pathname.startsWith("/checkout") || loc.pathname === "/cart" || loc.pathname.startsWith("/confirmation") || loc.pathname.startsWith("/orders/"); // checkout/cart: back button + logo only
   const bare = loc.pathname === "/login" || lean; // logo-only header, no sidebar/footer
   const hideBar = bare || loc.pathname.startsWith("/checkout") || loc.pathname.startsWith("/cart");
   return (
