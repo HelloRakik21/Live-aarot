@@ -1,3 +1,4 @@
+import { FadeImg } from "@/components/FadeImg";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, Minus, Plus, TrendingDown, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
@@ -21,7 +22,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(i, 8) * 0.03 }} className={cn("group flex flex-col gap-1", soldOut && "opacity-70")}>
       <div className="relative grid aspect-square place-items-center overflow-hidden rounded-xl border bg-muted text-7xl sm:text-8xl">
-        {img ? <motion.img src={img} alt={p.bn} loading="lazy" className="h-full w-full object-cover" whileHover={{ scale: 1.05 }} transition={{ type: "spring", stiffness: 300 }} /> : <motion.span aria-hidden whileHover={{ scale: 1.08 }} transition={{ type: "spring", stiffness: 300 }}>{p.emoji}</motion.span>}
+        {img ? <FadeImg src={img} alt={p.bn} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" /> : <motion.span aria-hidden whileHover={{ scale: 1.08 }} transition={{ type: "spring", stiffness: 300 }}>{p.emoji}</motion.span>}
         <div className="absolute right-2 top-2">
           {soldOut ? (
             <button className="grid h-9 w-9 place-items-center rounded-full border bg-white shadow" aria-label="স্টকে এলে জানান" onClick={() => { const r = submitLead({ contact: phone || "", areaName: "", consent: !!phone, kind: "restock", note: p.bn }); r.ok ? toast.success("স্টকে এলে জানাব") : toast.error("লগইন করে আবার চেষ্টা করুন"); }}><Bell size={16} /></button>

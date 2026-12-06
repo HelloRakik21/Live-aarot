@@ -1,3 +1,4 @@
+import { FadeImg } from "@/components/FadeImg";
 import { ShoppingBasket } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -22,7 +23,7 @@ export function BasketCard({ b }: { b: Basket }) {
       <ul className="grid grid-cols-1 gap-y-2 text-sm sm:grid-cols-2 sm:gap-x-6">
         {lines.map(({ i, p }) => { const img = productImage(p!.id); return (
           <li key={p!.id} className="flex items-center gap-2.5">
-            <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted">{img ? <img src={img} alt="" className="size-full object-cover" /> : p!.emoji}</span>
+            <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted">{img ? <FadeImg src={img} alt="" className="size-full object-cover" /> : p!.emoji}</span>
             <span className="flex-1 font-medium">{p!.bn} <span className="text-muted-foreground">× {i.qty}</span></span>
             <span className="text-muted-foreground">~{taka(p!.price * i.qty)}</span>
           </li>); })}

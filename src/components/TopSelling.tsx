@@ -1,3 +1,4 @@
+import { FadeImg } from "@/components/FadeImg";
 import { useMemo } from "react";
 import { Flame, ShoppingBasket } from "lucide-react";
 import { cartAdd } from "@/lib/actions";
@@ -32,8 +33,8 @@ export function TopSelling() {
             <article key={p.id} className="relative flex items-center gap-4 rounded-xl border bg-white p-4 sm:gap-6 sm:p-5">
               <span className="absolute right-0 top-3 flex items-center gap-1 rounded-l-md bg-destructive px-2 py-1 text-xs font-bold text-white"><Flame size={12} />বেশি বিক্রি</span>
               <div className="relative w-32 shrink-0 sm:w-44">
-                <div className="grid aspect-square w-full place-items-center overflow-hidden rounded-xl bg-muted text-6xl">
-                  {img ? <img src={img} alt={p.bn} loading="lazy" className="h-full w-full object-cover" /> : <span aria-hidden>{p.emoji}</span>}
+                <div className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-xl bg-muted text-6xl">
+                  {img ? <FadeImg src={img} alt={p.bn} className="h-full w-full object-cover" /> : <span aria-hidden>{p.emoji}</span>}
                 </div>
                 {drop > 0 && (
                   <span className="absolute -right-3 -top-3 flex h-[68px] w-[68px] flex-col items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-br from-[#FFB020] to-[#F57C00] text-white shadow-md sm:h-20 sm:w-20">
