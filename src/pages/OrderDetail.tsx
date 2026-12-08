@@ -1,7 +1,7 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Check, HelpCircle, Home, Minus, PackageCheck, Phone, Plus, ShoppingBasket, Truck } from "lucide-react";
+import { Check, Copy, HelpCircle, Home, MessageSquareWarning, Minus, PackageCheck, Phone, Plus, ShoppingBasket, Truck } from "lucide-react";
 import { FadeImg } from "@/components/FadeImg";
 import { productImage } from "@/lib/productImage";
 import { toast } from "sonner";
@@ -41,7 +41,7 @@ function ComplaintDialog({ orderId }: { orderId: string }) {
   };
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button variant="outline">অভিযোগ করুন</Button></DialogTrigger>
+      <DialogTrigger asChild><Button variant="outline" className="h-10 rounded-xl"><MessageSquareWarning size={16} />কোনো সমস্যা? অভিযোগ করুন</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>অভিযোগ</DialogTitle><DialogDescription>পৌঁছানোর পর {toBn(db.settings.complaintWindowMin)} মিনিটের মধ্যে জানাতে হবে।</DialogDescription></DialogHeader>
         <div className="flex flex-col gap-3">
@@ -78,97 +78,96 @@ export default function OrderDetail() {
     if (!r.ok) return toast.error(r.error);
     toast.success("অর্ডার আপডেট হয়েছে"); setEdit(null);
   };
+  const sub = orderSubtotal(o, !!o.finalTotal);
+  const total = o.finalTotal ?? Math.max(0, Math.round(orderSubtotal(o) - (o.discount ?? 0) + o.deliveryCharge));
+  // Delivered and the payment is cleared: nothing is pending any more, so the last step stops pulsing and shows as done.
+  const finished = ["delivered", "partial"].includes(o.status) && o.payStatus !== "pending";
+  const cur = finished ? TRACK_LABEL.length : idx;
+  const paidNow = o.payStatus !== "pending" && o.payStatus !== "failed";
+  const payNote = o.payClaim && !paidNow ? `${o.payClaim.method === "cash" ? "ক্যাশ" : o.payClaim.method === "nagad" ? "নগদ" : "bKash"} · নিশ্চিত হচ্ছে` : PAY_METHOD_LABEL[o.payMethod];
+  const Row = ({ l, v, cls }: { l: string; v: string; cls?: string }) => <div className={cn("flex items-center justify-between border-b border-dotted py-3 last:border-0", cls)}><span>{l}</span><span>{v}</span></div>;
   return (
-    <main className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[360px_1fr]">
+    <main className="mx-auto grid max-w-5xl gap-x-8 gap-y-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex flex-col gap-3 lg:col-span-2">
         <Breadcrumbs items={[{ label: "আমার অর্ডার", to: "/orders" }, { label: `#${toBn(o.id.replace("AR-", ""))}` }]} />
         <div className="flex flex-wrap items-center gap-2"><h1 className="text-xl font-bold text-primary sm:text-2xl">অর্ডার #{toBn(o.id.replace("AR-", ""))}</h1><StatusBadge order={o} forUser /><PayBadge status={o.payStatus} /></div>
       </div>
 
-      {["placed", "locked", "sourcing", "packing", "out", "delivered", "partial"].includes(o.status) && o.payStatus === "pending" && <div className="lg:col-span-2"><ArrivalPay o={o} /></div>}
 
-      <div className="lg:col-span-2">
-        {o.status === "cancelled" ? (
-          <Alert><AlertTitle>অর্ডার বাতিল হয়েছে</AlertTitle><AlertDescription>কারণ: {o.cancelReason}</AlertDescription></Alert>
-        ) : o.status === "failed" ? (
-          <Alert variant="destructive"><AlertTitle>ডেলিভারি সম্ভব হয়নি</AlertTitle><AlertDescription>কারণ: {o.failReason}। আমাদের টিম আপনার সাথে যোগাযোগ করবে।</AlertDescription></Alert>
-        ) : (
-          <div className="flex flex-col gap-5 px-1">
-            <div>
-              <h2 className="text-2xl font-bold sm:text-3xl">{TRACK_LABEL[idx]}</h2>
-              <p className="mt-1.5 text-base text-muted-foreground">{fmtDate(o.deliveryDate)} · {o.slotLabel}</p>
-            </div>
-            <ol className="relative flex items-start justify-between pb-1" aria-label="অর্ডারের ধাপ">
-              <span aria-hidden className="absolute left-7 right-7 top-7 -translate-y-px border-t-2 border-dashed border-muted-foreground/30" />
-              <span aria-hidden className="absolute left-7 top-7 -translate-y-px border-t-2 border-dashed border-primary/60 transition-all" style={{ width: `calc((100% - 56px) * ${idx / (TRACK_LABEL.length - 1)})` }} />
-              {TRACK_LABEL.map((l, i) => {
-                const Icon = STEP_ICONS[i];
-                return (
-                  <li key={l} aria-current={i === idx ? "step" : undefined} className="relative z-10 flex w-14 flex-col items-center gap-2.5">
-                    <span className={cn("grid size-14 place-items-center rounded-full", i < idx ? "bg-primary text-white" : i === idx ? "step-pulse bg-[#BFEAC7] text-[#0B6B0B] dark:bg-[#1F4A2A] dark:text-[#7BE08A]" : "bg-btn-soft text-muted-foreground")}><Icon size={26} /></span>
-                    <span className={cn("w-max whitespace-nowrap text-center text-xs font-semibold leading-tight sm:text-base", i < idx ? "font-bold text-primary" : i === idx ? "font-bold text-primary" : "text-muted-foreground")}>{l}</span>
-                  </li>
-                );
-              })}
-            </ol>
-            {st === "out" && <p className="flex flex-wrap items-center gap-2 rounded-lg bg-secondary p-3 text-sm font-semibold"><Phone size={16} />রাইডার: {rider?.name ?? "—"} · <a href={`tel:${rider?.phone ?? s.supportPhone}`} className="underline">{toBn(rider?.phone ?? s.supportPhone)}</a></p>}
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-4">
-        <Card><CardContent className="flex flex-col gap-1 text-[15px]">
-          <CardTitle className="mb-1 text-xl font-bold">ডেলিভারির বিবরণ</CardTitle>
-          <p>{o.addr.areaName} · {o.addr.line}</p>
-          <p className="text-muted-foreground">{o.addr.landmark}{o.addr.note && ` · ${o.addr.note}`}</p>
-          <p className="text-muted-foreground">যোগাযোগ: {toBn(o.addr.phone)}</p>
-          {o.note && <p className="text-muted-foreground">নোট: {o.note}</p>}
-        </CardContent></Card>
-
-        <Card><CardContent className="flex flex-col gap-1 text-[15px]">
-          <CardTitle className="mb-1 text-xl font-bold">পেমেন্ট</CardTitle>
-          <p>{PAY_METHOD_LABEL[o.payMethod]}{o.payStatus === "pending" && o.status !== "cancelled" && (["delivered", "partial"].includes(o.status) ? " — পেমেন্ট বাকি" : " — রাইডার পৌঁছালে পরিশোধ করবেন")}</p>
-          {o.payStatus === "pending" && (o.payMethod === "bkash" || o.payMethod === "nagad") && <p className="text-muted-foreground">Send Money নম্বর: <b className="text-foreground">{toBn(o.payMethod === "nagad" ? s.nagadNumber : s.bkashNumber)}</b></p>}
-          <p className="text-muted-foreground">{o.finalTotal ? "চূড়ান্ত মোট" : "আনুমানিক মোট"}: {o.finalTotal ? taka(o.finalTotal) : `~${taka(Math.round(orderSubtotal(o) + o.deliveryCharge))}`}</p>
-        </CardContent></Card>
-
-        <Card><CardContent className="flex flex-col gap-2">
-          <CardTitle className="flex items-center gap-2 text-xl font-bold"><HelpCircle size={20} />সাহায্য লাগবে?</CardTitle>
-          <p className="text-sm text-muted-foreground">অর্ডার নিয়ে কথা বলতে আমাদের কল করুন।</p>
-          <a href={`tel:${s.supportPhone}`} className="flex w-fit items-center gap-2 font-semibold text-primary"><Phone size={16} />{toBn(s.supportPhone)}</a>
-          <p className="text-sm text-muted-foreground">অর্ডার আইডি: {o.id}</p>
-        </CardContent></Card>
-      </div>
-
-      <div className="flex flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-6">
+        {o.status === "cancelled" && <Alert><AlertTitle>অর্ডার বাতিল হয়েছে</AlertTitle><AlertDescription>কারণ: {o.cancelReason}</AlertDescription></Alert>}
+        {o.status === "failed" && <Alert variant="destructive"><AlertTitle>ডেলিভারি সম্ভব হয়নি</AlertTitle><AlertDescription>কারণ: {o.failReason}। আমাদের টিম আপনার সাথে যোগাযোগ করবে।</AlertDescription></Alert>}
         {missing.length > 0 && <Alert className="border-warning bg-warning-soft"><AlertTitle>কিছু সবজি বাজারে পাওয়া যায়নি</AlertTitle><AlertDescription>{missing.map((i) => i.name).join(", ")} — {s.outOfStockPolicy === "cancel" ? "অর্ডার বাতিল হতে পারে" : s.outOfStockPolicy === "ask" ? "আপনার অনুমতি নিয়ে বদল করা হবে" : s.outOfStockPolicy === "auto" ? "বিকল্প সবজি দেওয়া হবে" : "বাকি সবজি ডেলিভারি হবে, এগুলোর দাম নেওয়া হবে না"}।</AlertDescription></Alert>}
 
-        <Card><CardContent className="flex flex-col gap-3">
-          <CardTitle className="text-xl font-bold">সবজির তালিকা ({fmtNum(o.items.length)})</CardTitle>
+
+        <section className="overflow-hidden rounded-2xl border bg-card">
+          <h2 className="border-b bg-muted/60 px-5 py-4 text-lg font-bold">মূল্য</h2>
+          <div className="px-5 text-[15px]">
+            <Row l="সবজির মোট" v={o.finalTotal ? taka(sub) : `~${taka(sub)}`} />
+            {o.discount ? <Row l={`ছাড় (${o.coupon})`} v={`−${taka(o.discount)}`} cls="text-success" /> : null}
+            <Row l="ডেলিভারি চার্জ" v={o.deliveryCharge ? taka(o.deliveryCharge) : "ফ্রি"} />
+            <Row l={o.finalTotal ? "চূড়ান্ত মোট" : "আনুমানিক মোট"} v={o.finalTotal ? taka(total) : `~${taka(total)}`} cls="py-4 text-lg font-bold" />
+          </div>
+        </section>
+
+        {["placed", "locked", "sourcing", "packing", "out", "delivered", "partial"].includes(o.status) && o.payStatus === "pending" && <ArrivalPay o={o} />}
+
+        {complaints.length > 0 && <Card><CardContent className="flex flex-col gap-2"><CardTitle>আপনার অভিযোগ</CardTitle>{complaints.map((c) => <div key={c.id} className="flex items-center justify-between text-sm"><span>{c.productName} — {c.reason}</span><ComplaintBadge status={c.status}>{({ open: "গৃহীত", refund_requested: "যাচাই চলছে", approved: "অনুমোদিত", refunded: `রিফান্ড সম্পন্ন (${taka(c.amount)})`, adjusted: "পরের অর্ডারে সমন্বয়", rejected: "প্রত্যাখ্যাত" } as const)[c.status]}</ComplaintBadge></div>)}</CardContent></Card>}
+
+        <details className="text-sm text-muted-foreground"><summary className="cursor-pointer">অর্ডারের ইতিহাস</summary><ul className="mt-2 flex flex-col gap-1">{o.history.map((h, i) => <li key={i}>{fmtTime(h.at)} — {h.text}</li>)}</ul></details>
+      </div>
+
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+        <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 text-[15px]">
+          {o.status !== "cancelled" && o.status !== "failed" && (
+            <div className="flex flex-col gap-4 border-b pb-4">
+              <div>
+                <h2 className="text-xl font-bold">{TRACK_LABEL[idx]}</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">{fmtDate(o.deliveryDate)} · {o.slotLabel}</p>
+              </div>
+              <ol className="relative flex items-start justify-between" aria-label="অর্ডারের ধাপ">
+                <span aria-hidden className="absolute left-5 right-5 top-5 -translate-y-px border-t-2 border-dashed border-muted-foreground/30" />
+                <span aria-hidden className="absolute left-5 top-5 -translate-y-px border-t-2 border-dashed border-primary/35 transition-all" style={{ width: `calc((100% - 40px) * ${idx / (TRACK_LABEL.length - 1)})` }} />
+                {TRACK_LABEL.map((l, i) => {
+                  const Icon = STEP_ICONS[i];
+                  return (
+                    <li key={l} aria-current={i === cur ? "step" : undefined} className="relative z-10 flex w-10 flex-col items-center gap-1.5">
+                      <span className={cn("grid size-10 place-items-center rounded-full", i < cur ? "bg-soft-green text-primary" : i === cur ? "step-pulse bg-amber-100 text-amber-600 ring-2 ring-amber-400/60 dark:bg-amber-500/20 dark:text-amber-400" : "bg-muted text-muted-foreground")}><Icon size={18} /></span>
+                      <span className={cn("w-12 text-center text-[10px] font-semibold leading-tight", i === cur || (finished && i === idx) ? "font-bold text-foreground" : "text-muted-foreground")}>{l}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          )}
+          {rider && <div className="flex items-center gap-3"><span className="grid size-12 shrink-0 place-items-center rounded-full bg-soft-green text-lg font-bold text-primary">{rider.name.slice(0, 1)}</span><div><p className="font-bold">{rider.name}</p><a href={`tel:${rider.phone}`} className="text-sm text-muted-foreground underline">{toBn(rider.phone)}</a></div></div>}
+          <div><h3 className="font-bold">ঠিকানা</h3><p className="mt-1 text-muted-foreground">{o.addr.areaName} · {o.addr.line}</p><p className="text-muted-foreground">{o.addr.landmark}{o.addr.note && ` · ${o.addr.note}`}</p></div>
+          <div><h3 className="font-bold">যোগাযোগ</h3><p className="mt-1 text-muted-foreground">{toBn(o.addr.phone)}</p></div>
+          {o.note && <div><h3 className="font-bold">নোট</h3><p className="mt-1 text-muted-foreground">{o.note}</p></div>}
+          <div><h3 className="font-bold">সবজি</h3><p className="mt-1 text-muted-foreground">{fmtNum(o.items.length)} ধরন</p></div>
+        </section>
+        <Card><CardContent className="flex flex-col gap-3 p-4">
+          <CardTitle className="text-lg font-bold">সবজির তালিকা ({fmtNum(o.items.length)})</CardTitle>
           {o.items.map((i) => {
             const q = edit ? edit[i.productId] ?? 0 : i.qty;
             const gone = i.status === "unavailable" || i.status === "cancelled" || (edit && q === 0);
             return (
-              <div key={i.productId} className={cn("flex items-center gap-3 rounded-xl border p-3 text-[15px] sm:gap-4", gone && "opacity-60")}>
-                <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted">{productImage(i.productId) ? <FadeImg src={productImage(i.productId)} alt="" className={cn("size-full object-cover", gone && "grayscale")} /> : null}</span>
+              <div key={i.productId} className={cn("flex items-center gap-2.5 rounded-xl border p-2.5 text-sm", gone && "opacity-60")}>
+                <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted">{productImage(i.productId) ? <FadeImg src={productImage(i.productId)} alt="" className={cn("size-full object-cover", gone && "grayscale")} /> : null}</span>
                 <div className="min-w-0 flex-1">
                   <p className={cn("font-semibold", gone && "line-through")}>{i.name}{i.status === "unavailable" && <Badge variant="muted" className="ml-2 align-middle">পাওয়া যায়নি</Badge>}</p>
-                  <p className="text-sm text-muted-foreground">{i.unit}</p>
+                  <p className="text-xs text-muted-foreground">{edit ? i.unit : `${i.unit} × ${fmtNum(i.qty)}`}</p>
                 </div>
                 {edit ? <div className="flex items-center rounded-full bg-btn-soft">
                   <button type="button" aria-label="কমান" className="grid size-9 place-items-center rounded-full hover:bg-btn-soft-hover" onClick={() => setEdit({ ...edit, [i.productId]: Math.max(0, q - 1) })}><Minus size={14} /></button>
                   <span className="min-w-6 text-center font-bold">{fmtNum(q)}</span>
                   <button type="button" aria-label="বাড়ান" className="grid size-9 place-items-center rounded-full hover:bg-btn-soft-hover" onClick={() => setEdit({ ...edit, [i.productId]: q + 1 })}><Plus size={14} /></button></div>
-                  : <span className="grid h-10 min-w-10 place-items-center rounded-lg border px-2 font-bold">{fmtNum(i.qty)}</span>}
-                <span className="w-20 text-right font-semibold">{i.actualPrice && o.status !== "placed" ? taka(i.actualPrice * i.qty) : `~${taka(i.orderPrice * q)}`}</span>
+                  : null}
+                <span className="text-right font-semibold">{i.actualPrice && o.status !== "placed" ? taka(i.actualPrice * i.qty) : `~${taka(i.orderPrice * q)}`}</span>
               </div>
             );
           })}
-          <hr />
-          {o.discount ? <div className="flex justify-between text-success"><span>ছাড় ({o.coupon})</span><span>−{taka(o.discount)}</span></div> : null}
-          <div className="flex justify-between"><span>ডেলিভারি চার্জ</span><span>{taka(o.deliveryCharge)}</span></div>
-          <div className="flex justify-between text-lg font-bold text-primary"><span>{o.finalTotal ? "চূড়ান্ত মোট" : "আনুমানিক মোট"}</span><span>{o.finalTotal ? taka(o.finalTotal) : `~${taka(Math.round(orderSubtotal(o) + o.deliveryCharge))}`}</span></div>
-          <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-col gap-2 pt-1 [&>a]:w-full [&>button]:w-full">
             {editable && !edit && <Button variant="outline" onClick={() => setEdit(Object.fromEntries(o.items.map((i) => [i.productId, i.qty])))}>পরিমাণ বদলান</Button>}
             {edit && <><Button onClick={saveEdit}>সংরক্ষণ</Button><Button variant="ghost" onClick={() => setEdit(null)}>বাতিল</Button></>}
             {editable && !edit && (
@@ -185,11 +184,18 @@ export default function OrderDetail() {
             {withinWindow && !edit && <ComplaintDialog orderId={o.id} />}
           </div>
         </CardContent></Card>
-
-        {complaints.length > 0 && <Card><CardContent className="flex flex-col gap-2"><CardTitle>আপনার অভিযোগ</CardTitle>{complaints.map((c) => <div key={c.id} className="flex items-center justify-between text-sm"><span>{c.productName} — {c.reason}</span><ComplaintBadge status={c.status}>{({ open: "গৃহীত", refund_requested: "যাচাই চলছে", approved: "অনুমোদিত", refunded: `রিফান্ড সম্পন্ন (${taka(c.amount)})`, adjusted: "পরের অর্ডারে সমন্বয়", rejected: "প্রত্যাখ্যাত" } as const)[c.status]}</ComplaintBadge></div>)}</CardContent></Card>}
-
-        <details className="text-sm text-muted-foreground"><summary className="cursor-pointer">অর্ডারের ইতিহাস</summary><ul className="mt-2 flex flex-col gap-1">{o.history.map((h, i) => <li key={i}>{fmtTime(h.at)} — {h.text}</li>)}</ul></details>
-      </div>
+        <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
+          <div>
+            <h3 className="flex items-center gap-2 font-bold"><HelpCircle size={18} />সাহায্য লাগবে?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">অর্ডার নিয়ে কোনো প্রশ্ন বা সমস্যা হলে আমাদের কল করুন। কল করার সময় অর্ডার নম্বরটি বলবেন।</p>
+          </div>
+          <Button asChild variant="outline" className="h-11 w-full justify-center rounded-xl font-bold text-primary"><a href={`tel:${s.supportPhone}`}><Phone size={16} />কল করুন · {toBn(s.supportPhone)}</a></Button>
+          <button type="button" onClick={() => { void navigator.clipboard?.writeText(o.id); toast.success("অর্ডার নম্বর কপি হয়েছে"); }} className="flex items-center justify-between rounded-xl bg-muted px-3 py-2 text-sm hover:bg-accent">
+            <span className="text-muted-foreground">অর্ডার নম্বর</span>
+            <span className="flex items-center gap-1.5 font-bold">{o.id}<Copy size={13} className="text-muted-foreground" /></span>
+          </button>
+        </section>
+      </aside>
     </main>
   );
 }

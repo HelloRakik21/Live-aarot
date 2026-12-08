@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, Copy, Loader2, MapPin, Wallet } from "lucide-react";
+import { Banknote, Check, CheckCircle2, Copy, Loader2, MapPin, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import payBkash from "@/assets/pay-bkash.png";
 import payNagad from "@/assets/pay-nagad.png";
@@ -47,42 +47,47 @@ export function ArrivalPay({ o }: { o: Order }) {
   };
 
   return (
-    <section className={cn("flex flex-col gap-4 rounded-2xl border-2 bg-card p-4 sm:p-5", here ? "border-primary/40" : "border-border")} aria-labelledby="arrive-h">
-      <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-soft-green text-primary">{here ? <MapPin size={22} /> : <Wallet size={22} />}</span>
+    <section className={cn("flex flex-col gap-3 rounded-2xl border bg-card p-3 sm:p-4", here ? "border-primary/50" : "border-border")} aria-labelledby="arrive-h">
+      <div className="flex items-center gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-soft-green text-primary">{here ? <MapPin size={18} /> : <Wallet size={18} />}</span>
         <div>
-          <h2 id="arrive-h" className="text-lg font-bold sm:text-xl">{done ? "পেমেন্ট বাকি আছে" : here ? "রাইডার আপনার দরজায় পৌঁছেছেন" : "পেমেন্ট করুন"}</h2>
+          <h2 id="arrive-h" className="text-base font-bold">{done ? "পেমেন্ট বাকি আছে" : here ? "রাইডার আপনার দরজায় পৌঁছেছেন" : "পেমেন্ট করুন"}</h2>
           <p className="text-sm text-muted-foreground">{done ? "আপনার সবজি পৌঁছে গেছে। এখনই পেমেন্ট করে দিন।" : here ? "পেমেন্ট করুন। রাইডার নিশ্চিত করার পর চলে যাবেন।" : "রাইডার সবজি নিয়ে পৌঁছালে এখান থেকে পেমেন্ট করতে পারবেন।"}</p>
         </div>
-        <p className="ml-auto text-right"><span className="block text-xs text-muted-foreground">পরিশোধ্য</span><span className="text-xl font-bold text-primary">{taka(total)}</span></p>
+        <p className="ml-auto text-right"><span className="block text-xs text-muted-foreground">পরিশোধ্য</span><span className="text-lg font-bold text-primary">{taka(total)}</span></p>
       </div>
 
-      <fieldset disabled={!here} className={cn("flex flex-col gap-4 border-0 p-0 transition-opacity", !here && "pointer-events-none select-none opacity-50")}>
+      <fieldset disabled={!here} className={cn("flex flex-col gap-3 border-0 p-0 transition-opacity", !here && "pointer-events-none select-none opacity-50")}>
       <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="পেমেন্ট পদ্ধতি">
-        {options.map((k) => (
-          <button key={k} type="button" role="radio" aria-checked={m === k} onClick={() => { setM(k); setErr(""); }}
-            className={cn("flex h-14 items-center justify-center gap-2 rounded-xl border-2 px-3 font-bold transition-colors", m === k ? "border-primary bg-soft-green" : "hover:bg-accent")}>
-            {LOGO[k] ? <img src={LOGO[k]} alt={NAME[k]} className="h-8 w-auto rounded-md bg-white px-2 py-1" /> : PAY_METHOD_LABEL[k]}
-          </button>
-        ))}
+        {options.map((k) => {
+          const on = m === k;
+          return (
+            <button key={k} type="button" role="radio" aria-checked={on} onClick={() => { setM(k); setErr(""); }}
+              className={cn("relative flex h-12 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", on ? "border-primary bg-soft-green" : "bg-card hover:bg-accent")}>
+              {LOGO[k] ? <img src={LOGO[k]} alt={NAME[k]} className="h-7 w-auto rounded-md bg-white px-2 py-0.5" /> : <><Banknote size={18} />{NAME[k]}</>}
+              {on && <span className="absolute right-1.5 top-1.5 grid size-4 place-items-center rounded-full bg-primary text-primary-foreground"><Check size={10} strokeWidth={3} /></span>}
+            </button>
+          );
+        })}
       </div>
 
       {m !== "cash" ? (
-        <div className="flex flex-col gap-3 rounded-xl bg-muted p-3">
-          <p className="text-sm">{NAME[m]} অ্যাপে এই নম্বরে <b>Send Money</b> করুন:</p>
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2 rounded-xl bg-muted p-3">
+          <p className="text-sm">১. {NAME[m]} অ্যাপে এই নম্বরে <b>Send Money</b> করুন · ২. TrxID নিচে লিখুন</p>
+          <div className="flex flex-wrap items-center gap-2">
             <b className="text-lg tracking-wide">{toBn(number)}</b>
             <Button type="button" size="sm" variant="outline" onClick={() => { void navigator.clipboard?.writeText(number); toast.success("নম্বর কপি হয়েছে"); }}><Copy size={14} />কপি</Button>
             <span className="ml-auto text-sm font-bold text-primary">{taka(total)}</span>
           </div>
-          <Input value={txn} onChange={(e) => { setTxn(e.target.value.toUpperCase()); setErr(""); }} placeholder="ট্রানজেকশন আইডি (TrxID)" aria-label="ট্রানজেকশন আইডি" className="bg-card" autoCapitalize="characters" />
+          <Input value={txn} onChange={(e) => { setTxn(e.target.value.toUpperCase()); setErr(""); }} placeholder="TrxID লিখুন (অ্যাপের মেসেজে পাবেন)" aria-label="ট্রানজেকশন আইডি" className="h-10 bg-card" autoCapitalize="characters" />
         </div>
-      ) : <p className="rounded-xl bg-muted p-3 text-sm">রাইডারকে <b>{taka(total)}</b> ক্যাশ দিন।</p>}
+      ) : <p className="rounded-xl bg-muted p-3 text-sm">রাইডারের হাতে <b>{taka(total)}</b> ক্যাশ দিন। সম্ভব হলে খুচরা টাকা রাখুন।</p>}
 
       {err && <p className="text-sm text-destructive">{err}</p>}
-      <Button variant="cta" size="lg" className="h-12 rounded-full text-base font-bold" onClick={send} disabled={!here}>
-        <CheckCircle2 size={18} />{m === "cash" ? "ক্যাশে দেব" : "পেমেন্ট করেছি"}
+      <Button variant="cta" size="lg" className="h-11 rounded-full text-base font-bold" onClick={send} disabled={!here || (m !== "cash" && txn.trim().length < 6)}>
+        <CheckCircle2 size={18} />{m === "cash" ? "ক্যাশ দিচ্ছি" : "পেমেন্ট করেছি"}
       </Button>
+      <p className="-mt-1 text-center text-xs text-muted-foreground">{m === "cash" ? "চাপলে রাইডার জানবেন। ক্যাশ নেওয়ার পর তিনি পেমেন্ট নিশ্চিত করবেন।" : "TrxID দিয়ে চাপলে রাইডার জানবেন। তিনি মিলিয়ে নিশ্চিত করবেন।"}</p>
       </fieldset>
       {!here && <p className="flex items-center gap-2 rounded-xl bg-muted p-3 text-sm font-semibold text-muted-foreground"><MapPin size={16} className="shrink-0" />রাইডার পৌঁছালে এই অংশ চালু হবে।</p>}
     </section>

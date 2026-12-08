@@ -164,7 +164,7 @@
 .step-pulse { position: relative; animation: step-breathe 1.8s ease-in-out infinite; }
 .step-pulse::before {
   content: ""; position: absolute; inset: 0; border-radius: 9999px; z-index: -1;
-  background: #6FCF8A; animation: step-ring 1.8s ease-out infinite;
+  background: #FBBF24; animation: step-ring 1.8s ease-out infinite;
 }
 @media (prefers-reduced-motion: reduce) { .step-pulse, .step-pulse::before { animation: none; } .step-pulse::before { opacity: 0.2; transform: scale(1.3); } }
 
