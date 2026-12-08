@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, NavLink, Navigate, Outlet, useNavigate } from "react-router-dom";
+import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { BarChart3, Boxes, ClipboardList, Home, LayoutDashboard, LogOut, MapPin, Menu, MessageSquareWarning, Package, Settings, ShoppingBag, Tag, Truck, Users, UserCog, Warehouse } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { Button } from "@/components/ui/button";
+import { NavListCard, type NavListItem } from "@/components/nav-list-card";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
 import { staffLogout } from "@/lib/actions";
@@ -33,33 +34,27 @@ export default function AdminLayout() {
   const staff = useStaff();
   const db = useDb();
   const nav = useNavigate();
+  const loc = useLocation();
   const [open, setOpen] = useState(false);
   if (!staff) return <Navigate to="/admin/login" replace />;
   const items = NAV.filter((n) => can(staff.role, n.perm) && (n.perm !== "stock" || db.settings.orderMode === "stock"));
   const groups = [...new Set(items.map((n) => n.group))];
   const links = (
-    <nav className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       {groups.map((g) => (
-        <div key={g} className="flex flex-col gap-0.5">
-          <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-white/50">{g}</p>
-          {items.filter((n) => n.group === g).map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)} className={({ isActive }) => cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[14px] transition-colors", isActive ? "bg-white/15 font-semibold text-white" : "text-white/75 hover:bg-white/10 hover:text-white")}>
-              <n.icon size={17} />{n.label}
-            </NavLink>
-          ))}
-        </div>
+        <NavListCard key={g} title={g} items={items.filter((n) => n.group === g).map((n): NavListItem => ({ key: n.to, label: n.label, Icon: n.icon, to: n.to, onClick: () => setOpen(false), active: n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to) }))} />
       ))}
-    </nav>
+    </div>
   );
-  const brand = <Link to="/admin" className="flex items-center gap-2.5 px-2"><span className="grid h-10 w-12 place-items-center rounded-lg bg-white p-1"><img src={logo} alt="live আড়ৎ" className="max-h-full max-w-full object-contain" /></span><span className="leading-tight"><span className="block text-[15px] font-bold text-white">অ্যাডমিন</span><span className="block text-[11px] text-white/60">live আড়ৎ</span></span></Link>;
+  const brand = <Link to="/admin" className="flex items-center gap-2.5 px-1"><span className="grid h-10 w-12 place-items-center rounded-lg border bg-white p-1"><img src={logo} alt="live আড়ৎ" className="max-h-full max-w-full object-contain" /></span><span className="leading-tight"><span className="block text-[15px] font-bold">অ্যাডমিন</span><span className="block text-[11px] text-muted-foreground">live আড়ৎ</span></span></Link>;
   const who = <div className="hidden items-center gap-2 text-sm sm:flex"><span className="grid h-8 w-8 place-items-center rounded-full bg-secondary font-bold text-foreground">{staff.name.slice(0, 1)}</span><span className="leading-tight"><span className="block font-semibold">{staff.name}</span><span className="block text-[11px] text-muted-foreground">{ROLE_LABEL[staff.role!]}</span></span></div>;
   return (
     <div className="min-h-screen bg-muted">
-      <Sheet open={open} onOpenChange={setOpen}><SheetContent side="left" className="w-72 border-0 bg-fresh p-0 text-white [&>button]:text-white"><SheetHeader className="p-4 pb-2"><SheetTitle className="sr-only">অ্যাডমিন মেনু</SheetTitle>{brand}</SheetHeader><div className="overflow-y-auto px-3 pb-6">{links}</div></SheetContent></Sheet>
+      <Sheet open={open} onOpenChange={setOpen}><SheetContent side="left" className="w-72 border-0 bg-muted p-0"><SheetHeader className="p-4 pb-3"><SheetTitle className="sr-only">অ্যাডমিন মেনু</SheetTitle>{brand}</SheetHeader><div className="overflow-y-auto px-3 pb-6">{links}</div></SheetContent></Sheet>
       <div className="flex">
-        <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-6 bg-fresh p-4 lg:flex">
+        <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-4 border-r bg-muted/40 p-3 lg:flex">
           {brand}
-          <div className="-mr-2 flex-1 overflow-y-auto pr-2">{links}</div>
+          <div className="-mr-1.5 flex-1 overflow-y-auto pr-1.5">{links}</div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b bg-card px-4 py-2.5 lg:px-8">

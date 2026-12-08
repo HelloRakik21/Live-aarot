@@ -33,7 +33,7 @@ export default function SettingsPage() {
   return (
     <Guard perm="settings">
       <PageTitle actions={<><Button variant="ghost" disabled={!dirty} onClick={() => setD(structuredClone(db.settings))}>বাতিল</Button><Button disabled={!dirty} onClick={save}>সংরক্ষণ</Button></>}>সেটিংস</PageTitle>
-      <Card className="mb-5 border-primary/30 bg-secondary/50 p-4">
+      <Card className="mb-5 gap-0 p-4">
         <p className="mb-2 font-bold">প্রিভিউ — ইউজার এখন যা দেখবে {dirty && <span className="text-xs font-normal text-muted-foreground">(সংরক্ষণের আগে)</span>}</p>
         <ul className="grid gap-1 text-sm md:grid-cols-2">
           <li>{prev.open ? `আজ ${fmtHM(d.cutoff)}-এর মধ্যে অর্ডার → ${fmtDate(prev.deliveryDate)} সকালে` : prev.reason === "market" ? `অর্ডার বন্ধ, খুলবে ${fmtHM(d.marketEnd)}-এ` : "আজকের অর্ডার বন্ধ (সীমা পূর্ণ)"}</li>

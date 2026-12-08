@@ -37,7 +37,7 @@ export default function Help() {
       </section>
       <section className="grid gap-4 md:grid-cols-2">
         <Card className="flex flex-col gap-2 p-5"><h3 className="text-lg font-bold">যোগাযোগ</h3><a href={`tel:${s.supportPhone}`} className="flex items-center gap-2 font-semibold text-primary"><Phone size={16} />{toBn(s.supportPhone)}</a>{s.supportWhatsapp && <p className="text-sm">WhatsApp: {toBn(s.supportWhatsapp)}</p>}</Card>
-        {s.features.leadCapture && <Card className="p-5"><h3 className="mb-2 text-lg font-bold">আপনার এলাকায় আসছে</h3><LeadForm /></Card>}
+        {s.features.leadCapture && <Card className="gap-0 p-5"><h3 className="mb-2 text-lg font-bold">আপনার এলাকায় আসছে</h3><LeadForm /></Card>}
       </section>
     </main>
   );

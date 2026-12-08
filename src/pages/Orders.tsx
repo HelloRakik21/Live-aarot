@@ -22,7 +22,7 @@ export default function Orders() {
     <main className="mx-auto max-w-3xl px-4 py-8">
       <Breadcrumbs className="mb-4" items={[{ label: "আমার অর্ডার" }]} />
       <h1 className="mb-6 text-xl font-bold text-primary sm:text-2xl">আমার অর্ডার</h1>
-      {list.length === 0 && <Card className="p-8 text-center"><p className="mb-4">এখনো কোনো অর্ডার নেই।</p><Button asChild><Link to="/products">সবজি দেখুন</Link></Button></Card>}
+      {list.length === 0 && <Card className="gap-0 p-8 text-center"><p className="mb-4">এখনো কোনো অর্ডার নেই।</p><Button asChild><Link to="/products">সবজি দেখুন</Link></Button></Card>}
       <div className="flex flex-col gap-3">
         {list.map((o) => (
           <Card key={o.id} className="gap-0 overflow-hidden p-0 transition-colors hover:border-foreground/25">

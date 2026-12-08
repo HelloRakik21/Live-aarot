@@ -97,7 +97,7 @@ export default function Rider() {
     <Guard perm="rider">
       <div className="mx-auto max-w-xl">
         <div className="mb-4 flex items-center gap-2"><h1 className="text-2xl font-bold text-primary">রাইডার — {fmtDate(today)}</h1><div className="ml-auto flex items-center gap-2 text-sm">{staff.role === "owner" && <label className="flex items-center gap-1.5">সব<Switch checked={all} onCheckedChange={setAll} /></label>}{staff.role === "rider" && <Button size="sm" variant="outline" onClick={staffLogout} asChild><Link to="/admin/login">লগআউট</Link></Button>}</div></div>
-        <div className="mb-4 grid grid-cols-3 gap-2 text-center"><Card className="p-3"><p className="text-2xl font-bold">{toBn(todo.length)}</p><p className="text-xs text-muted-foreground">বাকি</p></Card><Card className="p-3"><p className="text-2xl font-bold">{toBn(done.length)}</p><p className="text-xs text-muted-foreground">শেষ</p></Card><Card className="p-3"><p className="text-xl font-bold">{taka(cash)}</p><p className="text-xs text-muted-foreground">ক্যাশ জমা</p></Card></div>
+        <div className="mb-4 grid grid-cols-3 gap-2 text-center"><Card className="gap-0 p-3"><p className="text-2xl font-bold">{toBn(todo.length)}</p><p className="text-xs text-muted-foreground">বাকি</p></Card><Card className="gap-0 p-3"><p className="text-2xl font-bold">{toBn(done.length)}</p><p className="text-xs text-muted-foreground">শেষ</p></Card><Card className="gap-0 p-3"><p className="text-xl font-bold">{taka(cash)}</p><p className="text-xs text-muted-foreground">ক্যাশ জমা</p></Card></div>
         <div className="flex flex-col gap-3">
           {[...todo, ...done].map((o) => {
             const fin = ["delivered", "partial", "failed"].includes(o.status);

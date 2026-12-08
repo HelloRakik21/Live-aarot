@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, Pick } from "@/components/Pick";
 import { ArrivalPay } from "@/components/ArrivalPay";
+import { FeedbackPopup } from "@/components/FeedbackPopup";
 import { ComplaintBadge, PayBadge, StatusBadge } from "@/components/StatusBadge";
 import { submitComplaint, userCancelOrder, userEditOrder } from "@/lib/actions";
 import { useCustomer } from "@/lib/hooks";
@@ -112,7 +113,7 @@ export default function OrderDetail() {
 
         {["placed", "locked", "sourcing", "packing", "out", "delivered", "partial"].includes(o.status) && o.payStatus === "pending" && <ArrivalPay o={o} />}
 
-        {complaints.length > 0 && <Card><CardContent className="flex flex-col gap-2"><CardTitle>আপনার অভিযোগ</CardTitle>{complaints.map((c) => <div key={c.id} className="flex items-center justify-between text-sm"><span>{c.productName} — {c.reason}</span><ComplaintBadge status={c.status}>{({ open: "গৃহীত", refund_requested: "যাচাই চলছে", approved: "অনুমোদিত", refunded: `রিফান্ড সম্পন্ন (${taka(c.amount)})`, adjusted: "পরের অর্ডারে সমন্বয়", rejected: "প্রত্যাখ্যাত" } as const)[c.status]}</ComplaintBadge></div>)}</CardContent></Card>}
+        {complaints.length > 0 && <Card><CardContent className="flex flex-col gap-2"><CardTitle className="text-xl font-bold">আপনার অভিযোগ</CardTitle>{complaints.map((c) => <div key={c.id} className="flex items-center justify-between text-sm"><span>{c.productName} — {c.reason}</span><ComplaintBadge status={c.status}>{({ open: "গৃহীত", refund_requested: "যাচাই চলছে", approved: "অনুমোদিত", refunded: `রিফান্ড সম্পন্ন (${taka(c.amount)})`, adjusted: "পরের অর্ডারে সমন্বয়", rejected: "প্রত্যাখ্যাত" } as const)[c.status]}</ComplaintBadge></div>)}</CardContent></Card>}
 
         <details className="text-sm text-muted-foreground"><summary className="cursor-pointer">অর্ডারের ইতিহাস</summary><ul className="mt-2 flex flex-col gap-1">{o.history.map((h, i) => <li key={i}>{fmtTime(h.at)} — {h.text}</li>)}</ul></details>
       </div>
@@ -146,7 +147,7 @@ export default function OrderDetail() {
           {o.note && <div><h3 className="font-bold">নোট</h3><p className="mt-1 text-muted-foreground">{o.note}</p></div>}
           <div><h3 className="font-bold">সবজি</h3><p className="mt-1 text-muted-foreground">{fmtNum(o.items.length)} ধরন</p></div>
         </section>
-        <Card><CardContent className="flex flex-col gap-3 p-4">
+        <Card className="py-4"><CardContent className="flex flex-col gap-3 px-4">
           <CardTitle className="text-lg font-bold">সবজির তালিকা ({fmtNum(o.items.length)})</CardTitle>
           {o.items.map((i) => {
             const q = edit ? edit[i.productId] ?? 0 : i.qty;
@@ -196,6 +197,7 @@ export default function OrderDetail() {
           </button>
         </section>
       </aside>
+      <FeedbackPopup o={o} />
     </main>
   );
 }

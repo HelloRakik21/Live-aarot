@@ -415,6 +415,19 @@ export function submitPayClaim(id: string, method: "cash" | "bkash" | "nagad", t
   });
   return res;
 }
+/** Customer: rate the service once the order is delivered and paid. */
+export function submitFeedback(id: string, rating: 1 | 2 | 3 | 4, text?: string): Res<null> {
+  let res: Res<null> = { ok: true, data: null };
+  update((d) => {
+    const o = find(d, id);
+    if (!o || o.userPhone !== d.device.phone) { res = fail("অর্ডার পাওয়া যায়নি"); return; }
+    if (!["delivered", "partial"].includes(o.status) || o.payStatus === "pending") { res = fail("পেমেন্ট শেষ হলে ফিডব্যাক দেওয়া যাবে"); return; }
+    o.feedback = { rating, text: text?.trim().slice(0, 500) || undefined, at: Date.now() };
+    hist(o, o.userName, `ফিডব্যাক: ${rating}/4${text?.trim() ? ` — ${text.trim().slice(0, 80)}` : ""}`);
+  });
+  return res;
+}
+export const skipFeedback = (id: string) => update((d) => { const o = find(d, id); if (o && o.userPhone === d.device.phone) o.feedbackSkipped = true; });
 /** Staff: confirm the customer's payment (uses the method the customer picked, else the order's). Works after delivery too. */
 export function clearPayment(id: string) {
   update((d) => {

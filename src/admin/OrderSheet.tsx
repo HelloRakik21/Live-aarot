@@ -38,10 +38,11 @@ export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => 
               <SheetDescription>{fmtDate(o.deliveryDate)} · {o.slotLabel}</SheetDescription>
             </SheetHeader>
             <div className="flex flex-col gap-4 px-4 pb-8 text-[15px]">
-              <div className="rounded-lg bg-secondary p-3">
+              <div className="rounded-lg bg-muted p-3">
                 <p className="font-bold">{o.userName} · <a className="underline" href={`tel:${o.addr.phone}`}>{toBn(o.addr.phone)}</a></p>
                 <p>{o.addr.areaName} · {o.addr.line}</p><p className="text-muted-foreground">{o.addr.landmark}{o.addr.note && ` · ${o.addr.note}`}</p>
               </div>
+              {o.feedback && <div className="rounded-lg border p-3"><p className="text-sm font-semibold text-muted-foreground">গ্রাহকের ফিডব্যাক</p><p className="mt-0.5 font-bold">{({ 4: "😄 দারুণ", 3: "🙂 ভালো", 2: "😕 মোটামুটি", 1: "😠 খারাপ" } as const)[o.feedback.rating]}</p>{o.feedback.text && <p className="mt-1 text-sm">“{o.feedback.text}”</p>}</div>}
               {o.confirmCall === "pending" && <div className="flex items-center justify-between rounded-lg bg-warning-soft p-3"><span>ফোন কনফার্মেশন বাকি (পরপর {toBn(db.settings.failedConfirmThreshold)}বার ডেলিভারি ব্যর্থ)</span>{canEdit && <Button size="sm" onClick={() => markConfirmCall(o.id)}><Phone size={14} />কল সম্পন্ন</Button>}</div>}
               <div className="flex flex-col gap-2">
                 {o.items.map((i) => {

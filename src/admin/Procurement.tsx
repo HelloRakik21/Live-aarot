@@ -12,7 +12,7 @@ import { useOrdering } from "@/lib/hooks";
 import { isLocked } from "@/lib/rules";
 import { useDb } from "@/lib/store";
 import { addDays, fmtDate, todayISO } from "@/lib/time";
-import { fmtNum, normalizeDigits, taka, toBn } from "@/lib/utils";
+import { cn, fmtNum, normalizeDigits, taka, toBn } from "@/lib/utils";
 
 export function useDate() {
   const ord = useOrdering();
@@ -48,23 +48,29 @@ export default function Procurement() {
     <Guard perm="procurement">
       <PageTitle actions={<><DateNav date={date} setDate={setDate} /><Button variant="outline" onClick={() => window.print()}><Printer size={16} />প্রিন্ট</Button><Button onClick={() => { bulkStatus(date, ["placed", "locked"], "sourcing"); toast.success("অর্ডার 'ক্রয় চলছে' হয়েছে"); }}>ক্রয় শুরু</Button></>}>ক্রয় তালিকা</PageTitle>
       {!locked && <p className="mb-3 rounded-lg bg-warning-soft p-3 text-sm">এই তারিখের cut-off এখনো হয়নি — নতুন অর্ডার আসতে পারে, তালিকা বদলাতে পারে।</p>}
-      <p className="mb-3 text-sm text-muted-foreground">{toBn(orders.length)}টি অর্ডার · {toBn(rows.length)}টি সবজি · কেনা হয়েছে {toBn(done)}/{toBn(rows.length)}</p>
+      <div className="mb-4 flex flex-col gap-2 rounded-xl border bg-card p-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="font-bold">কেনা হয়েছে {toBn(done)} / {toBn(rows.length)}<span className="ml-2 text-sm font-normal text-muted-foreground">{done === rows.length && rows.length > 0 ? "সব কেনা শেষ" : `বাকি ${toBn(rows.length - done)}টি`}</span></p>
+          <p className="text-sm text-muted-foreground">{toBn(orders.length)}টি অর্ডার · {toBn(rows.length)}টি সবজি</p>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={rows.length}><div className="h-full rounded-full bg-success transition-all" style={{ width: `${rows.length ? (done / rows.length) * 100 : 0}%` }} /></div>
+      </div>
       <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
-          <TableHeader><TableRow><TableHead className="w-12">কেনা</TableHead><TableHead>সবজি</TableHead><TableHead className="text-right">মোট পরিমাণ</TableHead>{stockMode && <TableHead className="text-right">স্টক → কিনতে হবে</TableHead>}<TableHead className="text-right">অর্ডার দাম</TableHead><TableHead className="w-36">আসল দাম (৳/একক)</TableHead><TableHead /></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead className="w-12">কেনা</TableHead><TableHead>সবজি</TableHead><TableHead className="text-right">কিনতে হবে</TableHead>{stockMode && <TableHead className="text-right">স্টক → কিনতে হবে</TableHead>}<TableHead className="text-right">অর্ডার দাম</TableHead><TableHead className="w-44">আসল দাম (৳/একক)</TableHead><TableHead className="w-28" /></TableRow></TableHeader>
           <TableBody>
             {rows.map((r) => {
               const pr = db.procure[pkey(date, r.id)];
               const k = r.id;
               return (
-                <TableRow key={r.id} className={pr?.notFound ? "bg-error-soft" : pr?.bought ? "bg-secondary/60" : ""}>
-                  <TableCell><Checkbox checked={!!pr?.bought} onCheckedChange={(v) => setBought(date, r.id, v === true, Number(normalizeDigits(actual[k] ?? "")) || pr?.actual)} /></TableCell>
-                  <TableCell className="font-semibold">{r.p.emoji} {r.p.bn}<span className="block text-xs font-normal text-muted-foreground">{r.p.unit} · {toBn(r.n)}টি অর্ডার</span></TableCell>
-                  <TableCell className="text-right text-lg font-bold">{fmtNum(r.qty)}</TableCell>
+                <TableRow key={r.id} className={cn(pr?.notFound ? "bg-error-soft" : pr?.bought && "bg-emerald-50/70 dark:bg-emerald-400/5")}>
+                  <TableCell className="py-2"><Checkbox className="size-5" aria-label={`${r.p.bn} কেনা হয়েছে`} checked={!!pr?.bought} onCheckedChange={(v) => setBought(date, r.id, v === true, Number(normalizeDigits(actual[k] ?? "")) || pr?.actual)} /></TableCell>
+                  <TableCell className={cn("font-semibold", pr?.bought && "text-muted-foreground")}>{r.p.emoji} <span className={cn(pr?.bought && "line-through decoration-1")}>{r.p.bn}</span><span className="block text-xs font-normal text-muted-foreground">{r.p.unit} · {toBn(r.n)}টি অর্ডার</span></TableCell>
+                  <TableCell className="text-right"><span className="block text-lg font-bold leading-tight">{fmtNum(r.qty)}</span><span className="block text-xs text-muted-foreground">× {r.p.unit}</span></TableCell>
                   {stockMode && <TableCell className="text-right">{fmtNum(r.p.stock ?? 0)} → <b>{fmtNum(Math.max(0, r.qty - (r.p.stock ?? 0)))}</b></TableCell>}
                   <TableCell className="text-right">{taka(r.p.price)}</TableCell>
-                  <TableCell><Input inputMode="decimal" className="h-9" placeholder={pr?.actual ? String(pr.actual) : "আসল দাম"} value={actual[k] ?? ""} onChange={(e) => setActual({ ...actual, [k]: e.target.value })} onBlur={() => { const n = Number(normalizeDigits(actual[k] ?? "")); if (n > 0) setBought(date, r.id, !!pr?.bought, n); }} /></TableCell>
-                  <TableCell>{pr?.notFound ? <Button size="sm" variant="outline" onClick={() => setNotFound(date, r.id, false)}><Badge variant="sale">পাওয়া যায়নি</Badge> ফেরান</Button> : <Button size="sm" variant="outline" onClick={() => { setNotFound(date, r.id, true); toast.warning(`${r.p.bn} — প্রভাবিত অর্ডারগুলো চিহ্নিত হয়েছে`); }}>পাওয়া যায়নি</Button>}</TableCell>
+                  <TableCell><div className="relative"><span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">৳</span><Input inputMode="decimal" className="h-10 pl-7" aria-label={`${r.p.bn} আসল দাম`} placeholder={pr?.actual ? String(pr.actual) : String(r.p.price)} value={actual[k] ?? ""} onChange={(e) => setActual({ ...actual, [k]: e.target.value })} onBlur={() => { const n = Number(normalizeDigits(actual[k] ?? "")); if (n > 0) setBought(date, r.id, !!pr?.bought, n); }} /></div>{pr?.actual ? <span className={cn("mt-1 block text-xs font-semibold", pr.actual > r.p.price ? "text-destructive" : pr.actual < r.p.price ? "text-success" : "text-muted-foreground")}>{pr.actual === r.p.price ? "অর্ডার দামের সমান" : `${pr.actual > r.p.price ? "▲" : "▼"} ${taka(Math.abs(pr.actual - r.p.price))} ${pr.actual > r.p.price ? "বেশি" : "কম"}`}</span> : null}</TableCell>
+                  <TableCell className="text-right">{pr?.notFound ? <Button size="sm" variant="outline" onClick={() => setNotFound(date, r.id, false)}>ফেরান</Button> : <Button size="sm" variant="ghost" className="text-muted-foreground hover:text-destructive" onClick={() => { setNotFound(date, r.id, true); toast.warning(`${r.p.bn} — প্রভাবিত অর্ডারগুলো চিহ্নিত হয়েছে`); }}>পাওয়া যায়নি</Button>}{pr?.notFound && <Badge variant="sale" className="ml-2">পাওয়া যায়নি</Badge>}</TableCell>
                 </TableRow>
               );
             })}

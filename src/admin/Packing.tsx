@@ -15,7 +15,7 @@ import { assignRider, bulkStatus, markConfirmCall, markPacked, setOrderStatus, s
 import { DeliverButtons } from "./Rider";
 import { PAY_METHOD_LABEL, activeItems } from "@/lib/rules";
 import { useDb } from "@/lib/store";
-import { fmtNum, taka, toBn } from "@/lib/utils";
+import { cn, fmtNum, taka, toBn } from "@/lib/utils";
 
 export default function Packing() {
   const db = useDb();
@@ -34,19 +34,42 @@ export default function Packing() {
   return (
     <Guard perm="packing">
       <PageTitle actions={<><DateNav date={date} setDate={setDate} /><Button variant="outline" onClick={() => window.print()}><Printer size={16} />প্রিন্ট</Button></>}>প্যাকিং ও ডেলিভারি</PageTitle>
-      {calls.length > 0 && <Card className="mb-4 border-warning bg-warning-soft p-4"><p className="mb-2 font-bold">ফোন কনফার্মেশন বাকি ({toBn(calls.length)})</p><div className="flex flex-wrap gap-2">{calls.map((o) => <Button key={o.id} size="sm" variant="outline" onClick={() => { markConfirmCall(o.id); toast.success("কল সম্পন্ন"); }}><Phone size={13} />{o.userName} · {toBn(o.addr.phone)}</Button>)}</div></Card>}
+      {calls.length > 0 && <Card className="mb-4 gap-0 border-amber-600/25 bg-amber-50 p-4 dark:border-amber-300/20 dark:bg-amber-400/10"><p className="mb-2 font-bold">ফোন কনফার্মেশন বাকি ({toBn(calls.length)})</p><div className="flex flex-wrap gap-2">{calls.map((o) => <Button key={o.id} size="sm" variant="outline" onClick={() => { markConfirmCall(o.id); toast.success("কল সম্পন্ন"); }}><Phone size={13} />{o.userName} · {toBn(o.addr.phone)}</Button>)}</div></Card>}
       <Tabs defaultValue="pack">
         <TabsList><TabsTrigger value="pack">প্যাকিং চেকলিস্ট</TabsTrigger><TabsTrigger value="deliver">ডেলিভারি তালিকা</TabsTrigger></TabsList>
         <TabsContent value="pack" className="mt-4 flex flex-col gap-3">
           <div className="flex gap-2"><Button size="sm" onClick={() => { bulkStatus(date, ["sourcing", "locked", "placed"], "packing"); toast.success("প্যাকিং শুরু"); }}>সব অর্ডার প্যাকিংয়ে</Button></div>
           <div className="grid gap-3 lg:grid-cols-2">
             {orders.filter((o) => o.status !== "failed").map((o) => (
-              <Card key={o.id} className={`p-4 ${o.packed ? "border-primary bg-secondary/50" : ""}`}>
-                <div className="mb-2 flex items-center gap-2"><button className="font-bold underline" onClick={() => setSel(o.id)}>#{toBn(o.id.replace("AR-", ""))}</button><span className="text-sm text-muted-foreground">{o.addr.areaName} · {o.userName}</span>{o.packed && <Badge variant="organic" className="ml-auto">প্যাক</Badge>}</div>
-                <div className="flex flex-col gap-1.5">
-                  {activeItems(o).map((i) => <div key={i.productId} className="flex items-center gap-2 text-sm"><span className="flex-1">{i.name} <span className="text-muted-foreground">({i.unit})</span></span><span className="text-muted-foreground">চাওয়া {fmtNum(i.qty)}</span><Input className="h-8 w-16" inputMode="decimal" defaultValue={i.packedQty ?? i.qty} onBlur={(e) => setPacked(o.id, i.productId, Number(e.target.value) || i.qty)} aria-label="প্যাক করা পরিমাণ" /></div>)}
+              <Card key={o.id} className={cn("gap-0 overflow-hidden p-0", o.packed && "border-success/40")}>
+                <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-3">
+                  <button className="font-bold hover:underline" onClick={() => setSel(o.id)}>#{toBn(o.id.replace("AR-", ""))}</button>
+                  <span className="min-w-0 truncate text-sm text-muted-foreground">{o.addr.areaName} · {o.userName}</span>
+                  {o.packed && <Badge variant="organic" className="ml-auto shrink-0"><Check size={12} />প্যাক হয়েছে</Badge>}
                 </div>
-                <Button size="sm" className="mt-3" variant={o.packed ? "outline" : "default"} onClick={() => markPacked(o.id, !o.packed)}><Check size={14} />{o.packed ? "প্যাক বাতিল" : "প্যাক সম্পন্ন"}</Button>
+                <div className="flex flex-1 flex-col gap-1 px-4 py-3">
+                  <div className="grid grid-cols-[1fr_auto_5.5rem] items-center gap-3 pb-1 text-xs font-semibold text-muted-foreground"><span>পণ্য</span><span className="text-right">চাওয়া</span><span className="text-center">প্যাক করা</span></div>
+                  {activeItems(o).map((i) => {
+                    const diff = i.packedQty !== undefined && i.packedQty !== i.qty;
+                    return (
+                      <div key={i.productId} className="grid grid-cols-[1fr_auto_5.5rem] items-center gap-3 text-sm">
+                        <span className="min-w-0">{i.name} <span className="text-muted-foreground">({i.unit})</span></span>
+                        <span className="text-right font-semibold tabular-nums text-muted-foreground">{fmtNum(i.qty)}</span>
+                        <Input className={cn("h-9 text-center font-bold", diff && "border-warning bg-warning-soft")} inputMode="decimal" defaultValue={i.packedQty ?? i.qty} onBlur={(e) => setPacked(o.id, i.productId, Number(e.target.value) || i.qty)} aria-label={`${i.name} প্যাক করা পরিমাণ`} />
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-2 border-t px-4 py-3">
+                  {o.packed ? (
+                    <>
+                      <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={15} />প্যাক সম্পন্ন</span>
+                      <Button size="sm" variant="ghost" className="ml-auto text-muted-foreground" onClick={() => markPacked(o.id, false)}>ফিরিয়ে নিন</Button>
+                    </>
+                  ) : (
+                    <Button size="sm" className="w-full" onClick={() => markPacked(o.id, true)}><Check size={14} />প্যাক সম্পন্ন করুন</Button>
+                  )}
+                </div>
               </Card>
             ))}
           </div>

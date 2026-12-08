@@ -27,6 +27,7 @@ export type Order = {
   /** Coupon code used and the ৳ it took off the subtotal. */ coupon?: string; discount?: number; /** Customer note for the order. */ note?: string;
   reminder: boolean; packed?: boolean; deliveredAt?: number; cashReceived?: number;
   /** Rider is at the door; customer can now pay in the app. */ arrivedAt?: number;
+  /** Customer's rating (1 = bad … 4 = great) after the payment was cleared; `feedbackSkipped` stops the popup from coming back. */ feedback?: { rating: 1 | 2 | 3 | 4; text?: string; at: number }; feedbackSkipped?: boolean;
   /** What the customer chose / sent at the door; the rider clears it. */ payClaim?: { method: "cash" | "bkash" | "nagad"; txn?: string; at: number }; history: { at: number; by: string; text: string }[];
 };
 export type Complaint = {
