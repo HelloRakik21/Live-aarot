@@ -24,6 +24,7 @@ export type Order = {
   addr: { areaId: string; areaName: string; line: string; landmark: string; note: string; phone: string };
   payMethod: string; payStatus: PayStatus; items: OrderItem[]; deliveryCharge: number; subtotalEst: number; totalEst: number; finalTotal?: number;
   riderPhone?: string; createdAt: number; cancelReason?: string; cancelledBy?: "user" | "admin"; failReason?: string; confirmCall?: "pending" | "done";
+  /** Coupon code used and the ৳ it took off the subtotal. */ coupon?: string; discount?: number; /** Customer note for the order. */ note?: string;
   reminder: boolean; packed?: boolean; deliveredAt?: number; cashReceived?: number;
   /** Rider is at the door; customer can now pay in the app. */ arrivedAt?: number;
   /** What the customer chose / sent at the door; the rider clears it. */ payClaim?: { method: "cash" | "bkash" | "nagad"; txn?: string; at: number }; history: { at: number; by: string; text: string }[];

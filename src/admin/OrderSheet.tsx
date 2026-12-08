@@ -57,6 +57,7 @@ export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => 
                 {edit && addable.length > 0 && <Pick value="" onChange={(v) => setEdit({ ...edit, [v]: 1 })} placeholder="+ পণ্য যোগ করুন" options={addable.map((p) => ({ value: p.id, label: `${p.bn} — ${taka(p.price)}` }))} className="h-9 w-full" />}
               </div>
               <Separator />
+              {o.discount ? <div className="flex justify-between text-success"><span>ছাড় ({o.coupon})</span><span>−{taka(o.discount)}</span></div> : null}
               <div className="flex justify-between"><span>ডেলিভারি চার্জ</span><span>{taka(o.deliveryCharge)}</span></div>
               <div className="flex justify-between font-bold text-primary"><span>{o.finalTotal ? "চূড়ান্ত মোট" : "আনুমানিক মোট"}</span><span>{taka(o.finalTotal ?? Math.round(orderSubtotal(o) + o.deliveryCharge))}</span></div>
               <p className="text-sm text-muted-foreground">{PAY_METHOD_LABEL[o.payMethod]}</p>

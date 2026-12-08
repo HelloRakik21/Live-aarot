@@ -3,11 +3,16 @@ export type EventKey = "order_placed" | "out_for_delivery" | "delivered" | "pric
 export const EVENT_LABEL: Record<EventKey, string> = {
   order_placed: "অর্ডার গৃহীত", out_for_delivery: "পথে", delivered: "পৌঁছেছে", price_changed: "দাম বদলেছে", cutoff_soon: "cut-off 1 ঘণ্টা বাকি", cutoff_passed: "cut-off পার", cooking: "রান্নার সময়ের রিমাইন্ডার", delay: "দেরি হতে পারে", arrived: "রাইডার দরজায়",
 };
+export type Coupon = { code: string; kind: "percent" | "amount" | "free_delivery"; value: number; minOrder: number; active: boolean };
 export type Settings = {
   orderMode: "preorder" | "stock";
   outOfStockPolicy: "cancel" | "partial" | "ask" | "auto";
   cutoff: string; marketStart: string; marketEnd: string; dailyCapacity: number;
   minOrder: number; defaultDeliveryCharge: number;
+  /** Delivery is free from this subtotal (৳). 0 = off. */ freeDeliveryOver: number;
+  coupons: Coupon[];
+  /** Set once the default promo codes have been added to saved data. */ couponsSeeded?: boolean;
+  /** Set once the per-area delivery charges were applied to saved data. */ areaChargesSeeded?: boolean;
   offWeekdays: number[]; holidays: { date: string; label: string }[];
   slots: Slot[]; areaSlots: boolean;
   payments: { cash: boolean; bkash: boolean; nagad: boolean; card: boolean };
@@ -25,7 +30,11 @@ export type Settings = {
 export const defaultSettings: Settings = {
   orderMode: "preorder", outOfStockPolicy: "partial",
   cutoff: "23:00", marketStart: "07:00", marketEnd: "10:00", dailyCapacity: 300,
-  minOrder: 50, defaultDeliveryCharge: 0,
+  minOrder: 50, defaultDeliveryCharge: 0, freeDeliveryOver: 0, couponsSeeded: true, areaChargesSeeded: true,
+  coupons: [
+    { code: "WELCOME50", kind: "amount", value: 50, minOrder: 500, active: true },
+    { code: "DEL30", kind: "amount", value: 30, minOrder: 300, active: true },
+  ],
   offWeekdays: [5], holidays: [],
   slots: [
     { id: "s1", label: "সকাল 7টা – 9টা", active: true, areaIds: [] },

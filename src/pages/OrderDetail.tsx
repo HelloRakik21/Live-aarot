@@ -122,6 +122,7 @@ export default function OrderDetail() {
           <p>{o.addr.areaName} · {o.addr.line}</p>
           <p className="text-muted-foreground">{o.addr.landmark}{o.addr.note && ` · ${o.addr.note}`}</p>
           <p className="text-muted-foreground">যোগাযোগ: {toBn(o.addr.phone)}</p>
+          {o.note && <p className="text-muted-foreground">নোট: {o.note}</p>}
         </CardContent></Card>
 
         <Card><CardContent className="flex flex-col gap-1 text-[15px]">
@@ -164,6 +165,7 @@ export default function OrderDetail() {
             );
           })}
           <hr />
+          {o.discount ? <div className="flex justify-between text-success"><span>ছাড় ({o.coupon})</span><span>−{taka(o.discount)}</span></div> : null}
           <div className="flex justify-between"><span>ডেলিভারি চার্জ</span><span>{taka(o.deliveryCharge)}</span></div>
           <div className="flex justify-between text-lg font-bold text-primary"><span>{o.finalTotal ? "চূড়ান্ত মোট" : "আনুমানিক মোট"}</span><span>{o.finalTotal ? taka(o.finalTotal) : `~${taka(Math.round(orderSubtotal(o) + o.deliveryCharge))}`}</span></div>
           <div className="flex flex-wrap gap-2 pt-1">

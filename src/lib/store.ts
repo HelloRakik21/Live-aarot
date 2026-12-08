@@ -31,6 +31,20 @@ function load(): Db {
         // One-time: Nagad payment on by default (admin can switch it off afterwards).
         if (!localStorage.getItem("aarot.pay.nagad1")) { d.settings.payments.nagad = true; localStorage.setItem("aarot.pay.nagad1", "1"); }
         // Newer settings keys for older saved data.
+        d.settings.coupons ??= []; d.settings.freeDeliveryOver ??= 0;
+        // One-time: the two promo codes from the existing site (the admin can edit or remove them afterwards).
+        // The marker lives inside the saved data itself, so it can never get out of step with the coupons.
+        if (!d.settings.couponsSeeded) {
+          for (const c of makeSeed().settings.coupons) if (!d.settings.coupons.some((x) => x.code === c.code)) d.settings.coupons.push(c);
+          d.settings.couponsSeeded = true;
+          try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* quota */ }
+        }
+        if (!d.settings.areaChargesSeeded) {
+          const seed = new Map(makeSeed().areas.map((a) => [a.id, a.charge]));
+          d.areas.forEach((a) => { if (!a.charge && seed.get(a.id)) a.charge = seed.get(a.id)!; });
+          d.settings.areaChargesSeeded = true;
+          try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* quota */ }
+        }
         d.settings.templates.arrived ??= makeSeed().settings.templates.arrived;
         d.settings.nagadNumber ??= d.settings.bkashNumber;
         // The placeholder number is replaced with the real one (an admin-edited number is left alone).

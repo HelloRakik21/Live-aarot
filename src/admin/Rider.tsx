@@ -27,7 +27,7 @@ export function DeliverButtons({ id, label = "পৌঁছেছে" }: { id: st
   const [method, setMethod] = useState<"cash" | "bkash" | "nagad">(o.payMethod === "bkash" || o.payMethod === "nagad" ? o.payMethod : "cash");
   const [cleared, setCleared] = useState(false);
   const [why, setWhy] = useState(FAILS[0]);
-  const total = Math.round(activeItems(o).reduce((a, i) => a + (i.packedQty ?? i.qty) * (i.actualPrice ?? i.orderPrice), 0) + o.deliveryCharge);
+  const total = Math.round(activeItems(o).reduce((a, i) => a + (i.packedQty ?? i.qty) * (i.actualPrice ?? i.orderPrice), 0) - (o.discount ?? 0) + o.deliveryCharge);
   return (
     <>
       <div className="flex gap-1.5"><Button size="sm" variant={label === "পৌঁছেছে" ? "default" : "outline"} onClick={() => setOpen("ok")}>{label}</Button><Button size="sm" variant="outline" onClick={() => setOpen("fail")}>ব্যর্থ</Button></div>
@@ -105,6 +105,7 @@ export default function Rider() {
               <Card key={o.id} className={`flex flex-col gap-2 p-4 ${fin ? "opacity-70" : ""}`}>
                 <div className="flex items-center gap-2"><b>#{toBn(o.id.replace("AR-", ""))}</b><span className="text-sm text-muted-foreground">{o.slotLabel}</span><span className="ml-auto"><PayBadge status={o.payStatus} /></span></div>
                 <p className="flex items-start gap-1.5 text-[15px]"><MapPin size={16} className="mt-1 shrink-0 text-primary" /><span><b>{o.addr.areaName}</b> · {o.addr.line}<br /><span className="text-lg font-bold">{o.addr.landmark}</span>{o.addr.note && <><br /><span className="text-muted-foreground">নোট: {o.addr.note}</span></>}</span></p>
+                {o.note && <p className="rounded-lg bg-soft-amber p-2 text-sm font-semibold text-amber-ink">গ্রাহকের নোট: {o.note}</p>}
                 <p className="text-sm text-muted-foreground">{activeItems(o).map((i) => `${i.name}×${fmtNum(i.qty)}`).join(", ")}</p>
                 <div className="flex items-center gap-2">
                   <span className="text-lg font-bold text-primary">{PAY_NAME[(o.payClaim?.method ?? o.payMethod) as keyof typeof PAY_NAME] ?? o.payMethod} {taka(o.finalTotal ?? o.totalEst)}</span>

@@ -19,8 +19,9 @@ export function useCart() {
     const count = lines.length;
     const changes = lines.filter((l) => l.snap !== l.p.price);
     const area = db.areas.find((a) => a.id === db.device.areaId);
-    const charge = area ? area.charge || db.settings.defaultDeliveryCharge : db.settings.defaultDeliveryCharge;
-    return { lines, subtotal, count, changes, charge, total: db.settings.roundTotal ? Math.round(subtotal + charge) : subtotal + charge, below: subtotal < db.settings.minOrder };
+    const baseCharge = area ? area.charge || db.settings.defaultDeliveryCharge : db.settings.defaultDeliveryCharge;
+    const charge = db.settings.freeDeliveryOver > 0 && subtotal >= db.settings.freeDeliveryOver ? 0 : baseCharge;
+    return { lines, subtotal, count, changes, charge, baseCharge, total: db.settings.roundTotal ? Math.round(subtotal + charge) : subtotal + charge, below: subtotal < db.settings.minOrder };
   }, [db]);
 }
 export function matchProduct(p: Product, q: string) {

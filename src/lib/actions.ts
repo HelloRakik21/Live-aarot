@@ -1,7 +1,7 @@
 import { getDb, resetAll, update } from "./store";
 import type { Address, Area, Basket, Complaint, Db, Order, OrderItem, OrderStatus, Product, Role, User } from "./types";
 import type { Settings } from "./settings";
-import { activeItems, calcTotals, canUserEdit, itemFromProduct, orderingState, orderSubtotal } from "./rules";
+import { activeItems, applyOffers, canUserEdit, itemFromProduct, orderingState, orderSubtotal } from "./rules";
 import { notify } from "./notify";
 import { dhaka, parseHM } from "./time";
 import { isValidPhone, normalizePhone, roundTaka, taka, uid } from "./utils";
@@ -132,7 +132,7 @@ export function saveAddress(a: Omit<Address, "id" | "phone"> & { id?: string }):
 export const deleteAddress = (id: string) => update((d) => { d.addresses = d.addresses.filter((a) => a.id !== id); });
 
 // ───── অর্ডার ─────
-export function placeOrder(input: { addressId: string; slotId: string; payMethod: string; idem: string; reminder?: boolean }): Res<Order> {
+export function placeOrder(input: { addressId: string; slotId: string; payMethod: string; idem: string; reminder?: boolean; coupon?: string; note?: string }): Res<Order> {
   let res: Res<Order> = fail("ত্রুটি");
   update((d) => {
     const dup = d.orders.find((o) => o.idem === input.idem);
@@ -159,7 +159,10 @@ export function placeOrder(input: { addressId: string; slotId: string; payMethod
       if (s.orderMode === "stock" && (p.stock ?? 0) < qty) { res = fail(`${p.bn} শেষ`); return; }
       items.push(itemFromProduct(p, qty));
     }
-    const t = calcTotals(s, items.map((i) => ({ qty: i.qty, price: i.orderPrice })), area.charge || s.defaultDeliveryCharge);
+    const sub0 = items.reduce((a, i) => a + i.qty * i.orderPrice, 0);
+    const off = applyOffers(s, sub0, area.charge || s.defaultDeliveryCharge, input.coupon);
+    if (off.error) { res = fail(off.error); return; }
+    const t = { sub: sub0, charge: off.charge, total: off.total };
     if (t.sub < s.minOrder) { res = fail(`ন্যূনতম অর্ডার ${taka(s.minOrder)}`); return; }
     const delivered = d.orders.some((o) => o.userPhone === phone && o.status === "delivered");
     if (s.firstOrderLimit > 0 && !delivered && t.total > s.firstOrderLimit) { res = fail(`প্রথম অর্ডারে সর্বোচ্চ ${taka(s.firstOrderLimit)} পর্যন্ত নেওয়া যায়`); return; }
@@ -168,6 +171,7 @@ export function placeOrder(input: { addressId: string; slotId: string; payMethod
       id: "AR-" + ++d.counter, idem: input.idem, userPhone: phone, userName: user.name, status: "placed", deliveryDate: st.deliveryDate, slotId: slot.id, slotLabel: slot.label,
       addr: { areaId: area.id, areaName: area.bn, line: addr.line, landmark: addr.landmark, note: addr.note, phone: addr.contactPhone },
       payMethod: input.payMethod, payStatus: "pending", items, deliveryCharge: t.charge, subtotalEst: t.sub, totalEst: t.total, createdAt: Date.now(),
+      coupon: off.coupon?.code, discount: off.discount || undefined, note: input.note?.trim() || undefined,
       confirmCall: user.failStreak >= s.failedConfirmThreshold ? "pending" : undefined, reminder: !!input.reminder, history: [],
     };
     hist(o, user.name, "অর্ডার গৃহীত");
@@ -200,7 +204,7 @@ export function userEditOrder(id: string, items: { productId: string; qty: numbe
     if (!next.length) { res = fail("সব পণ্য মুছলে অর্ডার বাতিল করুন"); return; }
     const sub = next.reduce((a, i) => a + i.qty * i.orderPrice, 0);
     if (sub < d.settings.minOrder) { res = fail(`ন্যূনতম অর্ডার ${taka(d.settings.minOrder)}`); return; }
-    o.items = next; o.subtotalEst = sub; o.totalEst = d.settings.roundTotal ? Math.round(sub + o.deliveryCharge) : sub + o.deliveryCharge;
+    o.items = next; o.subtotalEst = sub; o.totalEst = d.settings.roundTotal ? Math.round(Math.max(0, sub - (o.discount ?? 0) + o.deliveryCharge)) : Math.max(0, sub - (o.discount ?? 0) + o.deliveryCharge);
     hist(o, o.userName, "অর্ডার সম্পাদনা");
     res = ok(null);
   });
@@ -372,11 +376,11 @@ export function adminEditItems(id: string, items: { productId: string; qty: numb
       const old = o.items.find((x) => x.productId === it.productId); const p = d.products.find((x) => x.id === it.productId);
       if (old) next.push({ ...old, qty: it.qty }); else if (p) next.push(itemFromProduct(p, it.qty));
     }
-    o.items = next; o.subtotalEst = next.reduce((a, i) => a + i.qty * i.orderPrice, 0); o.totalEst = roundTaka(o.subtotalEst + o.deliveryCharge);
+    o.items = next; o.subtotalEst = next.reduce((a, i) => a + i.qty * i.orderPrice, 0); o.totalEst = roundTaka(Math.max(0, o.subtotalEst - (o.discount ?? 0) + o.deliveryCharge));
     hist(o, staffName(d), "কার্ট সম্পাদনা (কলে)"); audit(d, "অর্ডার সম্পাদনা", id, before, next.map((i) => `${i.name}×${i.qty}`).join(", "));
   });
 }
-function finalTotal(d: Db, o: Order) { const t = activeItems(o).reduce((a, i) => a + (i.packedQty ?? i.qty) * (i.actualPrice ?? i.orderPrice), 0) + o.deliveryCharge; return d.settings.roundTotal ? Math.round(t) : t; }
+function finalTotal(d: Db, o: Order) { const t = activeItems(o).reduce((a, i) => a + (i.packedQty ?? i.qty) * (i.actualPrice ?? i.orderPrice), 0) - (o.discount ?? 0) + o.deliveryCharge; if (t < 0) return 0; return d.settings.roundTotal ? Math.round(t) : t; }
 export function markDelivered(id: string, method: "cash" | "bkash" | "nagad", cleared: boolean) {
   update((d) => {
     const o = find(d, id); if (!o) return;
@@ -404,6 +408,7 @@ export function submitPayClaim(id: string, method: "cash" | "bkash" | "nagad", t
     const o = find(d, id);
     if (!o || o.userPhone !== d.device.phone) { res = fail("অর্ডার পাওয়া যায়নি"); return; }
     if (!["placed", "locked", "sourcing", "packing", "out", "delivered", "partial"].includes(o.status) || o.payStatus !== "pending") { res = fail("এখন পেমেন্টের সময় নয়"); return; }
+    if (!o.arrivedAt && o.status !== "delivered" && o.status !== "partial") { res = fail("রাইডার পৌঁছালে পেমেন্ট করতে পারবেন"); return; }
     if (method !== "cash" && !(txn && txn.trim().length >= 6)) { res = fail("ট্রানজেকশন আইডি দিন"); return; }
     o.payClaim = { method, txn: txn?.trim(), at: Date.now() };
     hist(o, o.userName, `পেমেন্ট: ${method === "cash" ? "ক্যাশ দেবেন" : `${method === "nagad" ? "নগদ" : "bKash"} পাঠিয়েছেন (${txn?.trim()})`}`);

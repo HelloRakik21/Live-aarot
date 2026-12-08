@@ -199,3 +199,4 @@
 @keyframes slide-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 .slide-chev { animation: slide-chev 1.2s ease-in-out infinite; opacity: 0.35; }
 @keyframes slide-chev { 0%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+

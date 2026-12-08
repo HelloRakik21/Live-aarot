@@ -48,6 +48,7 @@ export default function Confirmation() {
             <Row k="পেমেন্ট">{PAY_METHOD_LABEL[o.payMethod]} · আনুমানিক ~{taka(o.totalEst)}</Row>
             <Row k="ডেলিভারির ঠিকানা">{o.addr.line}<br />{o.addr.landmark && <>{o.addr.landmark}<br /></>}{o.addr.areaName}</Row>
             <Row k="ডেলিভারির সময়">{fmtDate(o.deliveryDate)}<br />{o.slotLabel}</Row>
+            {o.note && <Row k="আপনার নোট">{o.note}</Row>}
           </div>
         </CardContent></Card>
 
@@ -66,6 +67,7 @@ export default function Confirmation() {
         ))}
         <hr />
         <div className="flex justify-between text-[15px]"><span>সবজির আনুমানিক দাম</span><span>~{taka(o.subtotalEst)}</span></div>
+        {o.discount ? <div className="flex justify-between text-[15px] text-success"><span>ছাড় ({o.coupon})</span><span>−{taka(o.discount)}</span></div> : null}
         <div className="flex justify-between text-[15px]"><span>ডেলিভারি চার্জ</span><span>{taka(o.deliveryCharge)}</span></div>
         <div className="flex items-baseline justify-between text-lg font-bold"><span>আনুমানিক মোট</span><span className="text-primary">~{taka(o.totalEst)}</span></div>
       </CardContent></Card>

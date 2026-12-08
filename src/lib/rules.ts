@@ -54,6 +54,23 @@ export function calcTotals(s: Settings, items: { qty: number; price: number }[],
   const total = sub + charge;
   return { sub, charge, total: s.roundTotal ? Math.round(total) : total };
 }
+/** Delivery charge after the free-delivery threshold, a coupon and the discount it gives. Pure; used by cart, checkout and placeOrder. */
+export function applyOffers(s: Settings, sub: number, baseCharge: number, code?: string) {
+  const t = (code ?? "").trim().toUpperCase();
+  const c = t ? s.coupons.find((x) => x.active && x.code.toUpperCase() === t) : undefined;
+  let error = "";
+  if (t && !c) error = "কুপনটি সঠিক নয়";
+  else if (c && sub < c.minOrder) error = `ন্যূনতম ${Math.round(c.minOrder)} টাকার অর্ডার প্রয়োজন`;
+  const coupon = error ? undefined : c;
+  let charge = baseCharge;
+  const freeByThreshold = s.freeDeliveryOver > 0 && sub >= s.freeDeliveryOver;
+  if (freeByThreshold || coupon?.kind === "free_delivery") charge = 0;
+  let discount = 0;
+  if (coupon?.kind === "percent") discount = Math.round((sub * Math.min(coupon.value, 100)) / 100);
+  else if (coupon?.kind === "amount") discount = Math.min(Math.round(coupon.value), sub);
+  const total = Math.max(0, sub - discount + charge);
+  return { coupon, error, charge, discount, freeByThreshold, freeByCoupon: coupon?.kind === "free_delivery", saved: discount + (baseCharge - charge), total: s.roundTotal ? Math.round(total) : total };
+}
 export const orderSubtotal = (o: Order, useActual = false) => o.items.filter((i) => i.status !== "cancelled" && i.status !== "unavailable").reduce((a, i) => a + i.qty * (useActual ? i.actualPrice ?? i.orderPrice : i.orderPrice), 0);
 export const itemFromProduct = (p: Product, qty: number): OrderItem => ({ productId: p.id, name: p.bn, unit: p.unit, qty, orderPrice: p.price, status: "ok" });
 

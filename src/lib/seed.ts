@@ -3,10 +3,10 @@ import type { Address, Area, Basket, Db, Order, OrderItem, Product, User, Catego
 import { addDays, todayISO } from "./time";
 
 const areas: Area[] = [
-  { id: "dhanmondi", bn: "ধানমন্ডি", en: "Dhanmondi", aliases: ["ধানমণ্ডি", "dhanmondi"], active: true, charge: 0 },
-  { id: "lalmatia", bn: "লালমাটিয়া", en: "Lalmatia", aliases: ["লালমাটিয়া", "lalmatia"], active: true, charge: 0 },
-  { id: "mohammadpur", bn: "মোহাম্মদপুর", en: "Mohammadpur", aliases: ["মোহাম্মাদপুর", "mohammadpur", "mohammedpur"], active: true, charge: 0 },
-  { id: "basila", bn: "বসিলা", en: "Basila", aliases: ["basila"], active: true, charge: 0 },
+  { id: "dhanmondi", bn: "ধানমন্ডি", en: "Dhanmondi", aliases: ["ধানমণ্ডি", "dhanmondi"], active: true, charge: 30 },
+  { id: "lalmatia", bn: "লালমাটিয়া", en: "Lalmatia", aliases: ["লালমাটিয়া", "lalmatia"], active: true, charge: 25 },
+  { id: "mohammadpur", bn: "মোহাম্মদপুর", en: "Mohammadpur", aliases: ["মোহাম্মাদপুর", "mohammadpur", "mohammedpur"], active: true, charge: 35 },
+  { id: "basila", bn: "বসিলা", en: "Basila", aliases: ["basila"], active: true, charge: 35 },
   { id: "adabor", bn: "আদাবর", en: "Adabor", aliases: ["adabor"], active: true, charge: 0 },
   { id: "shyamoli", bn: "শ্যামলী", en: "Shyamoli", aliases: ["শ্যামলি", "shyamoli", "shamoli"], active: true, charge: 0 },
   { id: "rayerbazar", bn: "রায়ের বাজার", en: "Rayer Bazar", aliases: ["রায়েরবাজার", "rayerbazar", "rayer bazar"], active: true, charge: 0 },

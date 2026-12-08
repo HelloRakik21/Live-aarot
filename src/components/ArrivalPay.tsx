@@ -47,16 +47,17 @@ export function ArrivalPay({ o }: { o: Order }) {
   };
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border-2 border-primary/40 bg-card p-4 sm:p-5" aria-labelledby="arrive-h">
+    <section className={cn("flex flex-col gap-4 rounded-2xl border-2 bg-card p-4 sm:p-5", here ? "border-primary/40" : "border-border")} aria-labelledby="arrive-h">
       <div className="flex items-start gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-soft-green text-primary">{here ? <MapPin size={22} /> : <Wallet size={22} />}</span>
         <div>
           <h2 id="arrive-h" className="text-lg font-bold sm:text-xl">{done ? "পেমেন্ট বাকি আছে" : here ? "রাইডার আপনার দরজায় পৌঁছেছেন" : "পেমেন্ট করুন"}</h2>
-          <p className="text-sm text-muted-foreground">{done ? "আপনার সবজি পৌঁছে গেছে। এখনই পেমেন্ট করে দিন।" : here ? "পেমেন্ট করুন। রাইডার নিশ্চিত করার পর চলে যাবেন।" : "এখনই পাঠাতে পারেন, অথবা রাইডার এলে। রাইডার এসে নিশ্চিত করবেন।"}</p>
+          <p className="text-sm text-muted-foreground">{done ? "আপনার সবজি পৌঁছে গেছে। এখনই পেমেন্ট করে দিন।" : here ? "পেমেন্ট করুন। রাইডার নিশ্চিত করার পর চলে যাবেন।" : "রাইডার সবজি নিয়ে পৌঁছালে এখান থেকে পেমেন্ট করতে পারবেন।"}</p>
         </div>
         <p className="ml-auto text-right"><span className="block text-xs text-muted-foreground">পরিশোধ্য</span><span className="text-xl font-bold text-primary">{taka(total)}</span></p>
       </div>
 
+      <fieldset disabled={!here} className={cn("flex flex-col gap-4 border-0 p-0 transition-opacity", !here && "pointer-events-none select-none opacity-50")}>
       <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="পেমেন্ট পদ্ধতি">
         {options.map((k) => (
           <button key={k} type="button" role="radio" aria-checked={m === k} onClick={() => { setM(k); setErr(""); }}
@@ -79,9 +80,11 @@ export function ArrivalPay({ o }: { o: Order }) {
       ) : <p className="rounded-xl bg-muted p-3 text-sm">রাইডারকে <b>{taka(total)}</b> ক্যাশ দিন।</p>}
 
       {err && <p className="text-sm text-destructive">{err}</p>}
-      <Button variant="cta" size="lg" className="h-12 rounded-full text-base font-bold" onClick={send}>
+      <Button variant="cta" size="lg" className="h-12 rounded-full text-base font-bold" onClick={send} disabled={!here}>
         <CheckCircle2 size={18} />{m === "cash" ? "ক্যাশে দেব" : "পেমেন্ট করেছি"}
       </Button>
+      </fieldset>
+      {!here && <p className="flex items-center gap-2 rounded-xl bg-muted p-3 text-sm font-semibold text-muted-foreground"><MapPin size={16} className="shrink-0" />রাইডার পৌঁছালে এই অংশ চালু হবে।</p>}
     </section>
   );
 }

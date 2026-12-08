@@ -54,6 +54,21 @@ export default function SettingsPage() {
           <Field label="বাজার-সময় শেষ (অর্ডার আবার খোলে)"><Input type="time" value={d.marketEnd} onChange={(e) => set((s) => { s.marketEnd = e.target.value; })} /></Field>
           <Field label="ন্যূনতম অর্ডার (৳)"><Num v={d.minOrder} on={(n) => set((s) => { s.minOrder = n; })} /></Field>
           <Field label="ডিফল্ট ডেলিভারি চার্জ (৳) — এলাকাভিত্তিক বদল 'এলাকা' পেজে"><Num v={d.defaultDeliveryCharge} on={(n) => set((s) => { s.defaultDeliveryCharge = n; })} /></Field>
+          <Field label="এর বেশি কিনলে ডেলিভারি ফ্রি (৳)" hint="০ = বন্ধ। চেকআউটে 'আর ৳X কিনলে ফ্রি' বার দেখাবে"><Num v={d.freeDeliveryOver} on={(n) => set((s) => { s.freeDeliveryOver = n; })} /></Field>
+          <div className="flex flex-col gap-2 md:col-span-2">
+            <p className="text-sm font-semibold">কুপন কোড <span className="font-normal text-muted-foreground">— চেকআউটে 'আপনার জন্য অফার'-এ দেখাবে</span></p>
+            {d.coupons.map((c, i) => (
+              <div key={i} className="flex flex-wrap items-center gap-2">
+                <Input className="w-32 font-bold uppercase" placeholder="কোড" value={c.code} onChange={(e) => set((s) => { s.coupons[i].code = e.target.value.toUpperCase().replace(/\s/g, ""); })} />
+                <Pick className="w-40" value={c.kind} onChange={(v) => set((s) => { s.coupons[i].kind = v as typeof c.kind; })} options={[{ value: "percent", label: "শতাংশ (%) ছাড়" }, { value: "amount", label: "টাকা (৳) ছাড়" }, { value: "free_delivery", label: "ডেলিভারি ফ্রি" }]} />
+                {c.kind !== "free_delivery" && <Num className="w-24" aria-label="মান" v={c.value} on={(n) => set((s) => { s.coupons[i].value = n; })} />}
+                <Num className="w-28" aria-label="ন্যূনতম অর্ডার" placeholder="ন্যূনতম ৳" v={c.minOrder} on={(n) => set((s) => { s.coupons[i].minOrder = n; })} />
+                <Switch checked={c.active} onCheckedChange={(v) => set((s) => { s.coupons[i].active = v; })} aria-label="চালু" />
+                <Button size="sm" variant="ghost" onClick={() => set((s) => { s.coupons.splice(i, 1); })}><Trash2 size={14} /></Button>
+              </div>
+            ))}
+            <Button size="sm" variant="outline" className="w-fit" onClick={() => set((s) => { s.coupons.push({ code: "", kind: "percent", value: 10, minOrder: 0, active: true }); })}><Plus size={14} />কুপন যোগ</Button>
+          </div>
           <Field label="প্রথম অর্ডারে সর্বোচ্চ (৳, ০ = সীমাহীন)" hint="ভুয়া অর্ডার রোধে"><Num v={d.firstOrderLimit} on={(n) => set((s) => { s.firstOrderLimit = n; })} /></Field>
           <Field label="পরপর কতবার ডেলিভারি ব্যর্থ হলে ফোন কনফার্মেশন"><Num v={d.failedConfirmThreshold} on={(n) => set((s) => { s.failedConfirmThreshold = n; })} /></Field>
           <Sw label="মোট পুরো টাকায় রাউন্ড করুন" hint="ভাংতির ঝামেলা কমায়" checked={d.roundTotal} onChange={(v) => set((s) => { s.roundTotal = v; })} />
