@@ -47,7 +47,7 @@ export function HeroCarousel() {
           {drops.slice(0, 3).map((p) => { const img = productImage(p.id); return (
             <div key={p.id} className="flex w-[30%] max-w-[170px] flex-col gap-1.5">
               <div className="relative aspect-square overflow-hidden rounded-xl bg-white/10">
-                {img ? <img src={img} alt={p.bn} className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center text-5xl">{p.emoji}</span>}
+                {img ? <img src={img} alt={p.bn} className="h-full w-full object-cover" /> : null}
                 <span className="absolute right-1.5 top-1.5 rounded-full bg-[color:var(--hero-accent)] px-2 py-0.5 text-xs font-extrabold text-[#1c1c1c]">−{taka(-priceDelta(p))}</span>
               </div>
               <span className="truncate text-sm font-semibold text-white">{p.bn}</span>

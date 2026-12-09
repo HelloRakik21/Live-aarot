@@ -39,7 +39,7 @@ export default function Cart() {
           <div className="divide-y">
             {lines.map(({ p, qty, line }) => (
               <div key={p.id} className="flex items-center gap-3 py-4 sm:gap-4">
-                <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted text-3xl sm:size-20">{productImage(p.id) ? <FadeImg src={productImage(p.id)} alt={p.bn} className="size-full object-cover" /> : p.emoji}</span>
+                <span className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted text-3xl sm:size-20">{productImage(p.id) ? <FadeImg src={productImage(p.id)} alt={p.bn} className="size-full object-cover" /> : null}</span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{p.bn}</p>
                   <p className="text-sm text-muted-foreground">~{taka(p.price)} / {p.unit}</p>

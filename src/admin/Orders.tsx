@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -14,8 +15,10 @@ import { normalizeDigits, taka, toBn } from "@/lib/utils";
 const ALL = "all";
 export default function Orders() {
   const db = useDb();
-  const [f, setF] = useState({ date: "", area: ALL, status: ALL, pay: ALL, q: "" });
-  const [sel, setSel] = useState<string | null>(null);
+  const [sp] = useSearchParams();
+  const [f, setF] = useState({ date: "", area: ALL, status: ALL, pay: ALL, q: sp.get("q") ?? "" });
+  const [sel, setSel] = useState<string | null>(sp.get("open"));
+  useEffect(() => { if (sp.get("open")) setSel(sp.get("open")); if (sp.has("q")) setF((x) => ({ ...x, q: sp.get("q") ?? "" })); }, [sp]);
   const q = normalizeDigits(f.q.trim());
   const list = db.orders.filter((o) => (!f.date || o.deliveryDate === f.date) && (f.area === ALL || o.addr.areaId === f.area) && (f.status === ALL || effStatus(o, db.settings) === f.status) && (f.pay === ALL || o.payStatus === f.pay) && (!q || o.addr.phone.includes(q) || o.userPhone.includes(q) || o.id.includes(q) || o.userName.includes(q)));
   return (

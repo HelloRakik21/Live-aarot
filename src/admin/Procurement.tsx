@@ -1,3 +1,4 @@
+import { ProductThumb } from "@/components/ProductThumb";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Printer } from "lucide-react";
 import { toast } from "sonner";
@@ -65,7 +66,7 @@ export default function Procurement() {
               return (
                 <TableRow key={r.id} className={cn(pr?.notFound ? "bg-error-soft" : pr?.bought && "bg-emerald-50/70 dark:bg-emerald-400/5")}>
                   <TableCell className="py-2"><Checkbox className="size-5" aria-label={`${r.p.bn} কেনা হয়েছে`} checked={!!pr?.bought} onCheckedChange={(v) => setBought(date, r.id, v === true, Number(normalizeDigits(actual[k] ?? "")) || pr?.actual)} /></TableCell>
-                  <TableCell className={cn("font-semibold", pr?.bought && "text-muted-foreground")}>{r.p.emoji} <span className={cn(pr?.bought && "line-through decoration-1")}>{r.p.bn}</span><span className="block text-xs font-normal text-muted-foreground">{r.p.unit} · {toBn(r.n)}টি অর্ডার</span></TableCell>
+                  <TableCell className={cn("font-semibold", pr?.bought && "text-muted-foreground")}><ProductThumb id={r.p.id} className="mr-2" /><span className={cn(pr?.bought && "line-through decoration-1")}>{r.p.bn}</span><span className="block text-xs font-normal text-muted-foreground">{r.p.unit} · {toBn(r.n)}টি অর্ডার</span></TableCell>
                   <TableCell className="text-right"><span className="block text-lg font-bold leading-tight">{fmtNum(r.qty)}</span><span className="block text-xs text-muted-foreground">× {r.p.unit}</span></TableCell>
                   {stockMode && <TableCell className="text-right">{fmtNum(r.p.stock ?? 0)} → <b>{fmtNum(Math.max(0, r.qty - (r.p.stock ?? 0)))}</b></TableCell>}
                   <TableCell className="text-right">{taka(r.p.price)}</TableCell>

@@ -3,11 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Search, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { catIcon } from "@/lib/categoryIcons";
-import { matchProduct } from "@/lib/hooks";
+import { matchProduct, useCategories } from "@/lib/hooks";
 import { productImage } from "@/lib/productImage";
 import { priceDelta } from "@/lib/rules";
 import { useDb } from "@/lib/store";
-import { CATEGORIES, type Product } from "@/lib/types";
+import type { Product } from "@/lib/types";
 import { taka } from "@/lib/utils";
 
 function Tile({ emoji, icon: Icon, img, label, onClick }: { emoji?: string; icon?: LucideIcon; img?: string; label: string; onClick: () => void }) {
@@ -21,6 +21,7 @@ function Tile({ emoji, icon: Icon, img, label, onClick }: { emoji?: string; icon
 
 export function SearchBox() {
   const db = useDb();
+  const categories = useCategories();
   const nav = useNavigate();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -42,7 +43,7 @@ export function SearchBox() {
   const shelf = (title: string, items: Product[]) => items.length > 0 && (
     <section>
       <h3 className="mb-2 text-lg font-bold">{title}</h3>
-      <div className="flex flex-wrap gap-x-2 gap-y-4">{items.map((p) => <Tile key={p.id} emoji={p.emoji} img={productImage(p.id)} label={p.bn} onClick={() => go(p.bn)} />)}</div>
+      <div className="flex flex-wrap gap-x-2 gap-y-4">{items.map((p) => <Tile key={p.id} img={productImage(p.id)} label={p.bn} onClick={() => go(p.bn)} />)}</div>
     </section>
   );
   const body = (
@@ -51,7 +52,7 @@ export function SearchBox() {
         hits.length ? (
           <ul>{hits.map((p) => (
             <li key={p.id}><button type="button" onClick={() => go(p.bn)} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-accent">
-              <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-lg border bg-muted text-2xl">{productImage(p.id) ? <img src={productImage(p.id)} alt="" className="h-full w-full object-cover" /> : p.emoji}</span>
+              <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-lg border bg-muted text-2xl">{productImage(p.id) ? <img src={productImage(p.id)} alt="" className="h-full w-full object-cover" /> : null}</span>
               <span className="flex-1"><span className="block font-semibold">{p.bn}</span><span className="block text-xs text-muted-foreground">{p.unit} · {p.en}</span></span>
               <span className="font-bold">~{taka(p.price)}</span>
             </button></li>
@@ -63,7 +64,7 @@ export function SearchBox() {
           {shelf("দাম কমেছে", drops)}
           <section>
             <h3 className="mb-2 text-lg font-bold">ক্যাটাগরি</h3>
-            <div className="flex flex-wrap gap-x-2 gap-y-4">{CATEGORIES.map((c) => <Tile key={c.id} icon={catIcon(c.id)} label={c.bn} onClick={() => goCat(c.id)} />)}</div>
+            <div className="flex flex-wrap gap-x-2 gap-y-4">{categories.map((c) => <Tile key={c.id} icon={catIcon(c.id)} label={c.bn} onClick={() => goCat(c.id)} />)}</div>
           </section>
         </div>
       )}

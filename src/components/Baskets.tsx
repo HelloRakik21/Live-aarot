@@ -52,7 +52,7 @@ export function BasketCard({ b }: { b: Basket }) {
               {shown.map(({ p }, k) => { const img = productImage(p!.id); return (
                 <motion.span key={p!.id} layout initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} style={{ zIndex: shown.length - k }}
                   className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-secondary bg-muted text-2xl transition-transform duration-300 group-hover/b:-translate-y-1.5">
-                  {img ? <FadeImg src={img} alt={p!.bn} className="size-full object-cover" /> : p!.emoji}
+                  {img ? <FadeImg src={img} alt={p!.bn} className="size-full object-cover" /> : null}
                 </motion.span>); })}
             </AnimatePresence>
             {picked.length > shown.length && <span className="relative z-0 grid size-11 shrink-0 place-items-center rounded-full border-[3px] border-secondary bg-card text-sm font-bold text-primary">+{picked.length - shown.length}</span>}
@@ -73,7 +73,7 @@ export function BasketCard({ b }: { b: Basket }) {
             <li key={p!.id}>
               <button type="button" onClick={() => toggle(p!.id)} aria-pressed={on} disabled={!b.editable}
                 className={cn("flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm transition-all", on ? "bg-card font-semibold hover:border-primary" : "bg-muted text-muted-foreground line-through opacity-60", b.editable && "active:scale-95")}>
-                <span className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-muted">{img ? <FadeImg src={img} alt="" className={cn("size-full object-cover", !on && "grayscale")} /> : p!.emoji}</span>
+                <span className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-muted">{img ? <FadeImg src={img} alt="" className={cn("size-full object-cover", !on && "grayscale")} /> : null}</span>
                 {p!.bn} <span className="font-normal text-muted-foreground">· {amount(p!.unit, i.qty)}</span>
                 {b.editable && (on ? <Check size={14} className="text-primary" /> : <Plus size={14} />)}
               </button>

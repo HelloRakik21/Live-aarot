@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { BarChart3, Boxes, ClipboardList, Home, LayoutDashboard, LogOut, MapPin, Menu, Megaphone, MessageSquareWarning, Package, Settings, ShoppingBag, Tag, Truck, Users, UserCog, Warehouse } from "lucide-react";
+import { BarChart3, Boxes, ClipboardList, Home, LayoutDashboard, LogOut, MapPin, Menu, FileText, Images, Layers, Megaphone, MessageSquareWarning, Package, Settings, ShoppingBag, Tag, Ticket, Truck, Users, UserCog, Warehouse } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { Button } from "@/components/ui/button";
 import { NavListCard, type NavListItem } from "@/components/nav-list-card";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { AdminSearch } from "./AdminSearch";
 import { Toaster } from "@/components/ui/sonner";
 import { staffLogout } from "@/lib/actions";
 import { useStaff } from "@/lib/hooks";
@@ -20,11 +21,15 @@ export const NAV: { to: string; label: string; icon: typeof Home; perm: Perm; gr
   { to: "/admin/procurement", label: "ক্রয় তালিকা", icon: ShoppingBag, perm: "procurement", group: "আজকের কাজ" },
   { to: "/admin/prices", label: "দাম", icon: Tag, perm: "prices", group: "ক্যাটালগ" },
   { to: "/admin/products", label: "পণ্য ও বাস্কেট", icon: Package, perm: "products", group: "ক্যাটালগ" },
+  { to: "/admin/categories", label: "ক্যাটাগরি", icon: Layers, perm: "products", group: "ক্যাটালগ" },
+  { to: "/admin/coupons", label: "কুপন", icon: Ticket, perm: "settings", group: "ক্যাটালগ" },
   { to: "/admin/stock", label: "স্টক", icon: Warehouse, perm: "stock", group: "ক্যাটালগ" },
   { to: "/admin/complaints", label: "অভিযোগ ও রিফান্ড", icon: MessageSquareWarning, perm: "complaints", group: "গ্রাহক" },
   { to: "/admin/leads", label: "লিড/ওয়েটলিস্ট", icon: Users, perm: "leads", group: "গ্রাহক" },
   { to: "/admin/areas", label: "এলাকা", icon: MapPin, perm: "areas", group: "গ্রাহক" },
   { to: "/admin/social", label: "সোশ্যাল পোস্ট", icon: Megaphone, perm: "social", group: "গ্রাহক" },
+  { to: "/admin/media", label: "মিডিয়া গ্যালারি", icon: Images, perm: "products", group: "ক্যাটালগ" },
+  { to: "/admin/pages", label: "কনটেন্ট পেজ", icon: FileText, perm: "settings", group: "সিস্টেম" },
   { to: "/admin/reports", label: "রিপোর্ট", icon: BarChart3, perm: "reports", group: "সিস্টেম" },
   { to: "/admin/settings", label: "সেটিংস", icon: Settings, perm: "settings", group: "সিস্টেম" },
   { to: "/admin/staff", label: "রোল ও অডিট", icon: UserCog, perm: "staff", group: "সিস্টেম" },
@@ -60,7 +65,7 @@ export default function AdminLayout() {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b bg-card px-4 py-2.5 lg:px-8">
             <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="মেনু"><Menu /></Button>
-            <span className="text-lg font-bold lg:hidden">অ্যাডমিন</span>
+            <AdminSearch className="max-w-md flex-1" />
             <div className="ml-auto flex items-center gap-3">
               {who}
               <Button variant="outline" size="sm" asChild><Link to="/"><Home size={14} />সাইট দেখুন</Link></Button>

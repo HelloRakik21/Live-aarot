@@ -1,6 +1,6 @@
 import type { Db, Order, OrderItem, OrderStatus, Product } from "./types";
 import type { Settings } from "./settings";
-import { addDays, dhaka, parseHM, weekday, fmtHM } from "./time";
+import { addDays, dhaka, parseHM, weekday, fmtHM, todayISO } from "./time";
 
 export const isOffDay = (s: Settings, iso: string) => s.offWeekdays.includes(weekday(iso)) || s.holidays.some((h) => h.date === iso);
 export const holidayLabel = (s: Settings, iso: string) => s.holidays.find((h) => h.date === iso)?.label ?? (s.offWeekdays.includes(weekday(iso)) ? "সাপ্তাহিক বন্ধ" : "");
@@ -60,6 +60,8 @@ export function applyOffers(s: Settings, sub: number, baseCharge: number, code?:
   const c = t ? s.coupons.find((x) => x.active && x.code.toUpperCase() === t) : undefined;
   let error = "";
   if (t && !c) error = "কুপনটি সঠিক নয়";
+  else if (c?.expiresAt && c.expiresAt < todayISO()) error = "কুপনটির মেয়াদ শেষ";
+  else if (c && c.maxUses && (c.used ?? 0) >= c.maxUses) error = "কুপনটির ব্যবহারের সীমা শেষ";
   else if (c && sub < c.minOrder) error = `ন্যূনতম ${Math.round(c.minOrder)} টাকার অর্ডার প্রয়োজন`;
   const coupon = error ? undefined : c;
   let charge = baseCharge;

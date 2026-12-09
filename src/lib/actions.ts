@@ -25,14 +25,16 @@ export const cartAdd = (id: string) => update((d) => {
   const p = d.products.find((x) => x.id === id);
   if (!p || !p.active) return;
   if (d.settings.orderMode === "stock" && (p.stock ?? 0) <= (d.device.cart[id] ?? 0) * 1) return;
-  d.device.cart[id] = Math.round(((d.device.cart[id] ?? 0) + p.step) * 100) / 100;
+  const cur = d.device.cart[id] ?? 0;
+  d.device.cart[id] = Math.round((cur + (cur === 0 ? Math.max(p.minQty ?? 0, p.step) : p.step)) * 100) / 100;
   d.device.snap[id] ??= p.price;
   evt(d, "add_to_cart", id);
 });
 export const cartSub = (id: string) => update((d) => {
   const p = d.products.find((x) => x.id === id);
-  const q = Math.round(((d.device.cart[id] ?? 0) - (p?.step ?? 1)) * 100) / 100;
-  if (q <= 0) { delete d.device.cart[id]; delete d.device.snap[id]; } else d.device.cart[id] = q;
+  const cur = d.device.cart[id] ?? 0;
+  const q = Math.round((cur - (p?.step ?? 1)) * 100) / 100;
+  if (q <= 0 || (p?.minQty && q < p.minQty)) { delete d.device.cart[id]; delete d.device.snap[id]; } else d.device.cart[id] = q;
 });
 export const cartRemove = (id: string) => update((d) => { delete d.device.cart[id]; delete d.device.snap[id]; });
 export const cartClear = () => update((d) => { d.device.cart = {}; d.device.snap = {}; });
@@ -177,6 +179,7 @@ export function placeOrder(input: { addressId: string; slotId: string; payMethod
     hist(o, user.name, "অর্ডার গৃহীত");
     if (o.confirmCall) hist(o, "সিস্টেম", "পরপর ডেলিভারি ব্যর্থ — ফোন কনফার্মেশন দরকার");
     if (s.orderMode === "stock") for (const i of items) { const p = d.products.find((x) => x.id === i.productId)!; p.stock = (p.stock ?? 0) - i.qty; }
+    if (off.coupon) { const cc = s.coupons.find((x) => x.code === off.coupon!.code); if (cc) cc.used = (cc.used ?? 0) + 1; }
     d.orders.unshift(o);
     notify(d, phone, "order_placed", { order: o.id, slot: slot.label, date: st.deliveryDate });
     evt(d, "order_success", o.id);

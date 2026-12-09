@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { CircleX, MessageSquareWarning, Repeat, ShoppingBag } from "lucide-react";
+import { Banknote, CircleX, MessageSquareWarning, PackageCheck, PackageSearch, Receipt, Repeat, ShoppingBag, TriangleAlert } from "lucide-react";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Guard, PageTitle } from "./AdminLayout";
 import { StatCard } from "./StatCard";
 import { T, lowIsGood, type Tone } from "./tone";
@@ -40,6 +41,8 @@ export default function Reports() {
   const db = useDb();
   const cap = db.settings.dailyCapacity;
   const [range, setRange] = useState<7 | 14 | 30>(14);
+  const [from, setFrom] = useState(() => addDays(todayISO(), -29));
+  const [to, setTo] = useState(() => todayISO());
   const r = useMemo(() => {
     const today = todayISO();
     const valid = db.orders.filter((o) => o.status !== "cancelled");
@@ -72,6 +75,17 @@ export default function Reports() {
     return { l, n, tone: (c === null ? "blue" : c >= 60 ? "green" : c >= 30 ? "amber" : "red") as Tone, note: c === null ? "" : `${toBn(Math.round(c))}%` };
   });
   const profit = r.sell - r.buy;
+  const inRange = db.orders.filter((o) => o.deliveryDate >= from && o.deliveryDate <= to && o.status !== "cancelled");
+  const done = inRange.filter((o) => ["delivered", "partial"].includes(o.status));
+  const revenue = done.reduce((a, o) => a + o.totalEst, 0);
+  const demand = (() => {
+    const m = new Map<string, { name: string; unit: string; qty: number; sales: number }>();
+    for (const o of inRange) for (const i of o.items) { if (i.status === "cancelled" || i.status === "unavailable") continue; const x = m.get(i.productId) ?? { name: i.name, unit: i.unit, qty: 0, sales: 0 }; x.qty += i.qty; x.sales += i.qty * i.orderPrice; m.set(i.productId, x); }
+    return [...m.values()].sort((a, b) => b.sales - a.sales);
+  })();
+  const stockMode = db.settings.orderMode === "stock";
+  const lowStock = db.products.filter((p) => p.active && (p.stock ?? 0) <= 5).length;
+  const hidden = db.products.filter((p) => !p.active).length;
   const fb = db.orders.filter((o) => o.feedback).sort((a, b) => b.feedback!.at - a.feedback!.at);
   return (
     <Guard perm="reports">
@@ -81,6 +95,26 @@ export default function Reports() {
         <StatCard icon={Repeat} tone={repeatTone} label="রিপিট অর্ডার হার" value={pct(r.repeaters, r.users)} sub={`${toBn(r.repeaters)}/${toBn(r.users)} ইউজার 2+ অর্ডার করেছেন`} />
         <StatCard icon={CircleX} tone={lowIsGood(cancelPct, 5, 10)} label="বাতিলের হার" value={pct(r.cancelled.length, db.orders.length)} sub={`${toBn(r.cancelled.length)}টি বাতিল`} />
         <StatCard icon={MessageSquareWarning} tone={lowIsGood(complPct, 5, 10)} label="অভিযোগ/রিফান্ড হার" value={pct(db.complaints.length, r.delivered.length)} sub={`${toBn(db.complaints.length)} অভিযোগ · ${toBn(r.refunded.length)} রিফান্ড`} />
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
+        <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">শুরুর তারিখ<Input type="date" className="h-10 w-44" value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></label>
+        <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">শেষ তারিখ<Input type="date" className="h-10 w-44" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></label>
+        <p className="pb-2 text-xs text-muted-foreground">ডেলিভারির তারিখ ধরে। নিচের চারটি কার্ড ও চাহিদা টেবিল এই সময়ের।</p>
+      </div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard icon={Banknote} tone={revenue ? "green" : "gray"} label="মোট রেভিনিউ" value={taka(revenue)} sub={`${toBn(done.length)}টি ডেলিভারি হওয়া অর্ডার`} />
+        <StatCard icon={Receipt} tone={done.length ? "blue" : "gray"} label="গড় অর্ডার" value={taka(done.length ? Math.round(revenue / done.length) : 0)} sub="প্রতি অর্ডারে গড়" />
+        <StatCard icon={PackageCheck} tone="amber" label="চালু পণ্য" value={toBn(db.products.filter((p) => p.active).length)} sub={`${toBn(hidden)}টি বন্ধ আছে`} />
+        <StatCard icon={TriangleAlert} tone={stockMode ? lowIsGood(lowStock, 1, 5) : "gray"} label={stockMode ? "লো স্টক" : "স্টক মোড বন্ধ"} value={stockMode ? toBn(lowStock) : "—"} sub={stockMode ? "৫ বা কমে নেমেছে" : "প্রি-অর্ডার মোডে স্টক হিসাব হয় না"} />
+      </div>
+      <div className="mt-4">
+        <Panel title="পণ্যভিত্তিক সংগ্রহের চাহিদা" sub={`${fmtShort(from)} – ${fmtShort(to)} · কোন পণ্য কত কিনতে হবে`}>
+          {demand.length ? (
+            <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b text-left text-xs font-bold text-muted-foreground"><th className="py-2 pr-3">পণ্য</th><th className="py-2 pr-3">পরিমাণ</th><th className="py-2 text-right">বিক্রি</th></tr></thead>
+              <tbody>{demand.slice(0, 20).map((x) => <tr key={x.name} className="border-b last:border-0"><td className="py-2 pr-3 font-semibold">{x.name}</td><td className="py-2 pr-3">{toBn(Math.round(x.qty * 100) / 100)} × {x.unit}</td><td className="py-2 text-right font-bold">{taka(x.sales)}</td></tr>)}</tbody></table></div>
+          ) : <div className="grid place-items-center gap-2 py-8 text-center text-muted-foreground"><PackageSearch /><p className="text-sm">এই সময়ে চাহিদার ডেটা নেই</p></div>}
+        </Panel>
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">

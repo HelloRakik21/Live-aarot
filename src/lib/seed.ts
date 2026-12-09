@@ -49,8 +49,8 @@ function rng(seed: number) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5
 
 export function makeSeed(): Db {
   const now = Date.now();
-  const products: Product[] = P.map(([id, bn, en, synonyms, category, unit, price, prevPrice, emoji, tags, step]) => ({
-    id, bn, en, synonyms, category, unit, step: step ?? 1, price, prevPrice, priceAt: now - 3 * 36e5, priceBy: "ক্রয়কারী", active: true, tags: tags.filter((t) => t !== "দাম কমেছে"), emoji,
+  const products: Product[] = P.map(([id, bn, en, synonyms, category, unit, price, prevPrice, , tags, step]) => ({
+    id, bn, en, synonyms, category, unit, step: step ?? 1, price, prevPrice, priceAt: now - 3 * 36e5, priceBy: "ক্রয়কারী", active: true, tags: tags.filter((t) => t !== "দাম কমেছে"),
   }));
   const baskets: Basket[] = [
     { id: "bachelor", bn: "ব্যাচেলর বক্স", desc: "এক সপ্তাহের প্রয়োজনীয় সবজি", active: true, editable: true, items: [["potato", 1], ["onion", 1], ["tomato", 1], ["chili", 1], ["brinjal", 1], ["spinach", 2]].map(([productId, qty]) => ({ productId: productId as string, qty: qty as number })) },

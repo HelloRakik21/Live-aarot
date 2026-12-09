@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,14 +12,20 @@ import { Field, Pick } from "@/components/Pick";
 import { Guard, PageTitle } from "./AdminLayout";
 import { deleteBasket, toggleProduct, upsertBasket, upsertProduct } from "@/lib/actions";
 import { useDb } from "@/lib/store";
-import { CATEGORIES, type Basket, type CategoryId, type Product } from "@/lib/types";
+import { productImage } from "@/lib/productImage";
+import { type Basket, type CategoryId, type Product } from "@/lib/types";
+import { useCategories } from "@/lib/hooks";
+import { ProductGrid } from "./ProductGrid";
 import { normalizeDigits, taka, uid } from "@/lib/utils";
 
+/** Shrinks a photo so it stays small in browser storage. */
+const shrink = (file: File, max: number) => new Promise<string>((res, rej) => { const fr = new FileReader(); fr.onerror = () => rej(new Error("read")); fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error("img")); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d")!.drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.82)); }; im.src = String(fr.result); }; fr.readAsDataURL(file); });
 const TAGS = ["আজকের সেরা", "মৌসুমি"];
-const blank = (): Product => ({ id: uid("p"), bn: "", en: "", synonyms: [], category: "essential", unit: "1 কেজি", step: 1, price: 0, prevPrice: 0, priceAt: Date.now(), priceBy: "", active: true, tags: [], emoji: "🥬" });
+const blank = (): Product => ({ id: uid("p"), bn: "", en: "", synonyms: [], category: "essential", unit: "1 কেজি", step: 1, price: 0, prevPrice: 0, priceAt: Date.now(), priceBy: "", active: true, tags: [] });
 
 function ProductDialog({ p, onClose }: { p: Product | null; onClose: () => void }) {
   const db = useDb();
+  const CATEGORIES = useCategories(true);
   const [f, setF] = useState<Product | null>(p);
   const [syn, setSyn] = useState(p?.synonyms.join(", ") ?? "");
   const [price, setPrice] = useState(String(p?.price ?? ""));
@@ -37,7 +43,8 @@ function ProductDialog({ p, onClose }: { p: Product | null; onClose: () => void 
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{isNew ? "নতুন পণ্য" : "পণ্য সম্পাদনা"}</DialogTitle></DialogHeader>
         {f && <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-[80px_1fr] gap-3"><Field label="আইকন"><Input value={f.emoji} onChange={(e) => setF({ ...f, emoji: e.target.value })} className="text-center text-2xl" /></Field><Field label="বাংলা নাম"><Input value={f.bn} onChange={(e) => setF({ ...f, bn: e.target.value })} /></Field></div>
+          <Field label="পণ্যের ছবি" hint="ছবি না দিলে ফাঁকা ছবি দেখাবে। ছবি নিজে ছোট হয়ে সেভ হয়"><div className="flex items-center gap-3"><img src={f.image ?? productImage(f.id)} alt="" className="size-20 rounded-xl border bg-muted object-cover" /><div className="flex flex-col gap-2"><Button type="button" variant="outline" size="sm" asChild><label className="cursor-pointer"><Upload size={14} />ছবি আপলোড<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const file = e.target.files?.[0]; e.target.value = ""; if (!file) return; try { setF({ ...f, image: await shrink(file, 700) }); } catch { toast.error("ছবিটি পড়া যায়নি"); } }} /></label></Button>{f.image && <button type="button" onClick={() => setF({ ...f, image: undefined })} className="w-fit text-xs font-bold text-muted-foreground underline underline-offset-2">আপলোড করা ছবি সরান</button>}</div></div></Field>
+          <Field label="বাংলা নাম"><Input value={f.bn} onChange={(e) => setF({ ...f, bn: e.target.value })} /></Field>
           <Field label="ইংরেজি নাম (ছোট অক্ষরে দেখানো হবে)"><Input value={f.en} onChange={(e) => setF({ ...f, en: e.target.value })} /></Field>
           <Field label="সিনোনিম / আঞ্চলিক নাম (কমা দিয়ে)" hint="সার্চে মিলবে — যেমন: কদু, বেগুন/বাইগন"><Input value={syn} onChange={(e) => setSyn(e.target.value)} /></Field>
           <div className="grid grid-cols-2 gap-3">
@@ -85,11 +92,7 @@ export default function Products() {
       <Tabs defaultValue="products">
         <TabsList><TabsTrigger value="products">পণ্য ({db.products.length})</TabsTrigger><TabsTrigger value="baskets">প্রি-মেড বাস্কেট ({db.baskets.length})</TabsTrigger></TabsList>
         <TabsContent value="products" className="mt-4">
-          <Button className="mb-3" onClick={() => setP(blank())}><Plus size={16} />নতুন পণ্য</Button>
-          <div className="overflow-x-auto rounded-xl border bg-card"><Table>
-            <TableHeader><TableRow><TableHead>পণ্য</TableHead><TableHead>ক্যাটাগরি</TableHead><TableHead>সিনোনিম</TableHead><TableHead>ট্যাগ</TableHead><TableHead>আজ চালু</TableHead><TableHead /></TableRow></TableHeader>
-            <TableBody>{db.products.map((x) => <TableRow key={x.id}><TableCell className="font-semibold">{x.emoji} {x.bn}<span className="block text-xs font-normal text-muted-foreground">{x.en} · {x.unit}</span></TableCell><TableCell>{CATEGORIES.find((c) => c.id === x.category)?.bn}</TableCell><TableCell className="text-sm text-muted-foreground">{x.synonyms.join(", ")}</TableCell><TableCell className="text-sm">{x.tags.join(", ")}</TableCell><TableCell><Switch checked={x.active} onCheckedChange={() => toggleProduct(x.id)} /></TableCell><TableCell><Button size="sm" variant="ghost" onClick={() => setP(x)}><Pencil size={15} /></Button></TableCell></TableRow>)}</TableBody>
-          </Table></div>
+          <ProductGrid onEdit={setP} onNew={() => setP(blank())} />
         </TabsContent>
         <TabsContent value="baskets" className="mt-4">
           <Button className="mb-3" onClick={() => setB({ id: uid("b"), bn: "", desc: "", items: [{ productId: db.products[0].id, qty: 1 }], active: true, editable: true })}><Plus size={16} />নতুন বাস্কেট</Button>

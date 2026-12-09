@@ -24,7 +24,7 @@ import { placeOrder, track } from "@/lib/actions";
 import { useCart, useCustomer, useOrdering } from "@/lib/hooks";
 import { PAY_METHOD_LABEL, applyOffers } from "@/lib/rules";
 import { useDb } from "@/lib/store";
-import { fmtDate, fmtHM } from "@/lib/time";
+import { fmtDate, fmtHM, todayISO } from "@/lib/time";
 import { cn, fmtNum, taka, toBn, uid } from "@/lib/utils";
 
 const PAY_LOGO: Record<string, string> = { bkash: payBkash, nagad: payNagad };
@@ -86,7 +86,8 @@ export default function Checkout() {
     if (r.error) { setCodeErr(r.error); setCoupon(""); return; }
     setCodeErr(""); setCoupon(r.coupon!.code); setCodeIn("");
   };
-  const offers = s.coupons.filter((c) => c.active);
+  const today = todayISO();
+  const offers = s.coupons.filter((c) => c.active && (!c.expiresAt || c.expiresAt >= today) && (!c.maxUses || (c.used ?? 0) < c.maxUses)).sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
   const ranked = offers.map((c) => ({ c, o: applyOffers(s, cart.subtotal, baseCharge, c.code) })).sort((x, y) => Number(!x.o.error) === Number(!y.o.error) ? y.o.saved - x.o.saved : Number(!y.o.error) - Number(!x.o.error));
   const couponLabel = (c: (typeof offers)[number]) => (c.kind === "percent" ? `${fmtNum(c.value)}% ছাড়` : c.kind === "amount" ? `${taka(c.value)} ছাড়` : "ডেলিভারি ফ্রি");
   const blocked = !ord.open || cart.below;
@@ -268,7 +269,7 @@ export default function Checkout() {
               <div className={cn("mt-2 max-h-[360px] flex-col gap-3 overflow-y-auto pr-1 sm:flex sm:max-h-[400px]", showItems ? "flex" : "hidden")}>
                 {cart.lines.map(({ p, qty, line }) => (
                   <div key={p.id} className="flex items-center gap-3 rounded-2xl border bg-background/60 px-3 py-3">
-                    <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl border bg-white sm:size-16">{productImage(p.id) ? <FadeImg src={productImage(p.id)} alt="" className="size-full object-cover" /> : p.emoji}</span>
+                    <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl border bg-white sm:size-16">{productImage(p.id) ? <FadeImg src={productImage(p.id)} alt="" className="size-full object-cover" /> : null}</span>
                     <span className="min-w-0 flex-1"><span className="block text-sm font-bold leading-tight">{p.bn}</span><span className="mt-1 block text-xs font-bold text-muted-foreground">{fmtNum(qty)} × {taka(p.price)} · {p.unit}</span></span>
                     <span className="text-sm font-black">~{taka(line)}</span>
                   </div>

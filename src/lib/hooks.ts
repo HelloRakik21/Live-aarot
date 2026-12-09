@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useDb } from "./store";
 import { orderingState } from "./rules";
-import type { Product } from "./types";
+import { CATEGORIES, type Product } from "./types";
 
 export function useCustomer() {
   const db = useDb();
@@ -28,4 +28,13 @@ export function matchProduct(p: Product, q: string) {
   const s = q.trim().toLowerCase();
   if (!s) return true;
   return [p.bn, p.en, ...p.synonyms].some((x) => x.toLowerCase().includes(s));
+}
+
+/** Categories in display order. Admin edits live in settings; until then the built-in list is used. */
+export function useCategories(all = false) {
+  const db = useDb();
+  return useMemo(() => {
+    const list = db.settings.categories ?? CATEGORIES.map((c, i) => ({ id: c.id, bn: c.bn, en: c.id, order: i + 1, active: true }));
+    return [...list].filter((c) => all || c.active).sort((a, b) => a.order - b.order);
+  }, [db.settings.categories, all]);
 }

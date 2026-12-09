@@ -28,6 +28,11 @@ import Staff from "@/admin/Staff";
 import Stock from "@/admin/Stock";
 import Rider from "@/admin/Rider";
 import Social from "@/admin/Social";
+import Pages from "@/admin/Pages";
+import Media from "@/admin/Media";
+import ContentPage from "@/pages/ContentPage";
+import Coupons from "@/admin/Coupons";
+import Categories from "@/admin/Categories";
 
 export default function App() {
   return (
@@ -45,6 +50,7 @@ export default function App() {
           <Route path="account" element={<Account />} />
           <Route path="login" element={<Login />} />
           <Route path="help" element={<Help />} />
+          <Route path="p/:slug" element={<ContentPage />} />
         </Route>
         <Route path="admin/login" element={<AdminLogin />} />
         <Route element={<AdminLayout />}>
@@ -62,6 +68,10 @@ export default function App() {
           <Route path="admin/staff" element={<Staff />} />
           <Route path="admin/stock" element={<Stock />} />
           <Route path="admin/social" element={<Social />} />
+          <Route path="admin/pages" element={<Pages />} />
+          <Route path="admin/media" element={<Media />} />
+          <Route path="admin/coupons" element={<Coupons />} />
+          <Route path="admin/categories" element={<Categories />} />
           <Route path="rider" element={<Rider />} />
         </Route>
       </Routes>

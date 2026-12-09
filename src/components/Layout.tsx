@@ -21,8 +21,7 @@ import { TrackOrder } from "./TrackOrder";
 import { Sidebar, SidebarNav } from "./Sidebar";
 import { dismissNotif, markNotifsRead, runReminders, selectArea } from "@/lib/actions";
 import { SwipeToDelete } from "@/components/swipe-to-delete";
-import { useCart } from "@/lib/hooks";
-import { CATEGORIES } from "@/lib/types";
+import { useCart, useCategories } from "@/lib/hooks";
 import { useDb } from "@/lib/store";
 import { fmtTime } from "@/lib/time";
 import { cn, taka, toBn } from "@/lib/utils";
@@ -75,6 +74,7 @@ function Bell_() {
 
 export default function Layout() {
   const db = useDb();
+  const categories = useCategories();
   const cart = useCart();
   const nav = useNavigate();
   const loc = useLocation();
@@ -149,7 +149,7 @@ export default function Layout() {
             <nav aria-label="ক্যাটাগরি" className="flex flex-col gap-2.5 text-[15px]">
               <h3 className="mb-1 text-lg font-bold">সবজি দেখুন</h3>
               <Link to="/products" className="text-muted-foreground hover:text-foreground">সব সবজি</Link>
-              {CATEGORIES.map((c) => <Link key={c.id} to={`/products?cat=${c.id}`} className="text-muted-foreground hover:text-foreground">{c.bn}</Link>)}
+              {categories.map((c) => <Link key={c.id} to={`/products?cat=${c.id}`} className="text-muted-foreground hover:text-foreground">{c.bn}</Link>)}
             </nav>
             <nav aria-label="ডেলিভারি এলাকা" className="flex flex-col gap-2.5 text-[15px]">
               <h3 className="mb-1 text-lg font-bold">ডেলিভারি এলাকা</h3>
@@ -159,6 +159,7 @@ export default function Layout() {
               <h3 className="mb-1 text-lg font-bold">সহায়তা</h3>
               <a href={`tel:${db.settings.supportPhone}`} className="text-muted-foreground hover:text-foreground">ফোনে কথা বলুন</a>
               <Link to="/help#faq" className="text-muted-foreground hover:text-foreground">অভিযোগ ও রিফান্ড</Link>
+              {db.settings.pages?.filter((p) => p.active).map((p) => <Link key={p.id} to={`/p/${p.slug}`} className="text-muted-foreground hover:text-foreground">{p.titleBn}</Link>)}
               <Link to="/admin" className="text-muted-foreground opacity-70 hover:text-foreground">অ্যাডমিন</Link>
             </nav>
           </div>

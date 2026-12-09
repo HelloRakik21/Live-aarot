@@ -23,7 +23,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(i, 8) * 0.03 }} className={cn("group flex flex-col gap-1", off && "select-none")}>
       <div className="relative grid aspect-square place-items-center overflow-hidden rounded-xl border bg-muted text-7xl sm:text-8xl">
-        {img ? <FadeImg src={img} alt={p.bn} className={cn("h-full w-full object-cover transition-transform duration-300", off ? "opacity-50 grayscale" : "group-hover:scale-105")} /> : <motion.span aria-hidden whileHover={{ scale: 1.08 }} transition={{ type: "spring", stiffness: 300 }}>{p.emoji}</motion.span>}
+        {img ? <FadeImg src={img} alt={p.bn} className={cn("h-full w-full object-cover transition-transform duration-300", off ? "opacity-50 grayscale" : "group-hover:scale-105")} /> : null}
         <div className="absolute right-2 top-2">
           {off ? (
             <button type="button" disabled aria-label={`${p.bn} পাওয়া যাচ্ছে না`} className="flex h-9 cursor-not-allowed items-center gap-1 rounded-full bg-[#DADCDD] pl-2.5 pr-3.5 text-sm font-bold text-[#8A8F92]"><Plus size={16} /><span className="font-[Inter,sans-serif] leading-none">Add</span></button>
@@ -48,6 +48,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
       </div>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="text-lg font-bold leading-none">~{taka(p.price)}</span>
+        {p.regularPrice && p.regularPrice > p.price && <><span className="text-sm text-muted-foreground line-through">{taka(p.regularPrice)}</span><span className="rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold text-white">-{fmtNum(Math.round((1 - p.price / p.regularPrice) * 100))}%</span></>}
         {delta < 0 && <span className="inline-flex items-center gap-1 rounded bg-soft-green px-1.5 py-0.5 text-[11px] font-bold text-success"><TrendingDown size={12} />দাম কমেছে</span>}
         {delta > 0 && <span className="inline-flex items-center gap-1 rounded bg-error-soft px-1.5 py-0.5 text-[11px] font-bold text-destructive"><TrendingUp size={12} />দাম বেড়েছে</span>}
         {tag && delta >= 0 && <span className="rounded bg-cta px-1.5 py-0.5 text-[11px] font-bold">{tag}</span>}

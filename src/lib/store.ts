@@ -2,9 +2,11 @@ import { useSyncExternalStore } from "react";
 import type { Db } from "./types";
 import { makeSeed } from "./seed";
 import { setNumerals } from "./utils";
+import { syncProductImages } from "./productImage";
 
 const KEY = "aarot.db.v1";
 let db: Db = load();
+syncProductImages(db.products);
 const subs = new Set<() => void>();
 
 function load(): Db {
@@ -50,6 +52,7 @@ function load(): Db {
         // The placeholder number is replaced with the real one (an admin-edited number is left alone).
         if (d.settings.bkashNumber === "01700000000") d.settings.bkashNumber = "01962041818";
         if (d.settings.nagadNumber === "01700000000") d.settings.nagadNumber = "01962041818";
+        expireOffers(d);
         setNumerals(d.settings.numerals); return d;
       }
     }
@@ -58,8 +61,14 @@ function load(): Db {
   localStorage.setItem(KEY, JSON.stringify(d));
   return d;
 }
+/** Offers whose last day has passed go back to the regular price. */
+export function expireOffers(d: Db) {
+  const today = new Date(Date.now() + 6 * 36e5).toISOString().slice(0, 10);
+  for (const p of d.products) if (p.offerEnds && p.offerEnds < today) { if (p.regularPrice) { p.prevPrice = p.price; p.price = p.regularPrice; p.priceAt = Date.now(); } p.regularPrice = undefined; p.offerEnds = undefined; }
+}
 function emit() {
   setNumerals(db.settings.numerals);
+  syncProductImages(db.products);
   try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* quota */ }
   subs.forEach((f) => f());
 }
@@ -67,4 +76,4 @@ export const getDb = () => db;
 export function update(fn: (d: Db) => void) { const next = structuredClone(db); fn(next); db = next; emit(); }
 export function resetAll() { db = makeSeed(); emit(); }
 export function useDb(): Db { return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => db); }
-window.addEventListener("storage", (e) => { if (e.key === KEY && e.newValue) { db = JSON.parse(e.newValue); setNumerals(db.settings.numerals); subs.forEach((f) => f()); } });
+window.addEventListener("storage", (e) => { if (e.key === KEY && e.newValue) { db = JSON.parse(e.newValue); syncProductImages(db.products); setNumerals(db.settings.numerals); subs.forEach((f) => f()); } });

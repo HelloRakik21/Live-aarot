@@ -51,7 +51,7 @@ function StepCard({ step, products, areaName, date, a }: { step: number; product
     <>
       <p className="mb-2 text-sm font-bold">আজকের সবজি</p>
       <div className="grid grid-cols-4 gap-1.5">
-        {products.slice(0, 8).map((p) => <span key={p.id} className="grid aspect-square place-items-center overflow-hidden rounded-md bg-muted text-lg">{productImage(p.id) ? <img src={productImage(p.id)} alt="" className="h-full w-full object-cover" /> : p.emoji}</span>)}
+        {products.slice(0, 8).map((p) => <span key={p.id} className="grid aspect-square place-items-center overflow-hidden rounded-md bg-muted text-lg">{productImage(p.id) ? <img src={productImage(p.id)} alt="" className="h-full w-full object-cover" /> : null}</span>)}
       </div>
     </>
   );

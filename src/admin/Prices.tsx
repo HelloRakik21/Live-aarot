@@ -1,3 +1,4 @@
+import { ProductThumb } from "@/components/ProductThumb";
 import { useState } from "react";
 import { History, TrendingDown, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
@@ -8,14 +9,15 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Guard, PageTitle } from "./AdminLayout";
 import { setPrices } from "@/lib/actions";
-import { matchProduct } from "@/lib/hooks";
+import { matchProduct, useCategories } from "@/lib/hooks";
 import { useDb } from "@/lib/store";
 import { fmtTime } from "@/lib/time";
-import { CATEGORIES } from "@/lib/types";
+
 import { normalizeDigits, taka, toBn } from "@/lib/utils";
 
 export default function Prices() {
   const db = useDb();
+  const cats = useCategories(true);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [q, setQ] = useState("");
   const [hist, setHist] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export default function Prices() {
               const n = num(p.id); const d = n !== undefined && n !== p.price;
               return (
                 <TableRow key={p.id} className={!p.active ? "opacity-50" : ""}>
-                  <TableCell className="font-semibold">{p.emoji} {p.bn}<span className="block text-xs font-normal text-muted-foreground">{CATEGORIES.find((c) => c.id === p.category)?.bn}</span></TableCell>
+                  <TableCell className="font-semibold"><ProductThumb id={p.id} className="mr-2" />{p.bn}<span className="block text-xs font-normal text-muted-foreground">{cats.find((c) => c.id === p.category)?.bn}</span></TableCell>
                   <TableCell>{p.unit}</TableCell>
                   <TableCell className="text-right text-muted-foreground">{taka(p.prevPrice)}</TableCell>
                   <TableCell className="text-right font-bold">{taka(p.price)} {p.price > p.prevPrice ? <TrendingUp className="inline text-destructive" size={14} /> : p.price < p.prevPrice ? <TrendingDown className="inline text-success" size={14} /> : null}</TableCell>

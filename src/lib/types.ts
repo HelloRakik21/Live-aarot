@@ -4,13 +4,19 @@ export const ROLE_LABEL: Record<Role, string> = { owner: "মালিক", proc
 export type User = { phone: string; name: string; avatar?: string; whatsapp?: string; role?: Role; notif: { push: boolean; reminder: boolean; promo: boolean }; failStreak: number; createdAt: number };
 export type Address = { id: string; phone: string; label: string; areaId: string; line: string; landmark: string; note: string; contactPhone: string };
 export type Area = { id: string; bn: string; en: string; aliases: string[]; active: boolean; charge: number };
-export type CategoryId = "essential" | "leafy" | "fruit" | "seasonal" | "spice";
+export type CategoryId = string;
+export type Category = { id: string; bn: string; en: string; order: number; active: boolean };
 export const CATEGORIES: { id: CategoryId; bn: string }[] = [
   { id: "essential", bn: "নিত্যপ্রয়োজনীয়" }, { id: "leafy", bn: "পাতার সবজি" }, { id: "fruit", bn: "ফল-মূল" }, { id: "seasonal", bn: "মৌসুমি" }, { id: "spice", bn: "মসলা-পেঁয়াজ-রসুন" },
 ];
 export type Product = {
   id: string; bn: string; en: string; synonyms: string[]; category: CategoryId; unit: string; step: number; price: number; prevPrice: number;
-  priceAt: number; priceBy: string; active: boolean; tags: string[]; emoji: string; stock?: number;
+  priceAt: number; priceBy: string; active: boolean; tags: string[]; stock?: number;
+  /** Photo uploaded in the admin (data URL). Otherwise src/assets/products/<id>.jpg is used. */ image?: string;
+  /** The usual price while an offer runs: shown struck through. The selling price is `price`. */ regularPrice?: number;
+  /** Last day of the offer (YYYY-MM-DD); after it the price goes back to regularPrice. */ offerEnds?: string;
+  /** Listing order: smaller comes first. */ priority?: number;
+  /** First add-to-cart quantity (defaults to step). */ minQty?: number;
 };
 export type PriceEntry = { id: string; productId: string; price: number; at: number; by: string };
 export type Basket = { id: string; bn: string; desc: string; items: { productId: string; qty: number }[]; active: boolean; editable: boolean };

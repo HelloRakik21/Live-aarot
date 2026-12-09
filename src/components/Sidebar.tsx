@@ -6,15 +6,15 @@ import { NavListCard, type NavListItem } from "@/components/nav-list-card";
 import { ClipboardList, HelpCircle, Home, LogIn, LogOut, Settings, ShoppingBasket, Store, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/lib/actions";
-import { useCustomer } from "@/lib/hooks";
+import { useCategories, useCustomer } from "@/lib/hooks";
 import { useDb } from "@/lib/store";
 import { catIcon } from "@/lib/categoryIcons";
-import { CATEGORIES } from "@/lib/types";
 import { toBn } from "@/lib/utils";
 
 /** Nav links + categories. Used inside the desktop sidebar and the mobile menu drawer. */
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const db = useDb();
+  const categories = useCategories();
   const user = useCustomer();
   const nav = useNavigate();
   const loc = useLocation();
@@ -38,7 +38,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           ...(user ? [{ key: "orders", label: "আমার অর্ডার", Icon: ClipboardList, to: "/orders", onClick: onNavigate, active: loc.pathname.startsWith("/orders") }] : []),
           { key: "help", label: "সাহায্য", Icon: HelpCircle, to: "/help", onClick: onNavigate, active: loc.pathname.startsWith("/help") },
         ]} />
-        <NavListCard title="ক্যাটাগরি" items={CATEGORIES.flatMap((c) => {
+        <NavListCard title="ক্যাটাগরি" items={categories.flatMap((c) => {
           const row: NavListItem = { key: c.id, label: c.bn, Icon: catIcon(c.id), to: `/products?cat=${c.id}`, onClick: onNavigate, active: onProducts && cat === c.id };
           const basket: NavListItem[] = c.id === "essential" && db.settings.features.baskets && db.baskets.some((b) => b.active)
             ? [{ key: "baskets", label: "প্রি-মেড বাস্কেট", Icon: ShoppingBasket, to: "/products?cat=baskets", onClick: onNavigate, active: onProducts && cat === "baskets" }] : [];
