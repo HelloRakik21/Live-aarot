@@ -26,22 +26,22 @@ const payLook: Record<PayStatus, Look> = {
 } as Record<PayStatus, Look>;
 const paid: Look = { tone: T.emerald, Icon: CircleCheck };
 
-function Chip({ l, children }: { l: Look; children: React.ReactNode }) {
+function Chip({ l, children, quiet }: { l: Look; children: React.ReactNode; quiet?: boolean }) {
   return (
-    <span className={cn(base, l.tone)}>
+    <span className={cn(base, quiet ? T.neutral : l.tone)}>
       <l.Icon size={14} strokeWidth={2.25} aria-hidden className={cn("shrink-0", l.spin && "animate-spin [animation-duration:3s] motion-reduce:animate-none")} />
       {children}
     </span>
   );
 }
 
-export function StatusBadge({ order, forUser }: { order: Order; forUser?: boolean }) {
+export function StatusBadge({ order, forUser, quiet }: { order: Order; forUser?: boolean; quiet?: boolean }) {
   const s = useDb().settings;
   const st = effStatus(order, s);
-  return <Chip l={look[st]}>{(forUser && USER_STATUS_LABEL[st]) || STATUS_LABEL[st]}</Chip>;
+  return <Chip l={look[st]} quiet={quiet && st === "delivered"}>{(forUser && USER_STATUS_LABEL[st]) || STATUS_LABEL[st]}</Chip>;
 }
-export function PayBadge({ status }: { status: PayStatus }) {
-  return <Chip l={payLook[status] ?? paid}>{PAY_LABEL[status]}</Chip>;
+export function PayBadge({ status, quiet }: { status: PayStatus; quiet?: boolean }) {
+  return <Chip l={payLook[status] ?? paid} quiet={quiet && !payLook[status]}>{PAY_LABEL[status]}</Chip>;
 }
 
 /** Order-status chip from a raw status key (no Order object needed), e.g. dashboard counts. */

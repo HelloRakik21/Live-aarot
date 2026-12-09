@@ -124,6 +124,7 @@ export default function SettingsPage() {
         </AccordionContent></AccordionItem>
       </Accordion>
       <div className="mt-6 rounded-xl border border-dashed p-4"><p className="mb-2 text-sm text-muted-foreground">ডেমো ডেটা মুছে নতুন করে শুরু করতে চাইলে:</p><Button variant="outline" size="sm" onClick={() => { if (confirm("সব ডেটা রিসেট হবে। নিশ্চিত?")) { resetDemo(); setD(structuredClone(db.settings)); toast("রিসেট হয়েছে"); window.location.reload(); } }}>ডেমো ডেটা রিসেট</Button><span className="ml-3 text-xs text-muted-foreground">{toBn(db.orders.length)}টি অর্ডার সংরক্ষিত</span></div>
+      {dirty && <div className="no-print sticky bottom-4 z-10 mt-4 flex items-center gap-3 rounded-xl border bg-card p-3 shadow-lg"><span className="flex-1 text-sm font-semibold">সংরক্ষণ না করা পরিবর্তন আছে</span><Button variant="ghost" onClick={() => setD(structuredClone(db.settings))}>বাতিল</Button><Button onClick={save}>সংরক্ষণ</Button></div>}
     </Guard>
   );
 }

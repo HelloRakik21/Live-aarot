@@ -21,6 +21,8 @@ export default function Packing() {
   const db = useDb();
   const [date, setDate] = useDate();
   const [sel, setSel] = useState<string | null>(null);
+  const [shown, setShown] = useState<Set<string>>(new Set());
+  const toggle = (id: string) => setShown((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const orders = db.orders.filter((o) => o.deliveryDate === date && !["cancelled"].includes(o.status));
   const riders = db.users.filter((u) => u.role === "rider" || u.role === "owner");
   const byArea = [...new Set(orders.map((o) => o.addr.areaName))].sort();
@@ -36,10 +38,10 @@ export default function Packing() {
       <PageTitle actions={<><DateNav date={date} setDate={setDate} /><Button variant="outline" onClick={() => window.print()}><Printer size={16} />প্রিন্ট</Button></>}>প্যাকিং ও ডেলিভারি</PageTitle>
       {calls.length > 0 && <Card className="mb-4 gap-0 border-amber-600/25 bg-amber-50 p-4 dark:border-amber-300/20 dark:bg-amber-400/10"><p className="mb-2 font-bold">ফোন কনফার্মেশন বাকি ({toBn(calls.length)})</p><div className="flex flex-wrap gap-2">{calls.map((o) => <Button key={o.id} size="sm" variant="outline" onClick={() => { markConfirmCall(o.id); toast.success("কল সম্পন্ন"); }}><Phone size={13} />{o.userName} · {toBn(o.addr.phone)}</Button>)}</div></Card>}
       <Tabs defaultValue="pack">
-        <TabsList><TabsTrigger value="pack">প্যাকিং চেকলিস্ট</TabsTrigger><TabsTrigger value="deliver">ডেলিভারি তালিকা</TabsTrigger></TabsList>
+        <TabsList variant="line"><TabsTrigger value="pack">প্যাকিং চেকলিস্ট</TabsTrigger><TabsTrigger value="deliver">ডেলিভারি তালিকা</TabsTrigger></TabsList>
         <TabsContent value="pack" className="mt-4 flex flex-col gap-3">
           <div className="flex gap-2"><Button size="sm" onClick={() => { bulkStatus(date, ["sourcing", "locked", "placed"], "packing"); toast.success("প্যাকিং শুরু"); }}>সব অর্ডার প্যাকিংয়ে</Button></div>
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid items-start gap-3 lg:grid-cols-2">
             {orders.filter((o) => o.status !== "failed").map((o) => (
               <Card key={o.id} className={cn("gap-0 overflow-hidden p-0", o.packed && "border-success/40")}>
                 <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-3">
@@ -47,7 +49,7 @@ export default function Packing() {
                   <span className="min-w-0 truncate text-sm text-muted-foreground">{o.addr.areaName} · {o.userName}</span>
                   {o.packed && <Badge variant="organic" className="ml-auto shrink-0"><Check size={12} />প্যাক হয়েছে</Badge>}
                 </div>
-                <div className="flex flex-1 flex-col gap-1 px-4 py-3">
+                {(!o.packed || shown.has(o.id)) && <div className="flex flex-1 flex-col gap-1 px-4 py-3">
                   <div className="grid grid-cols-[1fr_auto_5.5rem] items-center gap-3 pb-1 text-xs font-semibold text-muted-foreground"><span>পণ্য</span><span className="text-right">চাওয়া</span><span className="text-center">প্যাক করা</span></div>
                   {activeItems(o).map((i) => {
                     const diff = i.packedQty !== undefined && i.packedQty !== i.qty;
@@ -59,15 +61,15 @@ export default function Packing() {
                       </div>
                     );
                   })}
-                </div>
+                </div>}
                 <div className="flex items-center gap-2 border-t px-4 py-3">
                   {o.packed ? (
                     <>
                       <span className="flex items-center gap-1.5 text-sm font-semibold text-success"><Check size={15} />প্যাক সম্পন্ন</span>
-                      <Button size="sm" variant="ghost" className="ml-auto text-muted-foreground" onClick={() => markPacked(o.id, false)}>ফিরিয়ে নিন</Button>
+                      <Button size="sm" variant="ghost" className="ml-auto text-muted-foreground" onClick={() => toggle(o.id)}>{shown.has(o.id) ? "লুকান" : "পণ্য দেখুন"}</Button><Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => markPacked(o.id, false)}>ফিরিয়ে নিন</Button>
                     </>
                   ) : (
-                    <Button size="sm" className="w-full" onClick={() => markPacked(o.id, true)}><Check size={14} />প্যাক সম্পন্ন করুন</Button>
+                    <Button size="sm" variant="outline" className="w-full border-success/50 text-success hover:bg-success/10" onClick={() => markPacked(o.id, true)}><Check size={14} />প্যাক সম্পন্ন করুন</Button>
                   )}
                 </div>
               </Card>

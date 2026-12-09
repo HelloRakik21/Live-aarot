@@ -58,8 +58,8 @@ export default function Dashboard() {
   return (
     <Guard perm="dashboard">
       <PageTitle sub={fmtDate(today)}>আজকের দিন</PageTitle>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((x) => <StatCard key={x.label} {...x} />)}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        {stats.map((x, i) => <StatCard key={x.label} hero={i === 0} {...x} />)}
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[2fr_1fr] lg:items-start">

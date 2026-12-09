@@ -42,13 +42,15 @@ export default function AdminLayout() {
   const nav = useNavigate();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
+  const [shut, setShut] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("aarot.navShut") ?? "[]"); } catch { return []; } });
+  const flip = (g: string) => setShut((s) => { const n = s.includes(g) ? s.filter((x) => x !== g) : [...s, g]; localStorage.setItem("aarot.navShut", JSON.stringify(n)); return n; });
   if (!staff) return <Navigate to="/admin/login" replace />;
   const items = NAV.filter((n) => can(staff.role, n.perm) && (n.perm !== "stock" || db.settings.orderMode === "stock"));
   const groups = [...new Set(items.map((n) => n.group))];
   const links = (
     <div className="flex flex-col gap-3">
       {groups.map((g) => (
-        <NavListCard key={g} title={g} items={items.filter((n) => n.group === g).map((n): NavListItem => ({ key: n.to, label: n.label, Icon: n.icon, to: n.to, onClick: () => setOpen(false), active: n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to) }))} />
+        <NavListCard key={g} chevron={false} title={g} collapsed={shut.includes(g) && !items.some((n) => n.group === g && (n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to)))} onToggle={() => flip(g)} items={items.filter((n) => n.group === g).map((n): NavListItem => ({ key: n.to, label: n.label, Icon: n.icon, to: n.to, onClick: () => setOpen(false), active: n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to) }))} />
       ))}
     </div>
   );
@@ -68,8 +70,8 @@ export default function AdminLayout() {
             <AdminSearch className="max-w-md flex-1" />
             <div className="ml-auto flex items-center gap-3">
               {who}
-              <Button variant="outline" size="sm" asChild><Link to="/"><Home size={14} />সাইট দেখুন</Link></Button>
-              <Button variant="outline" size="sm" onClick={() => { staffLogout(); nav("/admin/login"); }}><LogOut size={14} />লগআউট</Button>
+              <Button variant="outline" size="sm" asChild aria-label="সাইট দেখুন"><Link to="/"><Home size={14} /><span className="hidden sm:inline">সাইট দেখুন</span></Link></Button>
+              <Button variant="outline" size="sm" aria-label="লগআউট" onClick={() => { staffLogout(); nav("/admin/login"); }}><LogOut size={14} /><span className="hidden sm:inline">লগআউট</span></Button>
             </div>
           </header>
           <main className="min-w-0 flex-1 p-4 lg:p-8"><div className="mx-auto max-w-[1400px]"><Outlet /></div></main>

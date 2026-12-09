@@ -90,7 +90,7 @@ export default function Products() {
     <Guard perm="products">
       <PageTitle>পণ্য ও বাস্কেট</PageTitle>
       <Tabs defaultValue="products">
-        <TabsList><TabsTrigger value="products">পণ্য ({db.products.length})</TabsTrigger><TabsTrigger value="baskets">প্রি-মেড বাস্কেট ({db.baskets.length})</TabsTrigger></TabsList>
+        <TabsList variant="line"><TabsTrigger value="products">পণ্য ({db.products.length})</TabsTrigger><TabsTrigger value="baskets">প্রি-মেড বাস্কেট ({db.baskets.length})</TabsTrigger></TabsList>
         <TabsContent value="products" className="mt-4">
           <ProductGrid onEdit={setP} onNew={() => setP(blank())} />
         </TabsContent>

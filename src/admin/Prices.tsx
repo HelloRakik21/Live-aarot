@@ -31,7 +31,7 @@ export default function Prices() {
   const save = () => { setPrices(changes.map((x) => ({ productId: x.p.id, price: x.n! }))); setDraft({}); setConfirm(false); toast.success(`${toBn(changes.length)}টি দাম আপডেট হয়েছে`); };
   return (
     <Guard perm="prices">
-      <PageTitle actions={<><Input className="w-48 bg-card" placeholder="সবজি খুঁজুন" value={q} onChange={(e) => setQ(e.target.value)} /><Button disabled={!changes.length} onClick={() => (warns.length ? setConfirm(true) : save())}>{toBn(changes.length)}টি দাম সংরক্ষণ</Button></>}>দাম ব্যবস্থাপনা</PageTitle>
+      <PageTitle actions={<><Input className="w-48 bg-card" placeholder="সবজি খুঁজুন" value={q} onChange={(e) => setQ(e.target.value)} /><Button variant={changes.length ? "default" : "outline"} disabled={!changes.length} onClick={() => (warns.length ? setConfirm(true) : save())}>{changes.length ? `${toBn(changes.length)}টি দাম সংরক্ষণ` : "কোনো পরিবর্তন নেই"}</Button></>}>দাম ব্যবস্থাপনা</PageTitle>
       <p className="mb-3 text-sm text-muted-foreground">একসাথে অনেকগুলো দাম লিখে নিচে সংরক্ষণ করুন। দাম {toBn(mult)} গুণ বাড়লে/কমলে বা শূন্য হলে সতর্কতা দেখাবে।</p>
       <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
@@ -40,14 +40,14 @@ export default function Prices() {
             {rows.map((p) => {
               const n = num(p.id); const d = n !== undefined && n !== p.price;
               return (
-                <TableRow key={p.id} className={!p.active ? "opacity-50" : ""}>
+                <TableRow key={p.id} className={`${!p.active ? "opacity-50" : ""} ${d ? "bg-amber-50/70 dark:bg-amber-400/5" : ""}`}>
                   <TableCell className="font-semibold"><ProductThumb id={p.id} className="mr-2" />{p.bn}<span className="block text-xs font-normal text-muted-foreground">{cats.find((c) => c.id === p.category)?.bn}</span></TableCell>
                   <TableCell>{p.unit}</TableCell>
                   <TableCell className="text-right text-muted-foreground">{taka(p.prevPrice)}</TableCell>
                   <TableCell className="text-right font-bold">{taka(p.price)} {p.price > p.prevPrice ? <TrendingUp className="inline text-destructive" size={14} /> : p.price < p.prevPrice ? <TrendingDown className="inline text-success" size={14} /> : null}</TableCell>
                   <TableCell><Input inputMode="decimal" className={`h-9 ${d && warn(p, n!) ? "border-destructive ring-1 ring-destructive" : d ? "border-primary" : ""}`} value={draft[p.id] ?? ""} placeholder={String(p.price)} onChange={(e) => setDraft({ ...draft, [p.id]: e.target.value })} />{d && warn(p, n!) && <span className="text-xs text-destructive">যাচাই করুন!</span>}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{fmtTime(p.priceAt)}<br />{p.priceBy}</TableCell>
-                  <TableCell><Button size="sm" variant="ghost" onClick={() => setHist(p.id)} aria-label="ইতিহাস"><History size={15} /></Button></TableCell>
+                  <TableCell><Button size="sm" variant="ghost" onClick={() => setHist(p.id)} aria-label="দামের ইতিহাস" title="দামের ইতিহাস"><History size={15} /></Button></TableCell>
                 </TableRow>
               );
             })}

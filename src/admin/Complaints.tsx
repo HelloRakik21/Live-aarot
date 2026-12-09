@@ -52,8 +52,8 @@ export default function Complaints() {
     <Guard perm="complaints">
       <PageTitle>অভিযোগ ও রিফান্ড</PageTitle>
       <Tabs defaultValue="open">
-        <TabsList><TabsTrigger value="open">চলমান ({toBn(open.length)})</TabsTrigger><TabsTrigger value="closed">নিষ্পত্তি ({toBn(closed.length)})</TabsTrigger></TabsList>
-        <TabsContent value="open" className="mt-4 flex flex-col gap-3">{open.map((c) => <Row key={c.id} c={c} onOrder={() => setSel(c.orderId)} />)}{!open.length && <p className="py-10 text-center text-muted-foreground">কোনো চলমান অভিযোগ নেই</p>}</TabsContent>
+        <TabsList variant="line"><TabsTrigger value="open">চলমান ({toBn(open.length)})</TabsTrigger><TabsTrigger value="closed">নিষ্পত্তি ({toBn(closed.length)})</TabsTrigger></TabsList>
+        <TabsContent value="open" className="mt-4 flex flex-col gap-3">{open.map((c) => <Row key={c.id} c={c} onOrder={() => setSel(c.orderId)} />)}{!open.length && <div className="py-10 text-center"><p className="font-semibold">কোনো চলমান অভিযোগ নেই</p><p className="mt-1 text-sm text-muted-foreground">গ্রাহক অর্ডার পেজ থেকে অভিযোগ জানালে এখানে আসবে।</p></div>}</TabsContent>
         <TabsContent value="closed" className="mt-4 flex flex-col gap-3">{closed.map((c) => <Row key={c.id} c={c} onOrder={() => setSel(c.orderId)} />)}{!closed.length && <p className="py-10 text-center text-muted-foreground">কিছু নেই</p>}</TabsContent>
       </Tabs>
       <OrderSheet id={sel} onClose={() => setSel(null)} />

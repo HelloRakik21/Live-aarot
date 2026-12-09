@@ -48,7 +48,7 @@ export default function Coupons() {
               <TableCell>{c.expiresAt ?? "—"}</TableCell>
               <TableCell>{c.used ?? 0}{c.maxUses ? ` / ${c.maxUses}` : " / ∞"}</TableCell>
               <TableCell><span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", st.cls)}>{st.t}</span></TableCell>
-              <TableCell><Switch checked={c.active} onCheckedChange={(v) => patch(i, { active: v })} aria-label="চালু" /></TableCell>
+              <TableCell><Switch checked={c.active && st.t !== "মেয়াদ শেষ"} disabled={st.t === "মেয়াদ শেষ"} title={st.t === "মেয়াদ শেষ" ? "মেয়াদ বাড়াতে সম্পাদনা করুন" : undefined} onCheckedChange={(v) => patch(i, { active: v })} aria-label="চালু" /></TableCell>
               <TableCell className="whitespace-nowrap"><Button size="sm" variant="ghost" onClick={() => setEdit({ i, c })} aria-label="সম্পাদনা"><Pencil size={15} /></Button><Button size="sm" variant="ghost" onClick={() => { updateSettings("কুপন মুছে ফেলা", (s) => { s.coupons.splice(i, 1); }); toast.success("মুছে ফেলা হয়েছে"); }} aria-label="মুছুন"><Trash2 size={15} /></Button></TableCell>
             </TableRow>); })}
           {!list.length && <TableRow><TableCell colSpan={8} className="py-12 text-center text-muted-foreground"><Ticket className="mx-auto mb-2" />কোনো কুপন নেই</TableCell></TableRow>}
