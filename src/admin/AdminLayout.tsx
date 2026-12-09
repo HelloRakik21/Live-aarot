@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { BarChart3, Boxes, ClipboardList, Home, LayoutDashboard, LogOut, MapPin, Menu, MessageSquareWarning, Package, Settings, ShoppingBag, Tag, Truck, Users, UserCog, Warehouse } from "lucide-react";
+import { BarChart3, Boxes, ClipboardList, Home, LayoutDashboard, LogOut, MapPin, Menu, Megaphone, MessageSquareWarning, Package, Settings, ShoppingBag, Tag, Truck, Users, UserCog, Warehouse } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { Button } from "@/components/ui/button";
 import { NavListCard, type NavListItem } from "@/components/nav-list-card";
@@ -24,6 +24,7 @@ export const NAV: { to: string; label: string; icon: typeof Home; perm: Perm; gr
   { to: "/admin/complaints", label: "অভিযোগ ও রিফান্ড", icon: MessageSquareWarning, perm: "complaints", group: "গ্রাহক" },
   { to: "/admin/leads", label: "লিড/ওয়েটলিস্ট", icon: Users, perm: "leads", group: "গ্রাহক" },
   { to: "/admin/areas", label: "এলাকা", icon: MapPin, perm: "areas", group: "গ্রাহক" },
+  { to: "/admin/social", label: "সোশ্যাল পোস্ট", icon: Megaphone, perm: "social", group: "গ্রাহক" },
   { to: "/admin/reports", label: "রিপোর্ট", icon: BarChart3, perm: "reports", group: "সিস্টেম" },
   { to: "/admin/settings", label: "সেটিংস", icon: Settings, perm: "settings", group: "সিস্টেম" },
   { to: "/admin/staff", label: "রোল ও অডিট", icon: UserCog, perm: "staff", group: "সিস্টেম" },

@@ -5,7 +5,6 @@ import payNagad from "@/assets/pay-nagad.png";
 import { productImage } from "@/lib/productImage";
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { DistortionWave, type DistortionWaveHandle } from "distortion-waves";
 import { Banknote, BadgePercent, Check, ChevronDown, ChevronRight, Copy, Plus, Truck, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { CouponCard } from "@/components/CouponCard";
@@ -59,9 +58,6 @@ export default function Checkout() {
   const nav = useNavigate();
   const s = db.settings;
   const idem = useRef(uid("o"));
-  const slideRef = useRef<HTMLDivElement>(null);
-  const waveRef = useRef<DistortionWaveHandle>(null);
-  const [midY, setMidY] = useState(300);
   const mine = useMemo(() => db.addresses.filter((a) => a.phone === user?.phone), [db.addresses, user]);
   const [addrId, setAddrId] = useState("");
   const [adding, setAdding] = useState(false);
@@ -105,41 +101,15 @@ export default function Checkout() {
     setBusy(true); setErr("");
     const r = placeOrder({ addressId: addr!.id, slotId: slot!.id, payMethod: payM, idem: idem.current, coupon: coupon || undefined, note });
     if (!r.ok) { setErr(r.error); setBusy(false); toast.error(r.error); throw new Error(r.error); }
-    const top = waveRef.current?.element?.getBoundingClientRect().top ?? 0;
-    setMidY(Math.max(120, window.innerHeight / 2 - top));
     setPlaced(r.data.id);
   };
-  const SLIDE = <SlideCommit label="স্লাইড করে অর্ডার করুন" doneLabel="অর্ডার হয়েছে" disabled={!placed && (!ready || busy)} onCommit={submit} doneDelay={60000} />;
-
-  const wide = typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
-  const success = (
-    <div className="h-full min-h-[70vh] bg-background px-6 text-center">
-      <div className="flex flex-col items-center gap-4" style={{ paddingTop: midY - 80 }}>
-        <span className="grid size-20 place-items-center rounded-full bg-soft-green text-success ring-8 ring-soft-green/50"><Check size={40} strokeWidth={3} /></span>
-        <div>
-          <h2 className="text-2xl font-black tracking-tight">অর্ডার কনফার্ম হয়েছে</h2>
-          <p className="mt-1 text-sm font-semibold text-muted-foreground">আপনার অর্ডারের বিবরণ খুলছে…</p>
-        </div>
-      </div>
-    </div>
-  );
+  const SLIDE = <SlideCommit label="স্লাইড করে অর্ডার করুন" doneLabel="অর্ডার হয়েছে" disabled={!placed && (!ready || busy)} onCommit={submit} onDone={() => nav(`/confirmation/${placed}`, { replace: true })} />;
 
   const locked = !user && "pointer-events-none opacity-50";
   const threshold = s.freeDeliveryOver;
   const freeEarned = off.freeByThreshold || off.freeByCoupon;
   return (
     <main className="mx-auto w-full max-w-7xl px-3 py-5 pb-28 sm:px-6 sm:py-8 lg:px-8 lg:pb-8">
-      <DistortionWave
-        ref={waveRef}
-        revealed={!!placed}
-        type="vertical"
-        palette="green"
-        source={wide ? slideRef : undefined}
-        revealedContent={success}
-        onFinish={(r) => { if (r && placed) nav(`/confirmation/${placed}`, { replace: true }); }}
-        style={{ borderRadius: 24, overflow: "hidden" }}
-      >
-      <div className="bg-background">
       <Breadcrumbs className="mb-3" items={[{ label: "কার্ট", to: "/cart" }, { label: "চেকআউট" }]} />
       <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -264,7 +234,7 @@ export default function Checkout() {
               </div>
 
               {err && <p className="rounded-2xl border border-destructive/30 bg-error-soft px-4 py-3 text-sm font-semibold text-destructive">{err}</p>}
-              <div ref={slideRef} className="max-lg:hidden">{SLIDE}</div>
+              <div className="max-lg:hidden">{SLIDE}</div>
             </div>
           </section>
         </div>
@@ -322,11 +292,9 @@ export default function Checkout() {
           </div>
         </aside>
       </div>
-      </div>
-      </DistortionWave>
 
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t bg-card px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-        <div className="min-w-0 leading-tight"><p className="text-[11px] font-bold text-muted-foreground">সর্বমোট</p><p className="text-lg font-black text-primary">~{taka(total)}</p></div>
+        <div className="min-w-0 leading-tight"><p className="text-[11px] font-bold text-muted-foreground">সর্বমোট</p><p className="text-lg font-black text-primary">{placed ? "✓" : `~${taka(total)}`}</p></div>
         <div className="min-w-0 flex-1">{SLIDE}</div>
       </div>
     </main>

@@ -27,6 +27,7 @@ import Reports from "@/admin/Reports";
 import Staff from "@/admin/Staff";
 import Stock from "@/admin/Stock";
 import Rider from "@/admin/Rider";
+import Social from "@/admin/Social";
 
 export default function App() {
   return (
@@ -60,6 +61,7 @@ export default function App() {
           <Route path="admin/reports" element={<Reports />} />
           <Route path="admin/staff" element={<Staff />} />
           <Route path="admin/stock" element={<Stock />} />
+          <Route path="admin/social" element={<Social />} />
           <Route path="rider" element={<Rider />} />
         </Route>
       </Routes>

@@ -100,7 +100,7 @@ export default function Layout() {
         ) : bare ? (
           <div className="flex justify-center px-4 py-2"><Link to="/" aria-label="live আড়ৎ"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link></div>
         ) : (
-        <div className="flex items-center gap-2 px-4 py-2 sm:gap-4 sm:px-6">
+        <div className="flex items-center gap-1.5 px-3 py-2 sm:gap-4 sm:px-6">
           <Button variant="ghost" size="icon" className="-ml-2 shrink-0 lg:hidden" aria-label="মেনু" onClick={() => setMenuOpen(true)}><Menu size={22} /></Button>
           <Link to="/" aria-label="live আড়ৎ" className="shrink-0 lg:w-48"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link>
           <SearchBox />
@@ -110,7 +110,7 @@ export default function Layout() {
             <ChevronDown size={14} className="text-muted-foreground" />
           </button>
           <div className="flex shrink-0 items-center gap-1.5">
-            <button onClick={() => setAreaOpen(true)} className="flex items-center gap-1 rounded-full bg-secondary px-3 py-2 text-sm font-semibold text-primary sm:hidden"><MapPin size={14} />{area ? area.bn : "এলাকা"}</button>
+            <button onClick={() => setAreaOpen(true)} className="flex max-w-[6.5rem] items-center gap-1 rounded-full bg-secondary px-2.5 py-2 text-sm font-semibold text-primary sm:hidden"><MapPin size={14} className="shrink-0" /><span className="truncate">{area ? area.bn : "এলাকা"}</span></button>
             <ThemeToggle className="hidden sm:flex" />
             <TrackOrder />
             <Bell_ />

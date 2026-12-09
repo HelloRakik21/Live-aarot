@@ -4,6 +4,10 @@ export const EVENT_LABEL: Record<EventKey, string> = {
   order_placed: "অর্ডার গৃহীত", out_for_delivery: "পথে", delivered: "পৌঁছেছে", price_changed: "দাম বদলেছে", cutoff_soon: "cut-off 1 ঘণ্টা বাকি", cutoff_passed: "cut-off পার", cooking: "রান্নার সময়ের রিমাইন্ডার", delay: "দেরি হতে পারে", arrived: "রাইডার দরজায়",
 };
 export type Coupon = { code: string; kind: "percent" | "amount" | "free_delivery"; value: number; minOrder: number; active: boolean };
+export type PostTheme = "green" | "sunset" | "ocean" | "night" | "cream";
+export type PostKind = "prices" | "offer" | "message";
+/** A reusable layout for a social media post. The admin fills in the data and exports an image + caption. */
+export type PostTemplate = { id: string; name: string; kind: PostKind; theme: PostTheme; headline: string; subline: string; body: string; footer: string; hashtags: string; productIds: string[]; couponCode: string };
 export type Settings = {
   orderMode: "preorder" | "stock";
   outOfStockPolicy: "cancel" | "partial" | "ask" | "auto";
@@ -11,6 +15,7 @@ export type Settings = {
   minOrder: number; defaultDeliveryCharge: number;
   /** Delivery is free from this subtotal (৳). 0 = off. */ freeDeliveryOver: number;
   coupons: Coupon[];
+  /** Admin-made social post templates. Missing = the built-in ones. */ postTemplates?: PostTemplate[];
   /** Set once the default promo codes have been added to saved data. */ couponsSeeded?: boolean;
   /** Set once the per-area delivery charges were applied to saved data. */ areaChargesSeeded?: boolean;
   offWeekdays: number[]; holidays: { date: string; label: string }[];
