@@ -46,11 +46,15 @@ export default function AdminLayout() {
   const flip = (g: string) => setShut((s) => { const n = s.includes(g) ? s.filter((x) => x !== g) : [...s, g]; localStorage.setItem("aarot.navShut", JSON.stringify(n)); return n; });
   if (!staff) return <Navigate to="/admin/login" replace />;
   const items = NAV.filter((n) => can(staff.role, n.perm) && (n.perm !== "stock" || db.settings.orderMode === "stock"));
+  const counts: Record<string, number> = {
+    "/admin/orders": db.orders.filter((o) => o.status === "placed").length,
+    "/admin/complaints": db.complaints.filter((c) => ["open", "refund_requested"].includes(c.status)).length,
+  };
   const groups = [...new Set(items.map((n) => n.group))];
   const links = (
     <div className="flex flex-col gap-3">
       {groups.map((g) => (
-        <NavListCard key={g} chevron={false} title={g} collapsed={shut.includes(g) && !items.some((n) => n.group === g && (n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to)))} onToggle={() => flip(g)} items={items.filter((n) => n.group === g).map((n): NavListItem => ({ key: n.to, label: n.label, Icon: n.icon, to: n.to, onClick: () => setOpen(false), active: n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to) }))} />
+        <NavListCard key={g} chevron={false} title={g} collapsed={shut.includes(g) && !items.some((n) => n.group === g && (n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to)))} onToggle={() => flip(g)} items={items.filter((n) => n.group === g).map((n): NavListItem => ({ key: n.to, label: n.label, Icon: n.icon, to: n.to, count: counts[n.to], onClick: () => setOpen(false), active: n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to) }))} />
       ))}
     </div>
   );

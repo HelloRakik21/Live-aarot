@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
-import { Minus, Phone, Plus } from "lucide-react";
+import { ArrowRight, MapPin, Minus, Pencil, Phone, PhoneCall, Plus, ShoppingBasket, Star, Truck, Wallet, X } from "lucide-react";
 import { toast } from "sonner";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Input } from "@/components/ui/input";
+import { productImage } from "@/lib/productImage";
+import { T } from "./tone";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Pick } from "@/components/Pick";
 import { PayBadge, StatusBadge } from "@/components/StatusBadge";
 import { adminCancel, adminEditItems, assignRider, clearPayment, markConfirmCall, setOrderStatus } from "@/lib/actions";
@@ -17,6 +23,7 @@ import { fmtDate, fmtTime } from "@/lib/time";
 import type { OrderStatus } from "@/lib/types";
 import { cn, fmtNum, taka, toBn } from "@/lib/utils";
 
+const ACTION: Partial<Record<OrderStatus, string>> = { locked: "অর্ডার লক করুন", sourcing: "ক্রয় শুরু করুন", packing: "প্যাকিং শুরু করুন", out: "ডেলিভারিতে পাঠান", delivered: "ডেলিভারি সম্পন্ন করুন" };
 const STATUSES: OrderStatus[] = ["placed", "locked", "sourcing", "packing", "out", "delivered", "partial", "failed", "cancelled"];
 export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
   const db = useDb();
@@ -24,58 +31,93 @@ export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => 
   const o = db.orders.find((x) => x.id === id);
   const [edit, setEdit] = useState<Record<string, number> | null>(null);
   const [reason, setReason] = useState("");
-  useEffect(() => { setEdit(null); setReason(""); }, [id]);
+  const [cancelling, setCancelling] = useState(false);
+  useEffect(() => { setEdit(null); setReason(""); setCancelling(false); }, [id]);
   const canEdit = can(staff?.role, "orders");
   const riders = db.users.filter((u) => u.role === "rider" || u.role === "owner");
   const addable = o ? db.products.filter((p) => p.active && !o.items.some((i) => i.productId === p.id)) : [];
   return (
     <Sheet open={!!o} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+      <SheetContent className="flex w-full flex-col gap-0 bg-background p-0 sm:max-w-md">
         {o && (
           <>
-            <SheetHeader>
-              <SheetTitle className="flex flex-wrap items-center gap-2">#{toBn(o.id.replace("AR-", ""))} <StatusBadge order={o} /> <PayBadge status={o.payStatus} /></SheetTitle>
-              <SheetDescription>{fmtDate(o.deliveryDate)} · {o.slotLabel}</SheetDescription>
+            <SheetHeader className="gap-2 px-5 pb-4 pt-5 text-left">
+              <SheetTitle className="flex flex-wrap items-center gap-2 text-xl font-bold">অর্ডার #{toBn(o.id.replace("AR-", ""))} <StatusBadge order={o} /> <PayBadge status={o.payStatus} /></SheetTitle>
+              <SheetDescription className="text-[15px] text-muted-foreground">{fmtDate(o.deliveryDate)} · {o.slotLabel}</SheetDescription>
             </SheetHeader>
-            <div className="flex flex-col gap-4 px-4 pb-8 text-[15px]">
-              <div className="rounded-lg bg-muted p-3">
-                <p className="font-bold">{o.userName} · <a className="underline" href={`tel:${o.addr.phone}`}>{toBn(o.addr.phone)}</a></p>
-                <p>{o.addr.areaName} · {o.addr.line}</p><p className="text-muted-foreground">{o.addr.landmark}{o.addr.note && ` · ${o.addr.note}`}</p>
-              </div>
-              {o.feedback && <div className="rounded-lg border p-3"><p className="text-sm font-semibold text-muted-foreground">গ্রাহকের ফিডব্যাক</p><p className="mt-0.5 font-bold">{({ 4: "😄 দারুণ", 3: "🙂 ভালো", 2: "😕 মোটামুটি", 1: "😠 খারাপ" } as const)[o.feedback.rating]}</p>{o.feedback.text && <p className="mt-1 text-sm">“{o.feedback.text}”</p>}</div>}
-              {o.confirmCall === "pending" && <div className="flex items-center justify-between rounded-lg bg-warning-soft p-3"><span>ফোন কনফার্মেশন বাকি (পরপর {toBn(db.settings.failedConfirmThreshold)}বার ডেলিভারি ব্যর্থ)</span>{canEdit && <Button size="sm" onClick={() => markConfirmCall(o.id)}><Phone size={14} />কল সম্পন্ন</Button>}</div>}
-              <div className="flex flex-col gap-2">
-                {o.items.map((i) => {
-                  const q = edit ? edit[i.productId] ?? 0 : i.qty;
-                  return (
-                    <div key={i.productId} className={cn("flex items-center gap-2", (i.status !== "ok" || (edit && q === 0)) && "text-muted-foreground line-through")}>
-                      <span className="flex-1">{i.name}{i.status === "unavailable" && <Badge variant="muted" className="ml-2">পাওয়া যায়নি</Badge>}</span>
-                      {edit ? <div className="flex items-center gap-1"><Button size="sm" variant="outline" className="h-7 w-7 px-0" onClick={() => setEdit({ ...edit, [i.productId]: Math.max(0, q - 1) })}><Minus size={12} /></Button><span className="w-6 text-center font-bold">{fmtNum(q)}</span><Button size="sm" variant="outline" className="h-7 w-7 px-0" onClick={() => setEdit({ ...edit, [i.productId]: q + 1 })}><Plus size={12} /></Button></div> : <span>× {fmtNum(i.qty)}</span>}
-                      <span className="w-20 text-right">{taka((i.actualPrice ?? i.orderPrice) * q)}</span>
-                    </div>
-                  );
-                })}
-                {edit && addable.length > 0 && <Pick value="" onChange={(v) => setEdit({ ...edit, [v]: 1 })} placeholder="+ পণ্য যোগ করুন" options={addable.map((p) => ({ value: p.id, label: `${p.bn} — ${taka(p.price)}` }))} className="h-9 w-full" />}
-              </div>
-              <Separator />
-              {o.discount ? <div className="flex justify-between text-success"><span>ছাড় ({o.coupon})</span><span>−{taka(o.discount)}</span></div> : null}
-              <div className="flex justify-between"><span>ডেলিভারি চার্জ</span><span>{taka(o.deliveryCharge)}</span></div>
-              <div className="flex justify-between font-bold text-primary"><span>{o.finalTotal ? "চূড়ান্ত মোট" : "আনুমানিক মোট"}</span><span>{taka(o.finalTotal ?? Math.round(orderSubtotal(o) + o.deliveryCharge))}</span></div>
-              <p className="text-sm text-muted-foreground">{PAY_METHOD_LABEL[o.payMethod]}</p>
-              {canEdit && (
-                <div className="flex flex-col gap-3">
-                  {edit ? <div className="flex gap-2"><Button onClick={() => { adminEditItems(o.id, Object.entries(edit).map(([productId, qty]) => ({ productId, qty }))); setEdit(null); toast.success("সংরক্ষিত (অডিট লগে)"); }}>সংরক্ষণ</Button><Button variant="ghost" onClick={() => setEdit(null)}>বাতিল</Button></div>
-                    : !["delivered", "cancelled", "failed"].includes(o.status) && <Button variant="outline" onClick={() => setEdit(Object.fromEntries(o.items.map((i) => [i.productId, i.qty])))}>কার্ট সম্পাদনা (কলে অর্ডার বদল)</Button>}
-                  <div className="grid grid-cols-2 gap-2">
-                    <Pick value={o.status} onChange={(v) => setOrderStatus(o.id, v as OrderStatus)} className="h-10 w-full" options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
-                    <Pick value={o.riderPhone ?? ""} onChange={(v) => assignRider(o.id, v)} placeholder="রাইডার" className="h-10 w-full" options={riders.map((r) => ({ value: r.phone, label: r.name }))} />
-                  </div>
-                  {o.payStatus === "pending" && ["delivered", "partial"].includes(o.status) && <Button variant="outline" onClick={() => clearPayment(o.id)}>পেমেন্ট ক্লিয়ার করুন{o.payClaim && ` (${o.payClaim.method === "cash" ? "ক্যাশ" : o.payClaim.method === "nagad" ? "নগদ" : "bKash"}${o.payClaim.txn ? ` · ${o.payClaim.txn}` : ""})`}</Button>}
-                  {!["delivered", "cancelled", "out", "failed"].includes(o.status) && <div className="flex gap-2"><Input placeholder="বাতিলের কারণ (ভুয়া/ডুপ্লিকেট...)" value={reason} onChange={(e) => setReason(e.target.value)} /><Button variant="destructive" disabled={!reason.trim()} onClick={() => { adminCancel(o.id, reason); toast.success("বাতিল হয়েছে"); }}>বাতিল</Button></div>}
+            <Separator />
+            <ScrollArea className="min-h-0 flex-1">
+            <div className="flex flex-col text-[15px]">
+              {(o.feedback || o.confirmCall === "pending") && (
+                <div className="flex flex-col gap-2 px-5 pt-4">
+                  {o.confirmCall === "pending" && <Alert variant="destructive" className="border-destructive/30 bg-error-soft"><PhoneCall /><AlertDescription className="flex flex-wrap items-center justify-between gap-2 text-destructive"><span className="font-semibold">ফোন কনফার্মেশন বাকি (পরপর {toBn(db.settings.failedConfirmThreshold)}বার ডেলিভারি ব্যর্থ)</span>{canEdit && <Button size="sm" className="h-9" onClick={() => markConfirmCall(o.id)}>কল সম্পন্ন</Button>}</AlertDescription></Alert>}
+                  {o.feedback && <Alert className={cn(T.amber.card)}><Star /><AlertDescription className="text-foreground"><span className="font-semibold">গ্রাহকের ফিডব্যাক: {({ 4: "দারুণ", 3: "ভালো", 2: "মোটামুটি", 1: "খারাপ" } as const)[o.feedback.rating]}</span>{o.feedback.text && <span className="mt-0.5 block">“{o.feedback.text}”</span>}</AlertDescription></Alert>}
                 </div>
               )}
-              <details><summary className="cursor-pointer text-sm text-muted-foreground">ইতিহাস ({toBn(o.history.length)})</summary><ul className="mt-2 flex flex-col gap-1 text-sm">{o.history.map((h, i) => <li key={i}>{fmtTime(h.at)} · {h.by} — {h.text}</li>)}</ul></details>
+
+              <div className="flex items-center justify-between px-5 pb-1 pt-5"><h3 className="text-base font-bold">{toBn(o.items.length)} টি পণ্য</h3>{edit && <span className="text-sm text-muted-foreground">সংখ্যা বদলান</span>}</div>
+              <ul className="px-5">
+                {o.items.map((i) => {
+                  const q = edit ? edit[i.productId] ?? 0 : i.qty;
+                  const out = i.status !== "ok" || (edit && q === 0);
+                  return (
+                    <li key={i.productId} className="flex items-center gap-3 py-3">
+                      <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted"><img src={productImage(i.productId)} alt="" className={cn("size-full object-cover", out && "opacity-40 grayscale")} /></span>
+                      <div className={cn("min-w-0 flex-1", out && "text-muted-foreground line-through")}>
+                        <p className="font-bold leading-5">{i.name}</p>
+                        <p className="text-sm text-muted-foreground">{i.unit}{!edit && <> · × {fmtNum(i.qty)}</>}{i.status === "unavailable" && <Badge variant="muted" className="ml-2 no-underline">পাওয়া যায়নি</Badge>}</p>
+                      </div>
+                      {edit && <div className="flex items-center gap-1"><Button size="icon" variant="outline" className="size-9" aria-label="কমান" onClick={() => setEdit({ ...edit, [i.productId]: Math.max(0, q - 1) })}><Minus size={16} /></Button><span className="w-7 text-center font-bold tabular-nums">{fmtNum(q)}</span><Button size="icon" variant="outline" className="size-9" aria-label="বাড়ান" onClick={() => setEdit({ ...edit, [i.productId]: q + 1 })}><Plus size={16} /></Button></div>}
+                      <span className={cn("w-16 text-right font-bold tabular-nums", out && "text-muted-foreground line-through")}>{taka((i.actualPrice ?? i.orderPrice) * q)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              {edit && addable.length > 0 && <div className="px-5 pb-3"><Pick value="" onChange={(v) => setEdit({ ...edit, [v]: 1 })} placeholder="+ পণ্য যোগ করুন" options={addable.map((p) => ({ value: p.id, label: `${p.bn} — ${taka(p.price)}` }))} className="h-11 w-full" /></div>}
+
+              <Separator />
+              <div className="flex flex-col gap-2 px-5 py-4">
+                {o.discount ? <div className="flex justify-between text-success"><span>ছাড় ({o.coupon})</span><span className="font-semibold tabular-nums">−{taka(o.discount)}</span></div> : null}
+                <div className="flex justify-between text-muted-foreground"><span>ডেলিভারি চার্জ</span><span className="tabular-nums">{taka(o.deliveryCharge)}</span></div>
+                <div className="mt-1 flex items-baseline justify-between"><span className="text-base font-bold">{o.finalTotal ? "চূড়ান্ত মোট" : "আনুমানিক মোট"}</span><span className="text-xl font-bold tabular-nums">{taka(o.finalTotal ?? Math.round(orderSubtotal(o) + o.deliveryCharge))}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">পেমেন্ট পদ্ধতি</span><span className="font-semibold">{PAY_METHOD_LABEL[o.payMethod]}</span></div>
+              </div>
+
+              <Separator />
+              <dl className="flex flex-col gap-3 px-5 py-4">
+                <div className="flex items-start justify-between gap-4"><dt className="shrink-0 text-muted-foreground">গ্রাহক</dt><dd className="flex items-center gap-2 text-right"><span><span className="font-semibold">{o.userName}</span><br /><span className="tabular-nums text-muted-foreground">{toBn(o.addr.phone)}</span></span><Button asChild size="icon" variant="outline" className="size-10 shrink-0" aria-label="কল করুন"><a href={`tel:${o.addr.phone}`}><Phone size={18} /></a></Button></dd></div>
+                <div className="flex items-start justify-between gap-4"><dt className="shrink-0 text-muted-foreground">ঠিকানা</dt><dd className="text-right">{o.addr.areaName} · {o.addr.line}{o.addr.landmark && <span className="text-muted-foreground">, {o.addr.landmark}</span>}{o.addr.note && <span className="text-muted-foreground"> · {o.addr.note}</span>}</dd></div>
+              </dl>
+
+              {canEdit && (
+                <><Separator />
+                <div className="flex flex-col gap-3 px-5 py-4">
+                  <div className="flex items-center justify-between gap-4"><Label className="font-normal text-muted-foreground">স্ট্যাটাস</Label><Pick value={o.status} onChange={(v) => setOrderStatus(o.id, v as OrderStatus)} className="h-11 w-48" options={STATUSES.map((x) => ({ value: x, label: STATUS_LABEL[x] }))} /></div>
+                  <div className="flex items-center justify-between gap-4"><Label className="font-normal text-muted-foreground">রাইডার</Label><Pick value={o.riderPhone ?? ""} onChange={(v) => assignRider(o.id, v)} placeholder="বাছুন" className="h-11 w-48" options={riders.map((r) => ({ value: r.phone, label: r.name }))} /></div>
+                </div></>
+              )}
+
+              <Separator />
+              <Accordion type="single" collapsible className="px-5"><AccordionItem value="h" className="border-b-0"><AccordionTrigger className="py-4 text-[15px] font-semibold">ইতিহাস ({toBn(o.history.length)})</AccordionTrigger><AccordionContent><ul className="flex flex-col gap-2 text-sm">{o.history.map((h, i) => <li key={i}><span className="text-muted-foreground tabular-nums">{fmtTime(h.at)} · {h.by}</span><br />{h.text}</li>)}</ul></AccordionContent></AccordionItem></Accordion>
             </div>
+            </ScrollArea>
+
+            {canEdit && (() => {
+              const NEXT: Partial<Record<OrderStatus, OrderStatus>> = { placed: "locked", locked: "sourcing", sourcing: "packing", packing: "out", out: "delivered" };
+              const nx = NEXT[o.status];
+              const live = !["delivered", "cancelled", "failed"].includes(o.status);
+              const canCancel = !["delivered", "cancelled", "out", "failed"].includes(o.status);
+              return (
+                <><Separator /><SheetFooter className="gap-3 bg-background px-5 py-4">
+                  {edit ? <div className="flex gap-2"><Button className="h-12 flex-1 text-base font-bold" onClick={() => { adminEditItems(o.id, Object.entries(edit).map(([productId, qty]) => ({ productId, qty }))); setEdit(null); toast.success("সংরক্ষিত (অডিট লগে)"); }}>পরিবর্তন সংরক্ষণ</Button><Button variant="outline" className="h-12" onClick={() => setEdit(null)}>বাতিল</Button></div> : <>
+                    {cancelling && canCancel && <div className="flex gap-2"><Input aria-label="বাতিলের কারণ" autoFocus className="h-11" placeholder="বাতিলের কারণ লিখুন" value={reason} onChange={(e) => setReason(e.target.value)} /><Button variant="destructive" className="h-11 shrink-0" disabled={!reason.trim()} onClick={() => { adminCancel(o.id, reason); toast.success("বাতিল হয়েছে"); }}>বাতিল করুন</Button></div>}
+                    {o.payStatus === "pending" && ["delivered", "partial"].includes(o.status) && <Button className="h-12 w-full text-base font-bold" onClick={() => clearPayment(o.id)}>পেমেন্ট ক্লিয়ার করুন{o.payClaim && ` (${o.payClaim.method === "cash" ? "ক্যাশ" : o.payClaim.method === "nagad" ? "নগদ" : "bKash"}${o.payClaim.txn ? ` · ${o.payClaim.txn}` : ""})`}</Button>}
+                    {nx && <div className="flex flex-col gap-1.5"><Button className="h-12 w-full gap-2 text-base font-bold" onClick={() => { setOrderStatus(o.id, nx); toast.success(`স্ট্যাটাস: ${STATUS_LABEL[nx]}`); }}>{ACTION[nx]}<ArrowRight size={18} /></Button><p className="text-center text-sm text-muted-foreground">এরপর স্ট্যাটাস হবে “{STATUS_LABEL[nx]}”</p></div>}
+                    {live && <div className={cn("grid gap-2", canCancel ? "grid-cols-2" : "grid-cols-1")}><Button type="button" variant="outline" className="h-11 gap-2 font-semibold" onClick={() => setEdit(Object.fromEntries(o.items.map((i) => [i.productId, i.qty])))}><Pencil size={16} />কার্ট সম্পাদনা</Button>{canCancel && <Button type="button" variant="outline" aria-expanded={cancelling} className="h-11 gap-2 border-destructive/40 font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setCancelling((v) => !v)}><X size={16} />অর্ডার বাতিল</Button>}</div>}
+                  </>}
+                </SheetFooter></>
+              );
+            })()}
           </>
         )}
       </SheetContent>

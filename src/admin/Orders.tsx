@@ -50,8 +50,8 @@ export default function Orders() {
           <TableHeader><TableRow><TableHead>অর্ডার</TableHead><TableHead>গ্রাহক</TableHead><TableHead>এলাকা</TableHead><TableHead>ডেলিভারি</TableHead><TableHead>স্ট্যাটাস</TableHead><TableHead>পেমেন্ট</TableHead><TableHead className="text-right">মোট</TableHead><TableHead className="w-8" /></TableRow></TableHeader>
           <TableBody>
             {list.slice(page * PER, (page + 1) * PER).map((o) => (
-              <TableRow key={o.id} className="group cursor-pointer hover:bg-accent/60" onClick={() => setSel(o.id)}>
-                <TableCell className="font-bold">#{toBn(o.id.replace("AR-", ""))}</TableCell>
+              <TableRow key={o.id} className={`group cursor-pointer hover:bg-accent/60 ${o.status === "placed" ? "bg-primary/5 shadow-[inset_3px_0_0_0_var(--color-primary)]" : ""}`} onClick={() => setSel(o.id)}>
+                <TableCell className="font-bold"><span className="flex items-center gap-2">#{toBn(o.id.replace("AR-", ""))}{o.status === "placed" && <span className="rounded-full bg-destructive px-2 py-0.5 text-xs font-bold text-white">নতুন</span>}</span></TableCell>
                 <TableCell>{o.userName}<span className="block text-xs text-muted-foreground">{toBn(o.userPhone)}</span></TableCell>
                 <TableCell>{o.addr.areaName}</TableCell>
                 <TableCell>{fmtShort(o.deliveryDate)}<span className="block text-xs text-muted-foreground">{o.slotLabel}</span></TableCell>
