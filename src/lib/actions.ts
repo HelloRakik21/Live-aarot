@@ -367,6 +367,7 @@ export function setOrderStatus(id: string, status: OrderStatus) {
 }
 export const assignRider = (id: string, phone: string) => update((d) => { const o = find(d, id); if (!o) return; o.riderPhone = phone || undefined; hist(o, staffName(d), `রাইডার: ${d.users.find((u) => u.phone === phone)?.name ?? "—"}`); });
 export const setPacked = (id: string, productId: string, qty: number) => update((d) => { const i = find(d, id)?.items.find((x) => x.productId === productId); if (i) i.packedQty = qty; });
+export const clearPacked = (id: string, productId: string) => update((d) => { const i = find(d, id)?.items.find((x) => x.productId === productId); if (i) delete i.packedQty; });
 export const markPacked = (id: string, v: boolean) => update((d) => { const o = find(d, id); if (!o) return; o.packed = v; if (v && ["placed", "locked", "sourcing"].includes(o.status)) o.status = "packing"; hist(o, staffName(d), v ? "প্যাক সম্পন্ন" : "প্যাক বাতিল"); });
 export const markConfirmCall = (id: string) => update((d) => { const o = find(d, id); if (!o) return; o.confirmCall = "done"; hist(o, staffName(d), "কনফার্মেশন কল সম্পন্ন"); });
 export function adminEditItems(id: string, items: { productId: string; qty: number }[]) {

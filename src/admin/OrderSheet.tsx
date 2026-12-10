@@ -84,10 +84,17 @@ export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => 
               </div>
 
               <Separator />
-              <dl className="flex flex-col gap-3 px-5 py-4">
-                <div className="flex items-start justify-between gap-4"><dt className="shrink-0 text-muted-foreground">গ্রাহক</dt><dd className="flex items-center gap-2 text-right"><span><span className="font-semibold">{o.userName}</span><br /><span className="tabular-nums text-muted-foreground">{toBn(o.addr.phone)}</span></span><Button asChild size="icon" variant="outline" className="size-10 shrink-0" aria-label="কল করুন"><a href={`tel:${o.addr.phone}`}><Phone size={18} /></a></Button></dd></div>
-                <div className="flex items-start justify-between gap-4"><dt className="shrink-0 text-muted-foreground">ঠিকানা</dt><dd className="text-right">{o.addr.areaName} · {o.addr.line}{o.addr.landmark && <span className="text-muted-foreground">, {o.addr.landmark}</span>}{o.addr.note && <span className="text-muted-foreground"> · {o.addr.note}</span>}</dd></div>
-              </dl>
+              <section className="flex flex-col gap-4 px-5 py-4" aria-label="গ্রাহকের তথ্য">
+                <div className="flex items-center gap-3">
+                  <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-base font-bold", T.blue.chip)}>{o.userName.slice(0, 1)}</span>
+                  <div className="min-w-0 flex-1"><p className="truncate text-base font-bold leading-6">{o.userName}</p><p className="text-sm tabular-nums text-muted-foreground">{toBn(o.addr.phone)}</p></div>
+                  <Button asChild variant="secondary" className="h-10 shrink-0 gap-2 rounded-xl font-semibold"><a href={`tel:${o.addr.phone}`}><Phone size={16} />কল</a></Button>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className={cn("grid size-11 shrink-0 place-items-center rounded-full", T.green.chip)}><MapPin size={18} /></span>
+                  <div className="min-w-0 flex-1 pt-0.5"><p className="font-semibold leading-6">{o.addr.areaName}</p><p className="leading-6 text-muted-foreground">{o.addr.line}{o.addr.landmark && `, ${o.addr.landmark}`}</p>{o.addr.note && <p className="mt-1 rounded-lg bg-muted px-2.5 py-1.5 text-sm">{o.addr.note}</p>}</div>
+                </div>
+              </section>
 
               {canEdit && (
                 <><Separator />
