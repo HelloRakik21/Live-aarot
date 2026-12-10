@@ -51,7 +51,7 @@ export const defaultSettings: Settings = {
     { code: "WELCOME50", kind: "amount", value: 50, minOrder: 500, active: true },
     { code: "DEL30", kind: "amount", value: 30, minOrder: 300, active: true },
   ],
-  offWeekdays: [5], holidays: [],
+  offWeekdays: [], holidays: [],
   slots: [
     { id: "s1", label: "সকাল 7টা – 9টা", active: true, areaIds: [] },
     { id: "s2", label: "সকাল 9টা – 11টা", active: true, areaIds: [] },

@@ -91,7 +91,7 @@ export default function Reports() {
     <Guard perm="reports">
       <PageTitle sub="অর্ডার, গ্রাহক আর সফলতার মাপকাঠি">রিপোর্ট</PageTitle>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={ShoppingBag} tone={r.total ? "blue" : "gray"} hero label="মোট অর্ডার" value={toBn(r.total)} unit="বাতিল বাদে" sub={`${toBn(r.delivered.length)}টি ডেলিভারি হয়েছে`} />
+        <StatCard icon={ShoppingBag} tone={r.total ? "blue" : "gray"} label="মোট অর্ডার" value={toBn(r.total)} unit="বাতিল বাদে" sub={`${toBn(r.delivered.length)}টি ডেলিভারি হয়েছে`} />
         <StatCard icon={Repeat} tone={repeatTone} label="রিপিট অর্ডার হার" value={pct(r.repeaters, r.users)} sub={`${toBn(r.repeaters)}/${toBn(r.users)} ইউজার 2+ অর্ডার করেছেন`} />
         <StatCard icon={CircleX} tone={lowIsGood(cancelPct, 5, 10)} label="বাতিলের হার" value={pct(r.cancelled.length, db.orders.length)} sub={`${toBn(r.cancelled.length)}টি বাতিল`} />
         <StatCard icon={MessageSquareWarning} tone={lowIsGood(complPct, 5, 10)} label="অভিযোগ/রিফান্ড হার" value={pct(db.complaints.length, r.delivered.length)} sub={`${toBn(db.complaints.length)} অভিযোগ · ${toBn(r.refunded.length)} রিফান্ড`} />
@@ -103,9 +103,9 @@ export default function Reports() {
         <p className="pb-2 text-xs text-muted-foreground">ডেলিভারির তারিখ ধরে। নিচের চারটি কার্ড ও চাহিদা টেবিল এই সময়ের।</p>
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Banknote} tone={revenue ? "green" : "gray"} hero label="মোট রেভিনিউ" value={taka(revenue)} sub={`${toBn(done.length)}টি ডেলিভারি হওয়া অর্ডার`} />
+        <StatCard icon={Banknote} tone={revenue ? "green" : "gray"} label="মোট রেভিনিউ" value={taka(revenue)} sub={`${toBn(done.length)}টি ডেলিভারি হওয়া অর্ডার`} />
         <StatCard icon={Receipt} tone={done.length ? "blue" : "gray"} label="গড় অর্ডার" value={taka(done.length ? Math.round(revenue / done.length) : 0)} sub="প্রতি অর্ডারে গড়" />
-        <StatCard icon={PackageCheck} tone="gray" label="চালু পণ্য" value={toBn(db.products.filter((p) => p.active).length)} sub={`${toBn(hidden)}টি বন্ধ আছে`} />
+        <StatCard icon={PackageCheck} tone="amber" label="চালু পণ্য" value={toBn(db.products.filter((p) => p.active).length)} sub={`${toBn(hidden)}টি বন্ধ আছে`} />
         <StatCard icon={TriangleAlert} tone={stockMode ? lowIsGood(lowStock, 1, 5) : "gray"} label={stockMode ? "লো স্টক" : "স্টক মোড বন্ধ"} value={stockMode ? toBn(lowStock) : "—"} sub={stockMode ? "৫ বা কমে নেমেছে" : "প্রি-অর্ডার মোডে স্টক হিসাব হয় না"} />
       </div>
       <div className="mt-4">

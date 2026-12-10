@@ -8,5 +8,5 @@ export function Pick({ value, onChange, options, placeholder, className, disable
   );
 }
 export function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
-  return <div className="flex flex-col gap-1.5"><label className="text-sm font-bold">{label}</label>{children}{hint && <p className="text-xs text-muted-foreground">{hint}</p>}</div>;
+  return <div className="flex flex-col gap-1.5"><label className="text-sm font-semibold text-foreground">{label}</label>{children}{hint && <p className="text-[13px] leading-5 text-muted-foreground">{hint}</p>}</div>;
 }

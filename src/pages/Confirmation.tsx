@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, Check, ShoppingBasket } from "lucide-react";
+import { ArrowRight, Check, MapPin, Phone, ShoppingBasket, Truck, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FadeImg } from "@/components/FadeImg";
@@ -18,7 +18,12 @@ export default function Confirmation() {
   const o = db.orders.find((x) => x.id === id && x.userPhone === user?.phone);
   if (!o || !user) return <main className="px-6 py-20 text-center"><Button asChild><Link to="/">হোমে যান</Link></Button></main>;
   const s = db.settings;
-  const Row = ({ k, children }: { k: string; children: React.ReactNode }) => <div className="flex flex-col gap-0.5"><p className="font-bold">{k}</p><div className="text-[15px] text-muted-foreground">{children}</div></div>;
+  const Row = ({ k, icon: Icon, children }: { k: string; icon: typeof Phone; children: React.ReactNode }) => (
+    <div className="flex items-start gap-3">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon size={18} /></span>
+      <div className="min-w-0"><p className="text-sm font-semibold text-muted-foreground">{k}</p><div className="mt-0.5 text-[15px] leading-6 text-foreground">{children}</div></div>
+    </div>
+  );
   return (
     <main className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_360px]">
     <div className="flex items-center gap-4 lg:col-span-2">
@@ -42,13 +47,13 @@ export default function Confirmation() {
         </CardContent></Card>
 
         <Card><CardContent className="flex flex-col gap-4">
-          <div className="flex items-center justify-between"><h2 className="text-xl font-bold">অর্ডারের বিবরণ</h2><Link to="/account" className="text-sm underline">অ্যাকাউন্ট দেখুন</Link></div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Row k="যোগাযোগ">{toBn(user.phone)}<br />{user.name}</Row>
-            <Row k="পেমেন্ট">{PAY_METHOD_LABEL[o.payMethod]} · আনুমানিক ~{taka(o.totalEst)}</Row>
-            <Row k="ডেলিভারির ঠিকানা">{o.addr.line}<br />{o.addr.landmark && <>{o.addr.landmark}<br /></>}{o.addr.areaName}</Row>
-            <Row k="ডেলিভারির সময়">{fmtDate(o.deliveryDate)}<br />{o.slotLabel}</Row>
-            {o.note && <Row k="আপনার নোট">{o.note}</Row>}
+          <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold">অর্ডারের বিবরণ</h2><Link to="/account" className="inline-flex h-9 items-center rounded-lg border px-3 text-sm font-semibold transition-colors hover:bg-accent">অ্যাকাউন্ট দেখুন</Link></div>
+          <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+            <Row k="যোগাযোগ" icon={Phone}><span className="font-semibold">{user.name}</span><br /><span className="tabular-nums">{toBn(user.phone)}</span></Row>
+            <Row k="পেমেন্ট" icon={Wallet}><span className="font-semibold">{PAY_METHOD_LABEL[o.payMethod]}</span><br /><span className="tabular-nums text-muted-foreground">আনুমানিক ~{taka(o.totalEst)}</span></Row>
+            <Row k="ডেলিভারির ঠিকানা" icon={MapPin}><span className="font-semibold">{o.addr.line}</span>{o.addr.landmark && <><br />{o.addr.landmark}</>}<br /><span className="text-muted-foreground">{o.addr.areaName}</span></Row>
+            <Row k="ডেলিভারির সময়" icon={Truck}><span className="font-semibold">{fmtDate(o.deliveryDate)}</span><br />{o.slotLabel}</Row>
+            {o.note && <div className="rounded-lg bg-muted px-3 py-2.5 text-[15px] sm:col-span-2"><span className="font-semibold">আপনার নোট: </span>{o.note}</div>}
           </div>
         </CardContent></Card>
 

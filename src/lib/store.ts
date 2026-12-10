@@ -20,6 +20,8 @@ function load(): Db {
         d.areas.push(...makeSeed().areas.filter((a) => !have.has(a.id)));
         // Wording change: the bachelor box description no longer says "একজনের".
         d.baskets?.forEach((b) => { if (b.id === "bachelor" && b.desc === "একজনের এক সপ্তাহের প্রয়োজনীয় সবজি") b.desc = "এক সপ্তাহের প্রয়োজনীয় সবজি"; });
+        // One-time: no weekly closing day (delivery runs every day; the admin can still pick one in settings).
+        if (!localStorage.getItem("aarot.weekoff.none2")) { d.settings.offWeekdays = []; localStorage.setItem("aarot.weekoff.none2", "1"); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* quota */ } }
         // One-time: switch to 1,2,3 digits (the admin can still pick Bengali digits afterwards).
         if (!localStorage.getItem("aarot.digits.en1")) {
           const en = (x: string) => x.replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c)));

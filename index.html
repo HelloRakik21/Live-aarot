@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#FFFFFF" />
-    <script>try{var t=localStorage.getItem("aarot.theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark"){document.documentElement.classList.add("dark");document.querySelector('meta[name=theme-color]').setAttribute("content","#121513")}}catch(e){}</script>
+    <script>try{localStorage.removeItem("aarot.theme");document.documentElement.classList.remove("dark")}catch(e){}</script>
     <title>আড়ৎ — টাটকা সবজি, সকালে দরজায়</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />

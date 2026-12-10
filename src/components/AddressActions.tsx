@@ -14,8 +14,8 @@ export function AddressActions({ a, onDeleted }: { a: Address; onDeleted?: () =>
   const stop = (fn: () => void) => (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); fn(); };
   return (
     <>
-      <Button type="button" size="sm" variant="ghost" aria-label="ঠিকানা সম্পাদনা" onClick={stop(() => setEdit(true))}><Pencil size={15} /></Button>
-      <Button type="button" size="sm" variant="ghost" aria-label="ঠিকানা মুছুন" className="text-destructive hover:text-destructive" onClick={stop(() => setDel(true))}><Trash2 size={15} /></Button>
+      <Button type="button" size="icon" variant="ghost" aria-label="ঠিকানা সম্পাদনা" className="size-10 text-foreground/70 hover:text-foreground" onClick={stop(() => setEdit(true))}><Pencil size={18} /></Button>
+      <Button type="button" size="icon" variant="ghost" aria-label="ঠিকানা মুছুন" className="size-10 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={stop(() => setDel(true))}><Trash2 size={18} /></Button>
       <AddressDialog open={edit} onOpenChange={setEdit} initial={a} onSaved={() => { setEdit(false); toast.success("ঠিকানা সংরক্ষিত"); }} />
       <Dialog open={del} onOpenChange={setDel}>
         <DialogContent className="max-w-md" onClick={(e) => e.stopPropagation()}>

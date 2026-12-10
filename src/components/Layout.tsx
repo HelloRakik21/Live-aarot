@@ -16,7 +16,6 @@ import payBkash from "@/assets/pay-bkash.png";
 import payNagad from "@/assets/pay-nagad.png";
 import { OrderingBanner } from "./OrderingBanner";
 import { SearchBox } from "./SearchBox";
-import { ThemeToggle } from "./ThemeToggle";
 import { TrackOrder } from "./TrackOrder";
 import { Sidebar, SidebarNav } from "./Sidebar";
 import { dismissNotif, markNotifsRead, runReminders, selectArea } from "@/lib/actions";
@@ -111,7 +110,6 @@ export default function Layout() {
           </button>
           <div className="flex shrink-0 items-center gap-1.5">
             <button onClick={() => setAreaOpen(true)} className="flex max-w-[6.5rem] items-center gap-1 rounded-full bg-secondary px-2.5 py-2 text-sm font-semibold text-primary sm:hidden"><MapPin size={14} className="shrink-0" /><span className="truncate">{area ? area.bn : "এলাকা"}</span></button>
-            <ThemeToggle className="hidden sm:flex" />
             <TrackOrder />
             <Bell_ />
             <button onClick={() => setCartOpen(true)} className="relative hidden h-11 items-center gap-2 rounded-full bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary-hover md:flex" aria-label="কার্ট">

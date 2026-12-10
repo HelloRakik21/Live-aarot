@@ -1,5 +1,4 @@
 import { Avatar } from "@/components/Avatar";
-import { ThemeToggle } from "./ThemeToggle";
 import { LoginLink } from "@/components/LoginLink";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { NavListCard, type NavListItem } from "@/components/nav-list-card";
@@ -50,7 +49,6 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             { key: "logout", label: "লগআউট", Icon: LogOut, danger: true, onClick: () => { onNavigate?.(); logout(); nav("/"); } },
           ]} />
         )}
-        <ThemeToggle label className="sm:hidden" />
       </div>
     </>
   );

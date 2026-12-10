@@ -1,11 +1,9 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FadeImg } from "@/components/FadeImg";
-import payBkash from "@/assets/pay-bkash.png";
-import payNagad from "@/assets/pay-nagad.png";
 import { productImage } from "@/lib/productImage";
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Banknote, BadgePercent, Check, ChevronDown, ChevronRight, Copy, Plus, Truck, X } from "lucide-react";
+import { BadgePercent, Check, ChevronDown, ChevronRight, Clock, Info, Plus, Truck, Wallet, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { CouponCard } from "@/components/CouponCard";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,18 +25,15 @@ import { useDb } from "@/lib/store";
 import { fmtDate, fmtHM, todayISO } from "@/lib/time";
 import { cn, fmtNum, taka, toBn, uid } from "@/lib/utils";
 
-const PAY_LOGO: Record<string, string> = { bkash: payBkash, nagad: payNagad };
 
 function Opt({ value, children, active }: { value: string; children: React.ReactNode; active: boolean }) {
   return (
     <label className={cn("group flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors", active ? "border-foreground/25 bg-muted font-bold ring-1 ring-foreground/15" : "bg-card hover:bg-accent")}>
       <RadioGroupItem value={value} />{children}
-      <ChevronRight size={16} className={cn("ml-auto shrink-0 transition-transform group-hover:translate-x-0.5", "text-muted-foreground")} />
     </label>
   );
 }
 
-const PAY_HINT: Record<string, string> = { cash: "রাইডারকে হাতে দিন", bkash: "সেন্ড মানি করে পেমেন্ট", nagad: "সেন্ড মানি করে পেমেন্ট", card: "কার্ড দিয়ে" };
 
 function StepHead({ n, title, hint }: { n: number; title: string; hint?: string }) {
   return (
@@ -62,7 +57,6 @@ export default function Checkout() {
   const [addrId, setAddrId] = useState("");
   const [adding, setAdding] = useState(false);
   const [slotId, setSlotId] = useState("");
-  const [pay, setPay] = useState("");
   const [busy, setBusy] = useState(false);
   const [placed, setPlaced] = useState("");
   const [err, setErr] = useState("");
@@ -76,7 +70,8 @@ export default function Checkout() {
   const slots = s.slots.filter((x) => x.active && (!s.areaSlots || !x.areaIds.length || (addr && x.areaIds.includes(addr.areaId))));
   const slot = slots.find((x) => x.id === slotId) ?? slots[0];
   const payOpts = (Object.keys(s.payments) as (keyof typeof s.payments)[]).filter((k) => s.payments[k]);
-  const payM = pay || payOpts[0];
+  const payM = payOpts.includes("cash") ? "cash" : payOpts[0];
+  const payNames = payOpts.filter((k) => k !== "card").map((k) => PAY_METHOD_LABEL[k].split(" (")[0]).join(", ") || "ক্যাশ";
   const baseCharge = area ? area.charge || s.defaultDeliveryCharge : cart.baseCharge;
   const off = applyOffers(s, cart.subtotal, baseCharge, coupon);
   const { charge, total, discount } = off;
@@ -122,14 +117,15 @@ export default function Checkout() {
 
       {(
         <section className="mb-5 rounded-[2rem] border border-white/70 bg-card/95 p-4 shadow-[0_24px_60px_-28px_rgba(80,60,20,0.35)] sm:mb-8 sm:p-5 md:p-6 dark:border-border" aria-labelledby="offers-h">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 id="offers-h" className="flex items-center gap-2 text-base font-black sm:text-lg"><BadgePercent size={22} className="text-primary" />আপনার জন্য অফার</h2>
-            {coupon && <button type="button" onClick={() => { setCoupon(""); setCodeErr(""); }} className="flex items-center gap-1 text-xs font-bold text-muted-foreground underline underline-offset-2"><X size={12} />কুপন সরান</button>}
-          </div>
+          <h2 id="offers-h" className="mb-3 flex items-center gap-2.5 text-base font-bold sm:text-lg"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><BadgePercent size={18} /></span>আপনার জন্য অফার</h2>
           {coupon ? (
-            <div className="flex items-center gap-3 rounded-2xl border border-success/30 bg-soft-green px-4 py-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-success text-white"><Check size={16} /></span>
-              <div><p className="text-sm font-black text-success">{coupon} প্রয়োগ করা হয়েছে</p><p className="text-xs font-bold text-success/80">{off.freeByCoupon && baseCharge > 0 ? "ডেলিভারি চার্জ ফ্রি হয়ে গেছে" : off.saved > 0 ? `${taka(off.saved)} বাঁচলো` : ""}</p></div>
+            <div className="flex items-center gap-3 rounded-xl border border-success/30 bg-soft-green p-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-success text-white"><Check size={18} /></span>
+              <div className="min-w-0 flex-1">
+                <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-foreground"><span className="rounded-md border border-success/30 bg-card px-2 py-0.5 font-mono text-sm font-bold tracking-wide text-success">{coupon}</span>প্রয়োগ করা হয়েছে</p>
+                <p className="mt-0.5 text-sm font-semibold tabular-nums text-success">{off.freeByCoupon && baseCharge > 0 ? "ডেলিভারি চার্জ ফ্রি হয়ে গেছে" : off.saved > 0 ? `${taka(off.saved)} বাঁচলো` : ""}</p>
+              </div>
+              <button type="button" onClick={() => { setCoupon(""); setCodeErr(""); }} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border bg-card px-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><X size={16} />সরান</button>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
@@ -180,8 +176,8 @@ export default function Checkout() {
                     <RadioGroup value={addr?.id ?? ""} onValueChange={setAddrId} className="gap-2">
                       {mine.map((a) => (
                         <Opt key={a.id} value={a.id} active={addr?.id === a.id}>
-                          <div className="min-w-0 font-normal"><p className="font-bold">{a.label} · {db.areas.find((x) => x.id === a.areaId)?.bn}</p><p className="text-sm">{a.line}</p><p className="text-sm text-muted-foreground">{a.landmark}</p></div>
-                          <span className="ml-auto flex shrink-0 items-center"><AddressActions a={a} onDeleted={() => addrId === a.id && setAddrId("")} /></span>
+                          <div className="min-w-0 font-normal"><p className="font-bold">{a.label} · {db.areas.find((x) => x.id === a.areaId)?.bn}</p><p className="mt-0.5 text-sm">{a.line}</p>{a.landmark && <p className="text-sm text-muted-foreground">{a.landmark}</p>}</div>
+                          <span className="ml-auto flex shrink-0 items-center gap-1"><AddressActions a={a} onDeleted={() => addrId === a.id && setAddrId("")} /></span>
                         </Opt>
                       ))}
                     </RadioGroup>
@@ -207,31 +203,12 @@ export default function Checkout() {
                 <RadioGroup value={slot?.id ?? ""} onValueChange={setSlotId} className="grid gap-2 sm:grid-cols-2">{slots.map((x) => <Opt key={x.id} value={x.id} active={slot?.id === x.id}>{x.label}</Opt>)}</RadioGroup>
               </div>
 
-              <div className={cn("flex flex-col gap-3 border-t pt-6", locked)}>
-                <StepHead n={3} title="পেমেন্ট মেথড" />
-                <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="পেমেন্ট মেথড">
-                  {payOpts.map((k) => {
-                    const on = payM === k;
-                    return (
-                      <button key={k} type="button" role="radio" aria-checked={on} onClick={() => setPay(k)} className={cn("group flex min-h-[3.75rem] items-center gap-3 rounded-2xl border px-4 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", on ? "border-foreground/25 bg-muted ring-1 ring-foreground/15" : "bg-card hover:bg-accent")}>
-                        {PAY_LOGO[k] ? <img src={PAY_LOGO[k]} alt="" className="h-9 w-14 shrink-0 rounded-lg bg-white object-contain px-1.5 py-1" /> : <span className={cn("grid size-9 shrink-0 place-items-center rounded-lg transition-colors", on ? "bg-card" : "bg-muted group-hover:bg-card")}><Banknote size={20} /></span>}
-                        <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{PAY_METHOD_LABEL[k].split(" (")[0]}</span><span className={cn("block text-[11px] font-semibold", "text-muted-foreground")}>{PAY_HINT[k]}</span></span>
-                        <ChevronRight size={16} className={cn("shrink-0 transition-transform group-hover:translate-x-0.5", "text-muted-foreground")} />
-                      </button>
-                    );
-                  })}
+              <div className="flex items-start gap-3 border-t pt-6">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-soft-green text-success"><Wallet size={18} /></span>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold">এখন কোনো টাকা দিতে হবে না</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">অর্ডার পৌঁছালে {payNames} দিয়ে পেমেন্ট করুন।{s.roundTotal && " মোট পুরো টাকায় রাউন্ড করা হয়, ভাংতি লাগবে না।"}</p>
                 </div>
-                {(payM === "bkash" || payM === "nagad") && (
-                  <div className="flex flex-col gap-3 rounded-3xl border bg-muted p-4 sm:p-5">
-                    <div className="flex items-center justify-between gap-4">
-                      <p className="text-sm font-semibold">{payM === "nagad" ? "নগদ" : "বিকাশ"} নাম্বার (Send Money)</p>
-                      <button type="button" onClick={() => { void navigator.clipboard?.writeText(payM === "nagad" ? s.nagadNumber : s.bkashNumber); toast.success("নম্বর কপি হয়েছে"); }} className="flex items-center gap-1 text-xs font-bold hover:underline"><Copy size={12} />কপি</button>
-                    </div>
-                    <p className="break-words text-lg font-extrabold tracking-wider">{toBn(payM === "nagad" ? s.nagadNumber : s.bkashNumber)}</p>
-                    <p className="text-sm text-muted-foreground">রাইডার পৌঁছালে (বা তার আগেই) এই নম্বরে পাঠিয়ে অর্ডার পেজে TrxID দিন।{s.roundTotal && " মোট পুরো টাকায় রাউন্ড করা হয়, ভাংতি লাগবে না।"}</p>
-                  </div>
-                )}
-                {payM === "cash" && <p className="rounded-2xl bg-muted p-4 text-sm">এখন কোনো টাকা দিতে হবে না। রাইডার পৌঁছালে তাঁকে ক্যাশ দিন, রাইডার নিশ্চিত করলেই পেমেন্ট ক্লিয়ার হবে।</p>}
               </div>
 
               {err && <p className="rounded-2xl border border-destructive/30 bg-error-soft px-4 py-3 text-sm font-semibold text-destructive">{err}</p>}
@@ -284,10 +261,11 @@ export default function Checkout() {
               <div className="mt-2 flex items-center justify-between gap-4 border-t border-success/25 pt-4 text-lg font-black sm:text-xl"><span>আনুমানিক মোট</span><span className="text-primary">~{taka(total)}</span></div>
             </div>
 
-            <div className="space-y-2 rounded-2xl border bg-card p-3 text-sm">
-              {slot && addr && <p className="font-semibold">{fmtDate(ord.deliveryDate)}, {slot.label} · {area?.bn}</p>}
-              <p className={cn(slot && addr && "border-t pt-2", "text-muted-foreground")}>দাম বাজারদরে সামান্য বদলাতে পারে। বদলালে আপনাকে জানানো হবে। cut-off: আজ {fmtHM(s.cutoff)}।</p>
-            </div>
+            <ul className="flex flex-col divide-y rounded-2xl border bg-card text-sm">
+              {slot && addr && <li className="flex items-start gap-3 p-4"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-soft-green text-success"><Truck size={16} /></span><span className="min-w-0"><span className="block font-bold">{fmtDate(ord.deliveryDate)}</span><span className="block text-muted-foreground">{slot.label} · {area?.bn}</span></span></li>}
+              <li className="flex items-start gap-3 p-4"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300"><Clock size={16} /></span><span className="min-w-0"><span className="block font-bold">অর্ডারের শেষ সময়</span><span className="block text-muted-foreground">আজ {fmtHM(s.cutoff)}</span></span></li>
+            </ul>
+            <div role="note" className="flex items-center gap-3 rounded-2xl border border-amber-600/25 bg-amber-50 p-4 text-sm text-foreground dark:border-amber-300/20 dark:bg-amber-400/10"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-card text-amber-700 dark:text-amber-300"><Info size={16} /></span><p className="min-w-0 leading-6">দাম বাজারদরে সামান্য বদলাতে পারে। বদলালে আপনাকে জানানো হবে।</p></div>
             {cart.below && <p className="text-sm text-destructive">ন্যূনতম অর্ডার {taka(s.minOrder)}</p>}
             {!ord.open && <p className="text-sm text-destructive">এখন অর্ডার নেওয়া বন্ধ।</p>}
           </div>
