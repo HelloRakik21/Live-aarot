@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 260" preserveAspectRatio="none">
+  <defs>
+    <filter id="edge" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".018 .06" numOctaves="3" seed="9" result="fiber"/>
+      <feDisplacementMap in="SourceGraphic" in2="fiber" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g fill="white" opacity=".31" filter="url(#edge)">
+    <path d="M-30 108 Q72 68 155 63 C178 61 201 64 196 86
+      Q289 53 358 51 C416 49 417 100 447 95
+      C532 74 585 68 595 107 Q600 121 597 137
+      C716 101 832 68 957 56 Q810 21 623 -12
+      L825 -24 Q990 6 1120 59 L1112 96
+      Q1023 119 768 285 L690 292 Q806 196 1001 95
+      C818 114 636 160 477 236 L361 295 L294 292
+      Q355 246 465 197 C501 180 573 130 547 126
+      C483 113 316 192 188 280 L99 289 Q255 172 312 157
+      C343 138 399 99 359 96 C261 100 109 183 -4 279
+      L-28 264 Q66 182 117 143 Q16 212 -28 233 L-30 199
+      Q52 141 126 100 Q45 110 -30 137Z"/>
+  </g>
+</svg>

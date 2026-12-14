@@ -18,7 +18,7 @@
 .city-bubble:nth-child(1) { left: 9%; top: 31%; }
 .city-bubble:nth-child(2) { right: 9%; top: 37%; }
 .city-bubble:nth-child(3) { left: 14%; top: 61%; }
-.city-bubble:nth-child(4) { right: 6%; top: 66%; }
+.city-bubble:nth-child(4) { right: 6%; top: 56%; }
 .city-bubble:nth-child(even) { border-radius: 32px 32px 5px 32px; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -46,9 +46,9 @@
   .city-intro { padding-top: 28px; }
   .city-intro h1 { font-size: 5.8cqw; }
   .city-bubble:nth-child(1) { left: 3%; top: 48%; }
-  .city-bubble:nth-child(2) { right: 3%; top: 51%; }
+  .city-bubble:nth-child(2) { right: 3%; top: 46%; }
   .city-bubble:nth-child(3) { left: 2%; top: 71%; }
-  .city-bubble:nth-child(4) { right: 2%; top: 75%; }
+  .city-bubble:nth-child(4) { right: 10%; top: 60%; }
 }
 @media (max-width: 639px) {
   .city-hero { height: clamp(460px, 125vw, 590px); }
@@ -77,3 +77,5 @@
     linear-gradient(160deg, #9cdbfb, #cfdfff 58%, #ffead9);
   mask-image: linear-gradient(#000, #000c 17%, transparent 53%);
 }
+
+.city-hero[data-paused="true"] .city-bubble { animation: none; }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Check, ChevronDown, MapPin, ShoppingBag, Truck } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, MapPin, Pause, Play, ShoppingBag, Truck } from "lucide-react";
 import city from "@/assets/aarot-city.jpg";
 import mobileCity from "@/assets/aarot-city-mobile.jpg";
 import { AreaPicker } from "@/components/AreaPicker";
@@ -11,6 +11,7 @@ import { useDb } from "@/lib/store";
 import { fmtHM } from "@/lib/time";
 import type { Order, OrderStatus } from "@/lib/types";
 import { taka } from "@/lib/utils";
+import { CityMotion } from "./CityMotion";
 import "./city.css";
 
 const states: Partial<Record<OrderStatus, string>> = {
@@ -22,7 +23,7 @@ const states: Partial<Record<OrderStatus, string>> = {
   delivered: "পৌঁছে গেছে",
 };
 
-function OrderBubbles() {
+function OrderBubbles({ paused }: { paused: boolean }) {
   const { areas, orders } = useDb();
   // One update per neighborhood. Never expose addresses, names or order IDs.
   const updates = useMemo(() => {
@@ -38,17 +39,16 @@ function OrderBubbles() {
       .sort((a, b) => b.order.createdAt - a.order.createdAt);
   }, [areas, orders]);
 
-  const reduce = useReducedMotion();
   const [offset, setOffset] = useState(0);
   const newest = updates[0]?.order.createdAt;
+  useEffect(() => setOffset(0), [newest]);
   useEffect(() => {
-    setOffset(0);
-    if (reduce || updates.length <= 2) return;
+    if (paused || updates.length <= 2) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) setOffset((i) => (i + 2) % updates.length);
     }, 6200);
     return () => window.clearInterval(timer);
-  }, [newest, updates.length, reduce]);
+  }, [newest, updates.length, paused]);
   const visible = [...updates.slice(offset), ...updates.slice(0, offset)].slice(0, 4);
 
   return (
@@ -75,15 +75,19 @@ function OrderBubbles() {
 export function AreaHero() {
   const { areas, device, settings } = useDb();
   const { charge } = useCart();
+  const reduce = useReducedMotion();
+  const [pauseOverride, setPauseOverride] = useState<boolean | null>(null);
+  const paused = pauseOverride ?? !!reduce;
   const [pickerOpen, setPickerOpen] = useState(false);
   const area = areas.find((a) => a.active && a.id === device.areaId);
   return (
-    <section aria-labelledby="hero-h" className="city-hero relative isolate overflow-hidden bg-[#f7f7f9] text-[#13181c]">
+    <section aria-labelledby="hero-h" data-paused={paused} className="city-hero relative isolate overflow-hidden bg-[#f7f7f9] text-[#13181c]">
       <picture>
         <source media="(max-width: 639px)" srcSet={mobileCity} />
         <img src={city} alt="" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover object-bottom" />
       </picture>
-      <div className="city-intro mx-auto flex flex-col items-center px-3 text-center">
+      <CityMotion paused={paused} />
+      <div className="city-intro relative mx-auto flex flex-col items-center px-3 text-center">
         <p className="text-base font-semibold text-[#374352] sm:text-xl lg:text-2xl">{fmtHM(settings.cutoff).replace(/টা$/, "টার").replace(/(\d|[০-৯])$/, "$1-এর")} মধ্যে অর্ডার দিন</p>
         <h1 id="hero-h" className="mt-2 font-extrabold leading-[1.32]">সকালে <span className="text-[#095738]">টাটকা বাজার</span></h1>
         <div className="city-actions mt-5 flex max-w-full items-center gap-2 sm:gap-3">
@@ -100,7 +104,11 @@ export function AreaHero() {
         </div>
         {area && <p role="status" className="mt-2 text-sm font-semibold text-[#334338]">{charge ? `ডেলিভারি চার্জ ${taka(charge)}` : "ফ্রি ডেলিভারি"}</p>}
       </div>
-      <OrderBubbles />
+      <OrderBubbles paused={paused} />
+      <button type="button" className="absolute right-2 top-2 grid size-10 place-items-center rounded-full bg-white/70 text-[#344957] shadow-sm hover:bg-white focus-visible:ring-2 sm:right-4 sm:top-4"
+        aria-label={paused ? "অ্যানিমেশন চালু করুন" : "অ্যানিমেশন থামান"} onClick={() => setPauseOverride(!paused)}>
+        {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+      </button>
       <AreaPicker open={pickerOpen} onOpenChange={setPickerOpen} />
     </section>
   );
