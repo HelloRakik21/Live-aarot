@@ -22,7 +22,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
   const tag = p.tags.find((t) => t !== "মৌসুমি" && t !== "আজকের সেরা"); // these two tags are not shown as chips on cards
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(i, 8) * 0.03 }} className={cn("group flex flex-col gap-1", off && "select-none")}>
-      <div className="relative grid aspect-square place-items-center overflow-hidden rounded-xl border bg-muted text-7xl sm:text-8xl">
+      <div className="relative grid aspect-square place-items-center overflow-hidden rounded-[18px] bg-muted text-7xl sm:text-8xl">
         {img ? <FadeImg src={img} alt={p.bn} className={cn("h-full w-full object-cover transition-transform duration-300", off ? "opacity-50 grayscale" : "group-hover:scale-105")} /> : null}
         <div className="absolute right-2 top-2">
           {off ? (
@@ -30,7 +30,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
           ) : (
             <AnimatePresence mode="popLayout" initial={false}>
               {qty === 0 ? (
-                <motion.button key="add" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.7, opacity: 0 }} whileTap={{ scale: 0.92 }} disabled={!ord.open} onClick={() => cartAdd(p.id)} aria-label={`${p.bn} কার্টে যোগ`} className="flex h-9 items-center gap-1 rounded-full bg-primary pl-2.5 pr-3.5 text-sm font-bold text-white shadow hover:bg-primary-hover disabled:opacity-40"><Plus size={16} /><span className="font-[Inter,sans-serif] leading-none">Add</span></motion.button>
+                <motion.button key="add" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.7, opacity: 0 }} whileTap={{ scale: 0.92 }} disabled={!ord.open} onClick={() => cartAdd(p.id)} aria-label={`${p.bn} কার্টে যোগ`} className="flex h-9 items-center gap-1 rounded-full bg-primary pl-2.5 pr-3.5 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary-hover disabled:opacity-40"><Plus size={16} /><span className="font-[Inter,sans-serif] leading-none">Add</span></motion.button>
               ) : (
                 <motion.div key="step" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} className="flex h-9 items-center rounded-full bg-primary text-white shadow">
                   <button className="grid h-9 w-9 place-items-center rounded-full hover:bg-primary-hover" onClick={() => cartSub(p.id)} aria-label="কমান"><Minus size={16} /></button>

@@ -1,0 +1,79 @@
+.city-hero {
+  container-type: inline-size;
+  height: clamp(490px, 48vw, 800px);
+}
+.city-intro { padding-top: clamp(36px, 4vw, 72px); }
+.city-intro h1 { font-size: clamp(40px, 5.25vw, 88px); }
+
+.city-bubble {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 32px 32px 32px 5px;
+  padding: 7px 18px 7px 7px;
+  background: white;
+  box-shadow: 0 10px 27px #20343c22, 0 2px 4px #20343c0a;
+}
+.city-bubble:nth-child(1) { left: 9%; top: 31%; }
+.city-bubble:nth-child(2) { right: 9%; top: 37%; }
+.city-bubble:nth-child(3) { left: 14%; top: 61%; }
+.city-bubble:nth-child(4) { right: 6%; top: 66%; }
+.city-bubble:nth-child(even) { border-radius: 32px 32px 5px 32px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .city-bubble {
+    transform-origin: bottom left;
+    animation: order-in 600ms cubic-bezier(.22,1.5,.5,1) backwards, hover-order 4s ease-in-out infinite alternate;
+  }
+  .city-bubble:nth-child(even) { transform-origin: bottom right; }
+}
+@keyframes order-in {
+  from { opacity: 0; scale: .55; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes hover-order {
+  from { translate: 0 4px; }
+  to { translate: 0 -5px; }
+}
+
+@container (min-width: 1600px) {
+  .city-hero picture { position: absolute; inset: 0; z-index: -2; max-width: 1600px; margin: auto; mask-image: linear-gradient(to right,transparent,black 10%,black 90%,transparent); }
+  .city-bubble:nth-child(odd) { left: calc(50% - 550px); }
+  .city-bubble:nth-child(even) { right: calc(50% - 550px); }
+}
+@container (min-width: 600px) and (max-width: 979px) {
+  .city-intro { padding-top: 28px; }
+  .city-intro h1 { font-size: 5.8cqw; }
+  .city-bubble:nth-child(1) { left: 3%; top: 48%; }
+  .city-bubble:nth-child(2) { right: 3%; top: 51%; }
+  .city-bubble:nth-child(3) { left: 2%; top: 71%; }
+  .city-bubble:nth-child(4) { right: 2%; top: 75%; }
+}
+@media (max-width: 639px) {
+  .city-hero { height: clamp(460px, 125vw, 590px); }
+  .city-intro { padding-top: 34px; }
+  .city-intro h1 { font-size: 9.2vw; }
+  .city-bubble { gap: 6px; padding: 5px 12px 5px 5px; max-width: 44%; }
+  .city-bubble:nth-child(1) { left: 5%; top: 48%; }
+  .city-bubble:nth-child(2) { right: 5%; top: 54%; }
+  .city-bubble:nth-child(n+3) { display: none; }
+}
+@media (max-width: 359px) {
+  .city-actions a { padding-inline: 12px; font-size: 14px; }
+  .city-actions button { padding-inline: 9px; }
+  .city-bubble strong { font-size: 13px; }
+}
+
+/* Tint the sky behind the text, fading out above the shop. */
+.city-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--shop-grain, none) repeat,
+    url("../../assets/dawn.svg") center top / 100% 50% no-repeat,
+    linear-gradient(160deg, #9cdbfb, #cfdfff 58%, #ffead9);
+  mask-image: linear-gradient(#000, #000c 17%, transparent 53%);
+}

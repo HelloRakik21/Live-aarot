@@ -1,14 +1,11 @@
-import { useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
-import { Check, ClipboardCheck, MessageSquareWarning, RefreshCw, ShoppingBasket, Truck, type LucideIcon } from "lucide-react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { type CSSProperties, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
+import { Check, ClipboardCheck, MessageSquareWarning, ShoppingBasket, Truck, type LucideIcon } from "lucide-react";
 import { AreaMap } from "@/components/AreaMap";
 import { TickerBar } from "@/components/TickerBar";
 import { AreaHero } from "@/components/hero/AreaHero";
 import { TopSelling } from "@/components/TopSelling";
+import { ReorderCard } from "@/components/ReorderCard";
 import { Baskets } from "@/components/Baskets";
 import { Reviews } from "@/components/Reviews";
 import { Carousel } from "@/components/Carousel";
@@ -16,8 +13,8 @@ import { ProductCard } from "@/components/ProductCard";
 import { productImage } from "@/lib/productImage";
 import { priceDelta } from "@/lib/rules";
 import type { Product } from "@/lib/types";
-import { cartFill, selectArea } from "@/lib/actions";
-import { useCustomer, useOrdering } from "@/lib/hooks";
+import { selectArea } from "@/lib/actions";
+import { useOrdering } from "@/lib/hooks";
 import { useDb } from "@/lib/store";
 import { fmtDate } from "@/lib/time";
 
@@ -37,10 +34,10 @@ const STEPS: { t: string; d: string; Icon: LucideIcon; e: string }[] = [
 
 // One accent per step so the four cards read differently: green = choose, blue = confirm, amber = on the way, red = problem.
 const ACCENT = [
-  { solid: "#1F8A4C", soft: "#E3F4E3", pill: "#B7F59A" },
-  { solid: "#2A5BD7", soft: "#E6EEFB", pill: "#BFD4FA" },
-  { solid: "#D97706", soft: "#FFF1D6", pill: "#FFD98A" },
-  { solid: "#D93838", soft: "#FDE8E8", pill: "#FBC0C0" },
+  { solid: "#116739", soft: "#E3F4E3", pill: "#B7F59A" },
+  { solid: "#214bb1", soft: "#E6EEFB", pill: "#BFD4FA" },
+  { solid: "#945100", soft: "#FFF1D6", pill: "#FFD98A" },
+  { solid: "#af2937", soft: "#FDE8E8", pill: "#FBC0C0" },
 ];
 type Accent = (typeof ACCENT)[number];
 const row = "flex items-center justify-between gap-2 rounded-lg bg-muted px-2.5 py-1.5 text-[13px]";
@@ -94,26 +91,18 @@ function StepCard({ step, products, areaName, date, a }: { step: number; product
 
 export default function Home() {
   const db = useDb();
-  const user = useCustomer();
   const ord = useOrdering();
-  const nav = useNavigate();
   const [step, setStep] = useState(0);
+  const reduceMotion = useReducedMotion();
   const howRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: howRef, offset: ["start start", "end end"] });
   useMotionValueEvent(scrollYProgress, "change", (v) => setStep(Math.min(STEPS.length - 1, Math.max(0, Math.floor(v * STEPS.length)))));
   const jump = (i: number) => {
     const el = howRef.current; if (!el) return;
     const span = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ((i + 0.5) / STEPS.length) * span, behavior: "smooth" });
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + ((i + 0.5) / STEPS.length) * span, behavior: reduceMotion ? "instant" : "smooth" });
   };
   const area = db.areas.find((a) => a.id === db.device.areaId);
-  const mine = useMemo(() => db.orders.filter((o) => o.userPhone === user?.phone && o.status !== "cancelled"), [db.orders, user]);
-  const last = mine[0];
-  const regular = useMemo(() => {
-    const m = new Map<string, number>();
-    mine.forEach((o) => o.items.forEach((i) => m.set(i.productId, (m.get(i.productId) ?? 0) + 1)));
-    return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([productId]) => ({ productId, qty: 1 }));
-  }, [mine]);
   const shelves: [string, string, typeof db.products][] = useMemo(() => {
     const act = db.products.filter((p) => p.active);
     return [
@@ -122,11 +111,10 @@ export default function Home() {
       ["মৌসুমি", "/products?tag=মৌসুমি", act.filter((p) => p.tags.includes("মৌসুমি"))],
     ];
   }, [db.products]);
-  const fill = (items: { productId: string; qty: number }[], msg: string) => { const sk = cartFill(items); toast.success(msg + (sk.length ? ` (${sk.join(", ")} আজ নেই)` : "")); nav("/cart"); };
   return (
-    <main>
-      <TickerBar />
+    <main className="shop-home">
       <AreaHero />
+      <TickerBar />
       <TopSelling />
 
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
@@ -137,15 +125,7 @@ export default function Home() {
 
       <Baskets />
 
-      {user && db.settings.features.repeatOrder && last && (
-        <section className="mx-auto max-w-[1240px] px-4 pt-8 sm:px-6">
-          <Card className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
-            <div className="flex-1"><h2 className="text-xl font-bold">স্বাগতম, {user.name}</h2><p className="text-muted-foreground">{ord.open ? `${fmtDate(ord.deliveryDate)} সকালের জন্য এক ক্লিকে অর্ডার সাজান` : "অর্ডার খুললে এক ক্লিকে সাজিয়ে নিতে পারবেন"}</p></div>
-            <Button variant="cta" onClick={() => fill(last.items.map((i) => ({ productId: i.productId, qty: i.qty })), "গতবারের মতো কার্ট সাজানো হয়েছে")}><RefreshCw size={16} />গতবারের মতো অর্ডার করুন</Button>
-            <Button variant="outline" onClick={() => fill(regular, "নিয়মিত তালিকার বাস্কেট কার্টে আছে")}>আমার নিয়মিত তালিকা</Button>
-          </Card>
-        </section>
-      )}
+      {db.settings.features.repeatOrder && db.device.phone && <ReorderCard key={db.device.phone} />}
 
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         {shelves.filter(([title]) => title !== "নিত্যপ্রয়োজনীয়").map(([title, to, items]) => items.length > 0 && (
@@ -155,9 +135,12 @@ export default function Home() {
 
       <section ref={howRef} className="mx-auto h-[300vh] max-w-[1240px] px-4 sm:px-6">
         <div className="sticky top-[88px] py-6">
-          <div className="rounded-2xl border bg-card px-5 py-8 sm:px-10 sm:py-10">
+          <div
+            className="shop-steps rounded-[26px] border px-5 py-8 sm:px-10 sm:py-10"
+            style={{ "--step-tint": ACCENT[step].soft, "--step-ink": ACCENT[step].solid } as CSSProperties}
+          >
             <div className="mb-6 text-center sm:mb-8">
-              <p className="text-sm font-semibold text-primary">সহজ 4 ধাপ</p>
+              <p className="text-sm font-semibold text-primary motion-safe:transition-colors motion-safe:duration-500">সহজ 4 ধাপ</p>
               <h2 className="mt-1 text-3xl font-bold sm:text-4xl">কীভাবে কাজ করে</h2>
               <p className="mt-2 text-muted-foreground">কোনো ঝামেলা নেই। আজ রাতে অর্ডার, কাল সকালে সবজি।</p>
             </div>
@@ -165,14 +148,14 @@ export default function Home() {
               <div className="relative mx-auto w-full max-w-sm pb-10 sm:pb-14">
                 <div className="relative aspect-[4/5] max-h-[46vh] overflow-hidden rounded-2xl shadow-lg sm:max-h-[52vh] lg:w-[80%]">
                   <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.div key={step} className="absolute inset-0" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45 }}>
+                    <motion.div key={step} className="absolute inset-0" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : 0.45 }}>
                       {howImgs[step] ? <img src={howImgs[step]} alt={STEPS[step].t} className="h-full w-full object-cover" /> : <div aria-hidden className="grid h-full w-full place-items-center bg-fresh text-8xl">{STEPS[step].e}</div>}
                     </motion.div>
                   </AnimatePresence>
                 </div>
                 <span className="absolute right-[4%] top-[48%] z-10 rounded-full px-4 py-1.5 text-sm font-bold text-[#1C2320] shadow transition-colors" style={{ background: ACCENT[step].pill }}>ধাপ {step + 1} / {STEPS.length}</span>
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }} className="absolute bottom-0 right-0 hidden w-[68%] rounded-2xl border bg-card p-3 shadow-xl sm:block">
+                  <motion.div key={step} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduceMotion ? 0 : 0.3 }} className="absolute bottom-0 right-0 hidden w-[68%] rounded-2xl border bg-card p-3 shadow-xl sm:block">
                     <StepCard step={step} products={db.products.filter((p) => p.active)} areaName={area?.bn} date={ord.deliveryDate} a={ACCENT[step]} />
                   </motion.div>
                 </AnimatePresence>

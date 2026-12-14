@@ -69,6 +69,7 @@ export default function OrderDetail() {
   const s = db.settings;
   const st = effStatus(o, s);
   const editable = canUserEdit(o, s);
+  const supportOnly = !editable && !edit && ["placed", "locked", "sourcing", "packing"].includes(o.status);
   const idx = trackIndex(st);
   const rider = db.users.find((u) => u.phone === o.riderPhone);
   const missing = o.items.filter((i) => i.status === "unavailable");
@@ -168,7 +169,7 @@ export default function OrderDetail() {
               </div>
             );
           })}
-          <div className="flex flex-col gap-2 pt-1 [&>a]:w-full [&>button]:w-full">
+          <div className="flex flex-col gap-2 pt-1 empty:hidden [&>a]:w-full [&>button]:w-full">
             {editable && !edit && <Button variant="outline" onClick={() => setEdit(Object.fromEntries(o.items.map((i) => [i.productId, i.qty])))}>পরিমাণ বদলান</Button>}
             {edit && <><Button onClick={saveEdit}>সংরক্ষণ</Button><Button variant="ghost" onClick={() => setEdit(null)}>বাতিল</Button></>}
             {editable && !edit && (
@@ -181,16 +182,20 @@ export default function OrderDetail() {
                 </AlertDialogContent>
               </AlertDialog>
             )}
-            {!editable && !edit && ["placed", "locked", "sourcing", "packing"].includes(o.status) && <Button variant="outline" asChild><a href={`tel:${s.supportPhone}`}><Phone size={16} />সাপোর্টে যোগাযোগ ({fmtHM(s.cutoff)}-এর পর বদল শুধু সাপোর্টে)</a></Button>}
             {withinWindow && !edit && <ComplaintDialog orderId={o.id} />}
           </div>
         </CardContent></Card>
         <section className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
           <div>
             <h3 className="flex items-center gap-2 font-bold"><HelpCircle size={18} />সাহায্য লাগবে?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">অর্ডার নিয়ে কোনো প্রশ্ন বা সমস্যা হলে আমাদের কল করুন। কল করার সময় অর্ডার নম্বরটি বলবেন।</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {supportOnly
+                ? `${fmtHM(s.cutoff)}-এর পর অর্ডার বদলাতে সাপোর্টে কল করুন।`
+                : "অর্ডার নিয়ে কোনো প্রশ্ন বা সমস্যা হলে আমাদের কল করুন।"}{" "}
+              কল করার সময় অর্ডার নম্বরটি বলবেন।
+            </p>
           </div>
-          <Button asChild variant="outline" className="h-11 w-full justify-center rounded-xl font-bold text-primary"><a href={`tel:${s.supportPhone}`}><Phone size={16} />কল করুন · {toBn(s.supportPhone)}</a></Button>
+          <Button asChild variant="outline" className="h-auto min-h-11 w-full justify-center whitespace-normal rounded-xl px-3 py-2 text-center font-bold text-primary"><a href={`tel:${s.supportPhone}`}><Phone size={16} className="shrink-0" /><span>কল করুন · <span className="whitespace-nowrap">{toBn(s.supportPhone)}</span></span></a></Button>
           <button type="button" onClick={() => { void navigator.clipboard?.writeText(o.id); toast.success("অর্ডার নম্বর কপি হয়েছে"); }} className="flex items-center justify-between rounded-xl bg-muted px-3 py-2 text-sm hover:bg-accent">
             <span className="text-muted-foreground">অর্ডার নম্বর</span>
             <span className="flex items-center gap-1.5 font-bold">{o.id}<Copy size={13} className="text-muted-foreground" /></span>

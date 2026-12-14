@@ -56,7 +56,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
 export function Sidebar() {
   return (
-    <aside className="sticky top-[73px] hidden h-[calc(100vh-73px)] w-60 shrink-0 flex-col gap-1 overflow-y-auto border-r bg-muted/40 px-3 py-5 lg:flex">
+    <aside className="sticky top-[73px] hidden h-[calc(100vh-73px)] w-60 shrink-0 flex-col gap-1 overflow-y-auto shop-rail border-r px-3 py-5 lg:flex">
       <SidebarNav />
     </aside>
   );

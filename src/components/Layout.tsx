@@ -1,3 +1,4 @@
+import "./storefront.css";
 import { LoginDialog } from "@/components/LoginDialog";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -88,9 +89,9 @@ export default function Layout() {
   const bare = loc.pathname === "/login" || lean; // logo-only header, no sidebar/footer
   const hideBar = bare || loc.pathname.startsWith("/checkout") || loc.pathname.startsWith("/cart");
   return (
-    <div className={cn("flex min-h-screen flex-col pb-20 md:pb-0", lean && "bg-muted")} key={db.settings.numerals}>
+    <div className={cn("storefront flex min-h-screen flex-col pb-20 md:pb-0", lean && "bg-muted")} key={db.settings.numerals}>
       {!bare && <OrderingBanner topBar />}
-      <header className="sticky top-0 z-20 border-b bg-header">
+      <header className="sticky top-0 z-20 border-b bg-header/95 backdrop-blur-xl">
         {lean ? (
           <div className="relative flex items-center justify-center px-4 py-2">
             {!loc.pathname.startsWith("/confirmation") && <button type="button" onClick={() => nav(-1)} aria-label="পেছনে যান" className="absolute left-3 grid size-10 place-items-center rounded-full hover:bg-accent sm:left-6"><ArrowLeft size={22} /></button>}
@@ -99,17 +100,17 @@ export default function Layout() {
         ) : bare ? (
           <div className="flex justify-center px-4 py-2"><Link to="/" aria-label="live আড়ৎ"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link></div>
         ) : (
-        <div className="flex items-center gap-1.5 px-3 py-2 sm:gap-4 sm:px-6">
+        <div className="flex items-center gap-1.5 px-3 py-2 max-[380px]:gap-0 max-[380px]:px-2 sm:gap-4 sm:px-6">
           <Button variant="ghost" size="icon" className="-ml-2 shrink-0 lg:hidden" aria-label="মেনু" onClick={() => setMenuOpen(true)}><Menu size={22} /></Button>
-          <Link to="/" aria-label="live আড়ৎ" className="shrink-0 lg:w-48"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto" /></Link>
+          <Link to="/" aria-label="live আড়ৎ" className="shrink-0 lg:w-48"><img src={logo} alt="live আড়ৎ" className="h-14 w-auto max-[350px]:h-12" /></Link>
           <SearchBox />
           <button onClick={() => setAreaOpen(true)} className="hidden shrink-0 items-center gap-2 text-left sm:flex" aria-label="এলাকা বদলান">
             <MapPin size={20} className="text-foreground" />
             <span className="text-[15px] font-semibold">{area ? area.bn : "এলাকা বাছাই করুন"}</span>
             <ChevronDown size={14} className="text-muted-foreground" />
           </button>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button onClick={() => setAreaOpen(true)} className="flex max-w-[6.5rem] items-center gap-1 rounded-full bg-secondary px-2.5 py-2 text-sm font-semibold text-primary sm:hidden"><MapPin size={14} className="shrink-0" /><span className="truncate">{area ? area.bn : "এলাকা"}</span></button>
+          <div className="flex shrink-0 items-center gap-1.5 max-[350px]:gap-0">
+            <button onClick={() => setAreaOpen(true)} aria-label={area ? `এলাকা বদলান, ${area.bn}` : "এলাকা বাছুন"} className="flex max-w-[6.5rem] items-center gap-1 rounded-full bg-secondary px-2.5 py-2 text-sm font-semibold text-primary max-[380px]:size-10 max-[380px]:justify-center sm:hidden"><MapPin size={14} className="shrink-0" /><span className="truncate max-[380px]:sr-only">{area ? area.bn : "এলাকা"}</span></button>
             <TrackOrder />
             <Bell_ />
             <button onClick={() => setCartOpen(true)} className="relative hidden h-11 items-center gap-2 rounded-full bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary-hover md:flex" aria-label="কার্ট">
@@ -158,7 +159,7 @@ export default function Layout() {
               <a href={`tel:${db.settings.supportPhone}`} className="text-muted-foreground hover:text-foreground">ফোনে কথা বলুন</a>
               <Link to="/help#faq" className="text-muted-foreground hover:text-foreground">অভিযোগ ও রিফান্ড</Link>
               {db.settings.pages?.filter((p) => p.active).map((p) => <Link key={p.id} to={`/p/${p.slug}`} className="text-muted-foreground hover:text-foreground">{p.titleBn}</Link>)}
-              <Link to="/admin" className="text-muted-foreground opacity-70 hover:text-foreground">অ্যাডমিন</Link>
+              <Link to="/admin" className="text-muted-foreground hover:text-foreground">অ্যাডমিন</Link>
             </nav>
           </div>
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6 text-sm text-muted-foreground">

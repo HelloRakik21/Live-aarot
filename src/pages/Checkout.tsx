@@ -139,7 +139,7 @@ export default function Checkout() {
               )}
               <form className="grid gap-3 sm:grid-cols-[1fr_auto]" onSubmit={(e) => { e.preventDefault(); if (codeIn.trim()) applyCode(codeIn); }}>
                 <Input value={codeIn} onChange={(e) => { setCodeIn(e.target.value.toUpperCase()); setCodeErr(""); }} placeholder="কুপন কোড লিখুন" aria-label="কুপন কোড" className="h-12 font-bold uppercase" />
-                <Button type="submit" className="h-12 rounded-xl bg-foreground px-6 text-background hover:bg-foreground/90">প্রয়োগ করুন</Button>
+                <Button type="submit" className="h-12 rounded-xl px-6">প্রয়োগ করুন</Button>
               </form>
               {codeErr && <p className="rounded-2xl border border-destructive/30 bg-error-soft px-4 py-3 text-sm font-semibold text-destructive">{codeErr}</p>}
             </div>

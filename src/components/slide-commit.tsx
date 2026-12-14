@@ -134,7 +134,7 @@ export function SlideCommit({ label, doneLabel, onCommit, onDone, doneDelay = 10
         style={{ x, width: HANDLE, height: HANDLE, left: PAD, top: PAD, touchAction: "none" }}
         animate={{ scale: armed && !reduce ? 1.12 : 1 }}
         whileTap={disabled || reduce ? undefined : { scale: 1.05 }}
-        className={cn("absolute z-10 grid cursor-grab place-items-center rounded-full shadow-md outline-none transition-colors active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", done ? "bg-white text-success" : "bg-foreground text-background")}
+        className={cn("absolute z-10 grid cursor-grab place-items-center rounded-full shadow-md outline-none transition-colors active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2", done ? "bg-white text-success" : "bg-primary text-primary-foreground")}
       >
         {status === "idle" && (
           <span className="flex items-center" aria-hidden>

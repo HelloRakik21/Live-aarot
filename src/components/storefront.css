@@ -1,0 +1,91 @@
+/* Keep these variables available to portalled dialogs, but out of admin routes. */
+@media screen {
+  :root:not(.dark) body:has(.storefront) {
+    --foreground: #1c1c20;
+    --card-foreground: #19191d;
+    --muted-foreground: #595962;
+    --primary: #106841;
+    --primary-hover: #08492e;
+    --success: #11623c;
+    --amber-ink: #814600;
+    --blue-ink: #25489c;
+    --ring: #375ac0;
+    --border: #e7e6e8;
+    --input: #84848c;
+    --field: #83838b;
+    --muted: #f5f5f7;
+    --secondary: #e8f5ee;
+    --accent: #eeeef2;
+    --chip: #f2f2f4;
+    --chip-hover: #e7e7eb;
+    --header: #fff;
+    --ticker: #fff;
+    --ticker-border: #e7e6e8;
+    --shop-grain: url("../assets/paper-grain.svg");
+    --shop-shadow: 0 2px 5px #11182c06, 0 12px 24px -12px #191e3824;
+  }
+
+  :root:not(.dark) .storefront { background-color: #fcfbfa; }
+  :root:not(.dark) .storefront.bg-muted { background-color: var(--muted); }
+  .storefront :where(button, a, [tabindex]):focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Let the shared CTA variant supply its brand colors. */
+  :root:not(.dark) body:has(.storefront) :is(a, button).bg-cta {
+    box-shadow: 0 1px 2px #382a001a, 0 4px 10px -4px #92640042;
+  }
+
+  .shop-rail { background-color: var(--card); }
+  .shop-rail nav { border-color: transparent; }
+  .shop-rail nav a[aria-current] {
+    background-color: var(--accent);
+    color: var(--foreground);
+  }
+  .shop-rail nav a[aria-current] > span:first-child {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+  :root:not(.dark) .shop-home .ticker {
+    --ticker: #fff6ce;
+    --ticker-border: #f2e4aa;
+    --foreground: #302b20;
+    --ticker-live: #ae2339;
+  }
+  .shop-home h2 { color: var(--card-foreground); }
+  .shop-popular article { box-shadow: var(--shop-shadow); }
+  .shop-popular article:nth-child(1) { --tint: #d2efe0; }
+  .shop-popular article:nth-child(2) { --tint: #ffe5cb; }
+  .shop-popular article:nth-child(3) { --tint: #dedffd; }
+  .shop-popular article:nth-child(4) { --tint: #cbeafa; }
+  /* Darken blends the pale studio backdrop into the tile. */
+  .featured-photo {
+    background: var(--shop-grain, none) var(--tint, var(--muted));
+  }
+  .featured-photo img { mix-blend-mode: darken; }
+  .shop-home .shop-popular, .shop-home .shop-baskets { padding-bottom: 1.25rem; }
+  .shop-home .review-card { box-shadow: 0 4px 14px -8px #2014381f; }
+
+  /* Localised color on the two box covers and the illustrated walkthrough. */
+  :root:not(.dark) .basket-card {
+    --box-color: #eaf2ff;
+    --muted-foreground: #424352;
+    background-color: var(--box-color);
+    background-image: linear-gradient(125deg, transparent 25%, #ffffff80);
+    box-shadow: var(--shop-shadow);
+  }
+  :root:not(.dark) .basket-card:nth-child(even) { --box-color: #fff0e6; }
+  :root:not(.dark) .shop-steps {
+    --primary: var(--step-ink);
+    background-color: color-mix(in srgb, var(--step-tint) 60%, white);
+    background-image: linear-gradient(120deg, transparent 25%, #ffffff55);
+    box-shadow: var(--shop-shadow);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .shop-steps { transition: background-color 800ms ease-in-out; }
+  }
+  :root:not(.dark) .storefront > footer {
+    background: linear-gradient(#fff, #f0f5ff);
+  }
+}
