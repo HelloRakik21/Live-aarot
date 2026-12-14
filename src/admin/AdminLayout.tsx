@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { BarChart3, Boxes, ClipboardList, Home, LayoutDashboard, LogOut, MapPin, Menu, FileText, Images, Layers, Megaphone, MessageSquareWarning, Package, Settings, ShoppingBag, Tag, Ticket, Truck, Users, UserCog, Warehouse } from "lucide-react";
 import logo from "@/assets/logo.png";
@@ -13,6 +13,7 @@ import { can, type Perm } from "@/lib/perms";
 import { useDb } from "@/lib/store";
 import { ROLE_LABEL } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import "./admin.css";
 
 export const NAV: { to: string; label: string; icon: typeof Home; perm: Perm; group: string; end?: boolean }[] = [
   { to: "/admin", label: "আজকের দিন", icon: LayoutDashboard, perm: "dashboard", group: "আজকের কাজ", end: true },
@@ -44,6 +45,10 @@ export default function AdminLayout() {
   const [open, setOpen] = useState(false);
   const [shut, setShut] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("aarot.navShut") ?? "[]"); } catch { return []; } });
   const flip = (g: string) => setShut((s) => { const n = s.includes(g) ? s.filter((x) => x !== g) : [...s, g]; localStorage.setItem("aarot.navShut", JSON.stringify(n)); return n; });
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    setOpen(false);
+  }, [loc.pathname]);
   if (!staff) return <Navigate to="/admin/login" replace />;
   const items = NAV.filter((n) => can(staff.role, n.perm) && (n.perm !== "stock" || db.settings.orderMode === "stock"));
   const counts: Record<string, number> = {
@@ -51,36 +56,69 @@ export default function AdminLayout() {
     "/admin/complaints": db.complaints.filter((c) => ["open", "refund_requested"].includes(c.status)).length,
   };
   const groups = [...new Set(items.map((n) => n.group))];
+  const quick = items.slice(0, 4);
+  const short: Record<string, string> = { dashboard: "আজ", packing: "প্যাকিং", procurement: "ক্রয়", complaints: "অভিযোগ", leads: "লিড", rider: "রাইডার" };
   const links = (
-    <div className="flex flex-col gap-3">
+    <div className="admin-nav flex flex-col gap-2">
       {groups.map((g) => (
-        <NavListCard key={g} chevron={false} title={g} collapsed={shut.includes(g) && !items.some((n) => n.group === g && (n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to)))} onToggle={() => flip(g)} items={items.filter((n) => n.group === g).map((n): NavListItem => ({ key: n.to, label: n.label, Icon: n.icon, to: n.to, count: counts[n.to], onClick: () => setOpen(false), active: n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to) }))} />
+        <NavListCard key={g} chevron={false} title={g} collapsed={shut.includes(g)} onToggle={() => flip(g)} items={items.filter((n) => n.group === g).map((n): NavListItem => ({ key: n.to, label: n.label, Icon: n.icon, to: n.to, count: counts[n.to], onClick: () => setOpen(false), active: n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to) }))} />
       ))}
     </div>
   );
-  const brand = <Link to="/admin" className="flex items-center gap-2.5 px-1"><span className="grid h-10 w-12 place-items-center rounded-lg border bg-white p-1"><img src={logo} alt="live আড়ৎ" className="max-h-full max-w-full object-contain" /></span><span className="leading-tight"><span className="block text-[15px] font-bold">অ্যাডমিন</span><span className="block text-[11px] text-muted-foreground">live আড়ৎ</span></span></Link>;
-  const who = <div className="hidden items-center gap-2 text-sm sm:flex"><span className="grid h-8 w-8 place-items-center rounded-full bg-secondary font-bold text-foreground">{staff.name.slice(0, 1)}</span><span className="leading-tight"><span className="block font-semibold">{staff.name}</span><span className="block text-[11px] text-muted-foreground">{ROLE_LABEL[staff.role!]}</span></span></div>;
+  const brand = (
+    <Link to={items[0].to} onClick={() => setOpen(false)} className="flex min-h-16 items-center gap-3 px-4">
+      <img src={logo} alt="live আড়ৎ" className="h-11 w-14 rounded-lg bg-white object-contain p-0.5" />
+      <span className="border-l pl-3 text-base font-bold">অ্যাডমিন</span>
+    </Link>
+  );
+  const who = (
+    <div className="flex min-w-0 items-center gap-2 text-sm">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-bold text-accent-foreground">{staff.name.slice(0, 1)}</span>
+      <span className="min-w-0 leading-tight"><span className="block max-w-40 truncate font-bold">{staff.name}</span><span className="text-xs text-muted-foreground">{ROLE_LABEL[staff.role!]}</span></span>
+    </div>
+  );
+  const logout = () => { staffLogout(); nav("/admin/login"); };
   return (
-    <div className="min-h-screen bg-muted">
-      <Sheet open={open} onOpenChange={setOpen}><SheetContent side="left" className="w-72 border-0 bg-muted p-0"><SheetHeader className="p-4 pb-3"><SheetTitle className="sr-only">অ্যাডমিন মেনু</SheetTitle>{brand}</SheetHeader><div className="overflow-y-auto px-3 pb-6">{links}</div></SheetContent></Sheet>
+    <div className="admin-shell min-h-dvh bg-muted">
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="left" className="w-80 max-w-[90vw] gap-0 border-0 bg-card p-0">
+          <SheetHeader className="border-b p-0"><SheetTitle className="sr-only">অ্যাডমিন মেনু</SheetTitle>{brand}</SheetHeader>
+          <div className="flex-1 overflow-y-auto overscroll-contain p-2">{links}</div>
+          <div className="flex items-center justify-between gap-2 border-t p-3">{who}<Button variant="ghost" onClick={logout}><LogOut size={16} />লগআউট</Button></div>
+        </SheetContent>
+      </Sheet>
       <div className="flex">
-        <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-4 border-r bg-muted/40 p-3 lg:flex">
-          {brand}
-          <div className="-mr-1.5 flex-1 overflow-y-auto pr-1.5">{links}</div>
+        <aside className="no-print sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-card lg:flex">
+          <div className="border-b">{brand}</div>
+          <div className="flex-1 overflow-y-auto p-2">{links}</div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="no-print sticky top-0 z-20 flex items-center gap-3 border-b bg-card px-4 py-2.5 lg:px-8">
-            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="মেনু"><Menu /></Button>
-            <AdminSearch className="max-w-md flex-1" />
+          <header className="no-print sticky top-0 z-20 flex min-h-15 items-center gap-2 border-b bg-card px-3 py-2 sm:gap-4 sm:px-6 lg:min-h-[65px] lg:px-8">
+            <Button variant="ghost" size="icon" className="shrink-0 lg:hidden" onClick={() => setOpen(true)} aria-label="মেনু"><Menu /></Button>
+            {items.some(n => ["orders", "products", "prices"].includes(n.perm))
+              ? <AdminSearch className="min-w-0 max-w-md flex-1" />
+              : <span className="font-bold">লাইভ আড়ৎ</span>}
             <div className="ml-auto flex items-center gap-3">
-              {who}
-              <Button variant="outline" size="sm" asChild aria-label="সাইট দেখুন"><Link to="/"><Home size={14} /><span className="hidden sm:inline">সাইট দেখুন</span></Link></Button>
-              <Button variant="outline" size="sm" aria-label="লগআউট" onClick={() => { staffLogout(); nav("/admin/login"); }}><LogOut size={14} /><span className="hidden sm:inline">লগআউট</span></Button>
+              <Button variant="outline" size="sm" className="max-sm:size-11" asChild aria-label="সাইট দেখুন"><Link to="/"><Home size={16} /><span className="hidden sm:inline">সাইট দেখুন</span></Link></Button>
+              <div className="hidden items-center gap-2 border-l pl-4 sm:flex">
+                {who}
+                <Button variant="ghost" size="icon" aria-label="লগআউট" title="লগআউট" onClick={logout}><LogOut size={17} /></Button>
+              </div>
             </div>
           </header>
-          <main className="min-w-0 flex-1 p-4 lg:p-8"><div className="mx-auto max-w-[1400px]"><Outlet /></div></main>
+          <main className="min-w-0 flex-1 p-3 sm:p-6 lg:p-8"><div className="admin-content mx-auto max-w-[1400px]"><Outlet /></div></main>
         </div>
       </div>
+      {items.length > 1 && (
+        <nav className="admin-quick no-print fixed inset-x-0 bottom-0 z-20 flex border-t bg-card lg:hidden" aria-label="দ্রুত নেভিগেশন">
+          {quick.map(({ to, label, icon: Icon, perm }) => (
+            <Link key={to} to={to} aria-current={loc.pathname === to ? "page" : undefined}>
+              <Icon size={19} />{short[perm] ?? label}
+            </Link>
+          ))}
+          <button type="button" onClick={() => setOpen(true)} className={cn(!quick.some(n => n.to === loc.pathname) && "text-primary")}><Menu size={19} />মেনু</button>
+        </nav>
+      )}
       <Toaster position="top-center" />
     </div>
   );
@@ -92,5 +130,5 @@ export function Guard({ perm, children }: { perm: Perm; children: React.ReactNod
   return <>{children}</>;
 }
 export function PageTitle({ children, actions, sub }: { children: React.ReactNode; actions?: React.ReactNode; sub?: React.ReactNode }) {
-  return <div className="mb-6 flex flex-wrap items-end gap-3"><div><h1 className="text-2xl font-bold lg:text-[28px]">{children}</h1>{sub && <p className="mt-1 text-sm text-muted-foreground">{sub}</p>}</div><div className="ml-auto flex flex-wrap gap-2 no-print">{actions}</div></div>;
+  return <div className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6"><div className="min-w-0"><h1 className="text-2xl font-bold lg:text-[28px]">{children}</h1>{sub && <p className="mt-1 text-sm text-muted-foreground">{sub}</p>}</div>{actions && <div className="admin-actions no-print flex max-w-full flex-wrap items-center gap-2">{actions}</div>}</div>;
 }

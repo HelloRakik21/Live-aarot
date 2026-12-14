@@ -32,15 +32,15 @@ export default function Categories() {
   return (
     <Guard perm="products">
       <PageTitle sub="সবজি, পাতা সবজি এবং ভবিষ্যৎ গ্রোসারি গ্রুপ সাজান" actions={<Button onClick={() => setEdit({ isNew: true, c: { id: "", bn: "", en: "", order: cats.length + 1, active: true } })}><Plus size={16} />নতুন ক্যাটাগরি</Button>}>ক্যাটাগরি</PageTitle>
-      <div className="overflow-x-auto rounded-xl border bg-card"><Table>
+      <div className="admin-table overflow-x-auto border bg-card"><Table>
         <TableHeader><TableRow><TableHead>নাম</TableHead><TableHead>স্লাগ</TableHead><TableHead>সাজানো</TableHead><TableHead>পণ্য</TableHead><TableHead>অবস্থা</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>{cats.map((c) => (
           <TableRow key={c.id}>
-            <TableCell className="font-bold">{c.bn}</TableCell>
-            <TableCell className="text-muted-foreground">{c.en || c.id}</TableCell>
-            <TableCell>{c.order}</TableCell>
-            <TableCell>{count(c.id)}</TableCell>
-            <TableCell><Switch checked={c.active} onCheckedChange={(v) => write((l) => l.map((x) => (x.id === c.id ? { ...x, active: v } : x)))} aria-label={c.active ? "চালু" : "বন্ধ"} /></TableCell>
+            <TableCell data-label="নাম" className="font-bold">{c.bn}</TableCell>
+            <TableCell data-label="স্লাগ" className="text-muted-foreground">{c.en || c.id}</TableCell>
+            <TableCell data-label="সাজানো">{c.order}</TableCell>
+            <TableCell data-label="পণ্য">{count(c.id)}</TableCell>
+            <TableCell data-label="অবস্থা"><Switch checked={c.active} onCheckedChange={(v) => write((l) => l.map((x) => (x.id === c.id ? { ...x, active: v } : x)))} aria-label={c.active ? "চালু" : "বন্ধ"} /></TableCell>
             <TableCell className="whitespace-nowrap"><Button size="sm" variant="ghost" onClick={() => setEdit({ isNew: false, c })} aria-label="সম্পাদনা"><Pencil size={15} /></Button><Button size="sm" variant="ghost" onClick={() => del(c)} aria-label="মুছুন"><Trash2 size={15} /></Button></TableCell>
           </TableRow>))}</TableBody>
       </Table></div>

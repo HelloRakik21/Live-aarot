@@ -37,7 +37,7 @@ export default function Media() {
   const copy = async (x: Item) => { await navigator.clipboard?.writeText(x.uploaded ? x.name : new URL(x.url, location.href).href); toast.success(x.uploaded ? "ফাইলের নাম কপি হয়েছে" : "লিংক কপি হয়েছে"); };
   const remove = async (x: Item) => { await deleteMedia(x.id); await reload(); toast.success("মুছে ফেলা হয়েছে"); };
 
-  const chip = (on: boolean) => cn("flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors", on ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground");
+  const chip = (on: boolean) => cn("flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors", on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-accent hover:text-foreground");
   return (
     <Guard perm="products">
       <PageTitle sub="পণ্য, ব্যানার ও আপলোড করা ছবি এক জায়গায় দেখুন, ডাউনলোড বা কপি করুন" actions={<><Button variant="outline" size="icon" onClick={() => void reload()} aria-label="রিফ্রেশ"><RefreshCw size={16} /></Button><Button onClick={() => input.current?.click()} disabled={busy}><ImagePlus size={16} />ছবি আপলোড</Button></>}>মিডিয়া গ্যালারি</PageTitle>

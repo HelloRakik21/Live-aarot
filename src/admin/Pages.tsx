@@ -35,15 +35,15 @@ export default function Pages() {
   return (
     <Guard perm="settings">
       <PageTitle sub="আমাদের সম্পর্কে, শর্তাবলি, গোপনীয়তা নীতির মতো স্থির পেজ। চালু পেজ সাইটের ফুটারে দেখাবে" actions={<Button onClick={() => setF(blank())}><Plus size={16} />নতুন পেজ</Button>}>কনটেন্ট পেজ</PageTitle>
-      <div className="overflow-x-auto rounded-xl border bg-card"><Table>
+      <div className="admin-table overflow-x-auto border bg-card"><Table>
         <TableHeader><TableRow><TableHead>শিরোনাম</TableHead><TableHead>লিংক</TableHead><TableHead>SEO</TableHead><TableHead>চালু</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>
           {list.map((p) => (
             <TableRow key={p.id}>
-              <TableCell className="font-bold">{p.titleBn}<span className="block text-xs font-normal text-muted-foreground">{p.titleEn}</span></TableCell>
-              <TableCell><Link to={`/p/${p.slug}`} target="_blank" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">/p/{p.slug}<ExternalLink size={12} /></Link></TableCell>
-              <TableCell className="text-sm">{p.seoTitleBn && p.seoDescBn ? <span className="text-success">সম্পূর্ণ</span> : <span className="text-amber-600">অসম্পূর্ণ</span>}</TableCell>
-              <TableCell><Switch checked={p.active} onCheckedChange={(v) => updateSettings("কনটেন্ট পেজ", (s) => { const x = s.pages!.find((y) => y.id === p.id); if (x) x.active = v; })} aria-label="চালু" /></TableCell>
+              <TableCell data-label="শিরোনাম" className="font-bold">{p.titleBn}<span className="block text-xs font-normal text-muted-foreground">{p.titleEn}</span></TableCell>
+              <TableCell data-label="লিংক"><Link to={`/p/${p.slug}`} target="_blank" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">/p/{p.slug}<ExternalLink size={12} /></Link></TableCell>
+              <TableCell data-label="SEO" className="text-sm">{p.seoTitleBn && p.seoDescBn ? <span className="text-success">সম্পূর্ণ</span> : <span className="text-amber-600">অসম্পূর্ণ</span>}</TableCell>
+              <TableCell data-label="চালু"><Switch checked={p.active} onCheckedChange={(v) => updateSettings("কনটেন্ট পেজ", (s) => { const x = s.pages!.find((y) => y.id === p.id); if (x) x.active = v; })} aria-label="চালু" /></TableCell>
               <TableCell className="whitespace-nowrap"><Button size="sm" variant="ghost" onClick={() => setF(p)} aria-label="সম্পাদনা"><Pencil size={15} /></Button><Button size="sm" variant="ghost" onClick={() => { updateSettings("কনটেন্ট পেজ মুছে ফেলা", (s) => { s.pages = (s.pages ?? []).filter((x) => x.id !== p.id); }); toast.success("মুছে ফেলা হয়েছে"); }} aria-label="মুছুন"><Trash2 size={15} /></Button></TableCell>
             </TableRow>))}
           {!list.length && <TableRow><TableCell colSpan={5} className="py-12 text-center text-muted-foreground"><FileText className="mx-auto mb-2" />এখনো কোনো পেজ নেই। "নতুন পেজ" দিয়ে শুরু করুন।</TableCell></TableRow>}

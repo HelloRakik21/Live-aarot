@@ -100,7 +100,7 @@ export default function Social() {
         <Button variant="outline" size="sm" className="rounded-full" onClick={create}><Plus size={14} />নতুন</Button>
       </div>
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="flex flex-col gap-4">
           <Section icon={LayoutTemplate} title="টেমপ্লেট" sub={meta.hint} right={<span className="rounded-full bg-soft-green px-3 py-1 text-xs font-bold text-success">{meta.label}</span>}>
             <Field label="এই সেভ করা টেমপ্লেটের নাম"><Input value={t.name} onChange={(e) => set("name", e.target.value)} /></Field>
@@ -120,7 +120,7 @@ export default function Social() {
               {chosen.length > 0 && (
                 <div className="flex flex-col gap-2"><p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">বাছা পণ্য</p>
                   {chosen.map((p, i) => (
-                    <div key={p.id} className="flex items-center gap-3 rounded-xl border bg-muted/40 p-2">
+                    <div key={p.id} className="flex items-center gap-1 rounded-xl border bg-muted/40 p-2 sm:gap-3">
                       <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-white text-2xl">{productImage(p.id) ? <img src={productImage(p.id)} alt="" className="size-full object-cover" /> : null}</span>
                       <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold">{p.bn}</span><span className="text-xs text-muted-foreground">{p.unit} · {taka(p.price)}</span></span>
                       <Button size="icon" variant="ghost" className="size-8" disabled={i === 0} onClick={() => move(i, -1)} aria-label="ওপরে"><ArrowUp size={15} /></Button>
@@ -147,17 +147,17 @@ export default function Social() {
           {(t.layout === "message" || t.layout === "offer") && <Section icon={LayoutTemplate} title={t.layout === "message" ? "বার্তা" : "অতিরিক্ত লেখা (ঐচ্ছিক)"}><Textarea rows={t.layout === "message" ? 5 : 2} value={t.body} onChange={(e) => set("body", e.target.value)} placeholder="যা জানাতে চান লিখুন" /></Section>}
 
           <Section icon={Palette} title="ব্র্যান্ড ও ডিজাইন">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="প্ল্যাটফর্ম সাইজ"><Pick value={t.size} onChange={(v) => set("size", v as PostSize)} options={(Object.keys(SIZES) as PostSize[]).map((k) => ({ value: k, label: SIZES[k].label }))} /></Field>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="প্ল্যাটফর্ম সাইজ"><Pick className="h-auto min-h-11 w-full whitespace-normal text-left [&_span]:block" value={t.size} onChange={(v) => set("size", v as PostSize)} options={(Object.keys(SIZES) as PostSize[]).map((k) => ({ value: k, label: SIZES[k].label }))} /></Field>
               <Field label="ব্যানারের তারিখ">
-                <div className="flex gap-2"><Input type="date" value={date} onChange={(e) => setDate(e.target.value || todayISO())} className="h-11 flex-1" /><Button variant="outline" className="h-11" onClick={() => setDate(todayISO())}>আজ</Button><Button variant="outline" className="h-11" onClick={() => setDate(addDays(todayISO(), 1))}>+১</Button></div>
+                <div className="flex flex-wrap gap-2"><Input aria-label="ব্যানারের তারিখ" type="date" value={date} onChange={(e) => setDate(e.target.value || todayISO())} className="h-11 min-w-0 flex-[1_1_9rem]" /><Button variant="outline" className="h-11 px-3" onClick={() => setDate(todayISO())}>আজ</Button><Button variant="outline" className="h-11 px-3" onClick={() => setDate(addDays(todayISO(), 1))}>+১</Button></div>
               </Field>
               <Field label="ডেলিভারি এলাকা"><Pick value={t.areaId || "all"} onChange={(v) => set("areaId", v === "all" ? "" : v)} options={[{ value: "all", label: "সব ডেলিভারি এলাকা" }, ...db.areas.filter((a) => a.active).map((a) => ({ value: a.id, label: a.bn }))]} /></Field>
               <Field label="ব্র্যান্ড নাম"><Input value={t.brand} onChange={(e) => set("brand", e.target.value)} /></Field>
               <Field label="ফোন নম্বর (ফুটারে)"><Input value={t.phone} onChange={(e) => set("phone", e.target.value)} placeholder="01XXXXXXXXX" /></Field>
               <Field label="হ্যাশট্যাগ"><Input value={t.hashtags} onChange={(e) => set("hashtags", e.target.value)} /></Field>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {(["logo", "header"] as const).map((k) => (
                 <div key={k} className="flex flex-col gap-1.5"><span className="text-sm font-bold">{k === "logo" ? "লোগো" : "হেডার ছবি"}</span>
                   <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed bg-muted/40 p-3 hover:bg-accent">
@@ -168,7 +168,7 @@ export default function Social() {
                   {t[k] && <button type="button" onClick={() => set(k, "")} className="flex w-fit items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground"><X size={12} />সরিয়ে ফেলুন</button>}
                 </div>))}
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="প্রাইমারি রং"><div className="flex items-center gap-2"><input type="color" value={t.primary} onChange={(e) => set("primary", e.target.value)} className="h-11 w-16 cursor-pointer rounded-lg border bg-card p-1" /><span className="text-sm font-mono text-muted-foreground">{t.primary}</span></div></Field>
               <Field label="অ্যাকসেন্ট রং"><div className="flex items-center gap-2"><input type="color" value={t.accent} onChange={(e) => set("accent", e.target.value)} className="h-11 w-16 cursor-pointer rounded-lg border bg-card p-1" /><span className="text-sm font-mono text-muted-foreground">{t.accent}</span></div></Field>
             </div>
@@ -205,7 +205,7 @@ export default function Social() {
             <CardContent className="flex flex-col gap-3 px-5">
               <Textarea rows={8} value={caption} onChange={(e) => { setCaption(e.target.value); setCapEdited(true); }} />
               {capEdited && <button type="button" onClick={() => { setCaption(buildCaption(data)); setCapEdited(false); }} className="w-fit text-xs font-bold text-muted-foreground underline underline-offset-2">অটো ক্যাপশনে ফিরুন</button>}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 [&>*]:h-auto [&>*]:min-h-11 [&>*]:px-2 [&>*]:whitespace-normal">
                 <Button onClick={download}><Download size={16} />ছবি নামান</Button>
                 <Button variant="outline" onClick={copyCap}><Copy size={16} />ক্যাপশন কপি</Button>
                 <Button variant="outline" onClick={share}><Share2 size={16} />শেয়ার</Button>

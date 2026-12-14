@@ -17,7 +17,7 @@ export default function AdminLogin() {
   if (staff) return <Navigate to={staff.role === "rider" ? "/rider" : "/admin"} replace />;
   const go = (role?: string) => nav(role === "rider" ? "/rider" : "/admin");
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-5 px-4 py-10">
+    <main className="admin-login mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 px-4 py-6 sm:py-10">
       <div className="flex flex-col items-center gap-3 text-center">
         <span className="grid h-14 w-16 place-items-center rounded-xl border bg-white p-1.5"><img src={logo} alt="live আড়ৎ" className="max-h-full max-w-full object-contain" /></span>
         <div><h1 className="text-2xl font-bold">স্টাফ লগইন</h1><p className="mt-1 text-sm text-muted-foreground">আড়ৎ অ্যাডমিন · শুধু স্টাফদের জন্য</p></div>
@@ -32,7 +32,7 @@ export default function AdminLogin() {
       </Card>
 
       <section aria-labelledby="demo-h" className="rounded-2xl border border-dashed bg-card/60 p-3">
-        <div className="flex items-center gap-2 px-2 pb-2 pt-1">
+        <div className="flex flex-wrap items-center gap-2 px-2 pb-2 pt-1">
           <h2 id="demo-h" className="text-sm font-bold">দ্রুত লগইন</h2><Badge variant="muted">ডেমো</Badge>
           <span className="ml-auto text-xs text-muted-foreground">প্রোডাকশনে থাকবে না</span>
         </div>

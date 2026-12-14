@@ -37,18 +37,18 @@ export default function Coupons() {
   return (
     <Guard perm="settings">
       <PageTitle sub="চেকআউটে গ্রাহক যে কুপন দেখবেন ও ব্যবহার করবেন" actions={<Button onClick={() => setEdit({ i: -1, c: { code: "", kind: "percent", value: 10, minOrder: 0, active: true, used: 0 } })}><Plus size={16} />নতুন কুপন</Button>}>কুপন</PageTitle>
-      <div className="overflow-x-auto rounded-xl border bg-card"><Table>
+      <div className="admin-table overflow-x-auto border bg-card"><Table>
         <TableHeader><TableRow><TableHead>কোড</TableHead><TableHead>ছাড়</TableHead><TableHead>ন্যূনতম অর্ডার</TableHead><TableHead>মেয়াদ</TableHead><TableHead>ব্যবহার</TableHead><TableHead>অবস্থা</TableHead><TableHead>চালু</TableHead><TableHead /></TableRow></TableHeader>
         <TableBody>
           {list.map((c, i) => { const st = status(c); return (
             <TableRow key={c.code + i}>
-              <TableCell className="font-black tracking-wide"><span className="inline-flex items-center gap-1.5">{c.featured && <Star size={14} className="fill-amber-400 text-amber-500" />}{c.code}</span></TableCell>
-              <TableCell>{couponText(c)}</TableCell>
-              <TableCell>{c.minOrder ? taka(c.minOrder) : "—"}</TableCell>
-              <TableCell>{c.expiresAt ?? "—"}</TableCell>
-              <TableCell>{c.used ?? 0}{c.maxUses ? ` / ${c.maxUses}` : " / ∞"}</TableCell>
-              <TableCell><span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", st.cls)}>{st.t}</span></TableCell>
-              <TableCell><Switch checked={c.active && st.t !== "মেয়াদ শেষ"} disabled={st.t === "মেয়াদ শেষ"} title={st.t === "মেয়াদ শেষ" ? "মেয়াদ বাড়াতে সম্পাদনা করুন" : undefined} onCheckedChange={(v) => patch(i, { active: v })} aria-label="চালু" /></TableCell>
+              <TableCell data-label="কোড" className="font-black tracking-wide"><span className="inline-flex items-center gap-1.5">{c.featured && <Star size={14} className="fill-amber-400 text-amber-500" />}{c.code}</span></TableCell>
+              <TableCell data-label="ছাড়">{couponText(c)}</TableCell>
+              <TableCell data-label="ন্যূনতম অর্ডার">{c.minOrder ? taka(c.minOrder) : "—"}</TableCell>
+              <TableCell data-label="মেয়াদ">{c.expiresAt ?? "—"}</TableCell>
+              <TableCell data-label="ব্যবহার">{c.used ?? 0}{c.maxUses ? ` / ${c.maxUses}` : " / ∞"}</TableCell>
+              <TableCell data-label="অবস্থা"><span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", st.cls)}>{st.t}</span></TableCell>
+              <TableCell data-label="চালু"><Switch checked={c.active && st.t !== "মেয়াদ শেষ"} disabled={st.t === "মেয়াদ শেষ"} title={st.t === "মেয়াদ শেষ" ? "মেয়াদ বাড়াতে সম্পাদনা করুন" : undefined} onCheckedChange={(v) => patch(i, { active: v })} aria-label="চালু" /></TableCell>
               <TableCell className="whitespace-nowrap"><Button size="sm" variant="ghost" onClick={() => setEdit({ i, c })} aria-label="সম্পাদনা"><Pencil size={15} /></Button><Button size="sm" variant="ghost" onClick={() => { updateSettings("কুপন মুছে ফেলা", (s) => { s.coupons.splice(i, 1); }); toast.success("মুছে ফেলা হয়েছে"); }} aria-label="মুছুন"><Trash2 size={15} /></Button></TableCell>
             </TableRow>); })}
           {!list.length && <TableRow><TableCell colSpan={8} className="py-12 text-center text-muted-foreground"><Ticket className="mx-auto mb-2" />কোনো কুপন নেই</TableCell></TableRow>}

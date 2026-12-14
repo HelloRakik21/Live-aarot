@@ -6,7 +6,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { productImage } from "@/lib/productImage";
@@ -41,12 +40,12 @@ export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => 
       <SheetContent className="flex w-full flex-col gap-0 bg-background p-0 sm:max-w-md">
         {o && (
           <>
-            <SheetHeader className="gap-2 px-5 pb-4 pt-5 text-left">
+            <SheetHeader className="gap-2 pb-4 pl-5 pr-10 pt-5 text-left">
               <SheetTitle className="flex flex-wrap items-center gap-2 text-xl font-bold">অর্ডার #{toBn(o.id.replace("AR-", ""))} <StatusBadge order={o} /> <PayBadge status={o.payStatus} /></SheetTitle>
               <SheetDescription className="text-[15px] text-muted-foreground">{fmtDate(o.deliveryDate)} · {o.slotLabel}</SheetDescription>
             </SheetHeader>
             <Separator />
-            <ScrollArea className="min-h-0 flex-1">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-wrap:anywhere]">
             <div className="flex flex-col text-[15px]">
               {(o.feedback || o.confirmCall === "pending") && (
                 <div className="flex flex-col gap-2 px-5 pt-4">
@@ -61,13 +60,13 @@ export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => 
                   const q = edit ? edit[i.productId] ?? 0 : i.qty;
                   const out = i.status !== "ok" || (edit && q === 0);
                   return (
-                    <li key={i.productId} className="flex items-center gap-3 py-3">
-                      <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted"><img src={productImage(i.productId)} alt="" className={cn("size-full object-cover", out && "opacity-40 grayscale")} /></span>
+                    <li key={i.productId} className={cn("flex items-center gap-3 py-3", edit && "max-sm:grid max-sm:grid-cols-[44px_minmax(0,1fr)_auto] max-sm:gap-2 max-sm:border-b")}>
+                      <span className="grid size-11 shrink-0 sm:size-14 place-items-center overflow-hidden rounded-lg bg-muted"><img src={productImage(i.productId)} alt="" className={cn("size-full object-cover", out && "opacity-40 grayscale")} /></span>
                       <div className={cn("min-w-0 flex-1", out && "text-muted-foreground line-through")}>
                         <p className="font-bold leading-5">{i.name}</p>
                         <p className="text-sm text-muted-foreground">{i.unit}{!edit && <> · × {fmtNum(i.qty)}</>}{i.status === "unavailable" && <Badge variant="muted" className="ml-2 no-underline">পাওয়া যায়নি</Badge>}</p>
                       </div>
-                      {edit && <div className="flex items-center gap-1"><Button size="icon" variant="outline" className="size-9" aria-label="কমান" onClick={() => setEdit({ ...edit, [i.productId]: Math.max(0, q - 1) })}><Minus size={16} /></Button><span className="w-7 text-center font-bold tabular-nums">{fmtNum(q)}</span><Button size="icon" variant="outline" className="size-9" aria-label="বাড়ান" onClick={() => setEdit({ ...edit, [i.productId]: q + 1 })}><Plus size={16} /></Button></div>}
+                      {edit && <div className="flex items-center gap-1 max-sm:col-span-2 max-sm:col-start-2 max-sm:row-start-2"><Button size="icon" variant="outline" className="size-10" aria-label={`${i.name} কমান`} onClick={() => setEdit({ ...edit, [i.productId]: Math.max(0, q - 1) })}><Minus size={16} /></Button><span className="w-7 text-center font-bold tabular-nums">{fmtNum(q)}</span><Button size="icon" variant="outline" className="size-10" aria-label={`${i.name} বাড়ান`} onClick={() => setEdit({ ...edit, [i.productId]: q + 1 })}><Plus size={16} /></Button></div>}
                       <span className={cn("w-16 text-right font-bold tabular-nums", out && "text-muted-foreground line-through")}>{taka((i.actualPrice ?? i.orderPrice) * q)}</span>
                     </li>
                   );
@@ -107,7 +106,7 @@ export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => 
               <Separator />
               <Accordion type="single" collapsible className="px-5"><AccordionItem value="h" className="border-b-0"><AccordionTrigger className="py-4 text-[15px] font-semibold">ইতিহাস ({toBn(o.history.length)})</AccordionTrigger><AccordionContent><ul className="flex flex-col gap-2 text-sm">{o.history.map((h, i) => <li key={i}><span className="text-muted-foreground tabular-nums">{fmtTime(h.at)} · {h.by}</span><br />{h.text}</li>)}</ul></AccordionContent></AccordionItem></Accordion>
             </div>
-            </ScrollArea>
+            </div>
 
             {canEdit && (() => {
               const NEXT: Partial<Record<OrderStatus, OrderStatus>> = { placed: "locked", locked: "sourcing", sourcing: "packing", packing: "out", out: "delivered" };
@@ -115,7 +114,7 @@ export function OrderSheet({ id, onClose }: { id: string | null; onClose: () => 
               const live = !["delivered", "cancelled", "failed"].includes(o.status);
               const canCancel = !["delivered", "cancelled", "out", "failed"].includes(o.status);
               return (
-                <><Separator /><SheetFooter className="gap-3 bg-background px-5 py-4">
+                <><Separator /><SheetFooter className="gap-3 bg-background px-4 py-4 [&_button]:whitespace-normal max-sm:[&_button]:px-2">
                   {edit ? <div className="flex gap-2"><Button className="h-12 flex-1 text-base font-bold" onClick={() => { adminEditItems(o.id, Object.entries(edit).map(([productId, qty]) => ({ productId, qty }))); setEdit(null); toast.success("সংরক্ষিত (অডিট লগে)"); }}>পরিবর্তন সংরক্ষণ</Button><Button variant="outline" className="h-12" onClick={() => setEdit(null)}>বাতিল</Button></div> : <>
                     {cancelling && canCancel && <div className="flex gap-2"><Input aria-label="বাতিলের কারণ" autoFocus className="h-11" placeholder="বাতিলের কারণ লিখুন" value={reason} onChange={(e) => setReason(e.target.value)} /><Button variant="destructive" className="h-11 shrink-0" disabled={!reason.trim()} onClick={() => { adminCancel(o.id, reason); toast.success("বাতিল হয়েছে"); }}>বাতিল করুন</Button></div>}
                     {o.payStatus === "pending" && ["delivered", "partial"].includes(o.status) && <Button className="h-12 w-full text-base font-bold" onClick={() => clearPayment(o.id)}>পেমেন্ট ক্লিয়ার করুন{o.payClaim && ` (${o.payClaim.method === "cash" ? "ক্যাশ" : o.payClaim.method === "nagad" ? "নগদ" : "bKash"}${o.payClaim.txn ? ` · ${o.payClaim.txn}` : ""})`}</Button>}

@@ -83,7 +83,7 @@ export default function SettingsPage() {
             <Button size="sm" variant="ghost" onClick={() => set((s) => { s.slots.splice(i, 1); })}><Trash2 size={14} /></Button></div>)}
             <Button size="sm" variant="outline" className="w-fit" onClick={() => set((s) => { s.slots.push({ id: uid("s"), label: "নতুন স্লট", active: true, areaIds: [] }); })}><Plus size={14} />স্লট যোগ</Button></div>
           <Sw label="এলাকা অনুযায়ী আলাদা স্লট (V2)" checked={d.areaSlots} onChange={(v) => set((s) => { s.areaSlots = v; })} />
-          <Field label="সাপ্তাহিক ডেলিভারি বন্ধ"><div className="flex gap-1.5">{DAYS.map((x, i) => <Button key={x} size="sm" variant={d.offWeekdays.includes(i) ? "default" : "outline"} onClick={() => set((s) => { s.offWeekdays = s.offWeekdays.includes(i) ? s.offWeekdays.filter((y) => y !== i) : [...s.offWeekdays, i]; })}>{x}</Button>)}</div></Field>
+          <Field label="সাপ্তাহিক ডেলিভারি বন্ধ"><div className="flex flex-wrap gap-1.5">{DAYS.map((x, i) => <Button key={x} size="sm" aria-pressed={d.offWeekdays.includes(i)} variant={d.offWeekdays.includes(i) ? "default" : "outline"} onClick={() => set((s) => { s.offWeekdays = s.offWeekdays.includes(i) ? s.offWeekdays.filter((y) => y !== i) : [...s.offWeekdays, i]; })}>{x}</Button>)}</div></Field>
           <Field label="ছুটির ক্যালেন্ডার (রমজান, ঈদ, হরতাল, বন্যা...)" hint="এই দিনে ডেলিভারি বন্ধ; আগের দিনই সাইটে ব্যানার যাবে">
             <div className="flex flex-wrap gap-2">{d.holidays.map((h) => <Button key={h.date} size="sm" variant="secondary" onClick={() => set((s) => { s.holidays = s.holidays.filter((x) => x.date !== h.date); })}>{fmtDate(h.date)} — {h.label} <X size={12} /></Button>)}</div>
             <div className="mt-2 flex gap-2"><Input type="date" className="w-44" value={hol.date} onChange={(e) => setHol({ ...hol, date: e.target.value })} /><Input placeholder="কারণ (ঈদ, হরতাল)" value={hol.label} onChange={(e) => setHol({ ...hol, label: e.target.value })} /><Button variant="outline" disabled={!hol.date || !hol.label} onClick={() => { set((s) => { s.holidays.push(hol); }); setHol({ date: "", label: "" }); }}>যোগ</Button></div>
@@ -140,7 +140,7 @@ export default function SettingsPage() {
       </Accordion>
       <div className="mt-6 rounded-xl border border-dashed p-4"><p className="mb-2 text-sm text-muted-foreground">ডেমো ডেটা মুছে নতুন করে শুরু করতে চাইলে:</p><Button variant="outline" size="sm" onClick={() => { if (confirm("সব ডেটা রিসেট হবে। নিশ্চিত?")) { resetDemo(); setD(structuredClone(db.settings)); toast("রিসেট হয়েছে"); window.location.reload(); } }}>ডেমো ডেটা রিসেট</Button><span className="ml-3 text-xs text-muted-foreground">{toBn(db.orders.length)}টি অর্ডার সংরক্ষিত</span></div>
       </div>
-      {dirty && <div className="no-print sticky bottom-4 z-10 mt-4 flex items-center gap-3 rounded-xl border bg-card p-3 shadow-lg"><span className="flex-1 text-sm font-semibold">সংরক্ষণ না করা পরিবর্তন আছে</span><Button variant="ghost" onClick={() => setD(structuredClone(db.settings))}>বাতিল</Button><Button onClick={save}>সংরক্ষণ</Button></div>}
+      {dirty && <div className="admin-save no-print mt-4 flex flex-wrap items-center justify-end gap-2 rounded-xl border bg-card p-3 shadow-lg"><span className="flex-1 text-sm font-semibold max-sm:basis-full">সংরক্ষণ না করা পরিবর্তন আছে</span><Button variant="ghost" onClick={() => setD(structuredClone(db.settings))}>বাতিল</Button><Button onClick={save}>সংরক্ষণ</Button></div>}
     </Guard>
   );
 }

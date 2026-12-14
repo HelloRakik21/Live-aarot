@@ -1,16 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, Pick } from "@/components/Pick";
 import { Guard, PageTitle } from "./AdminLayout";
-import { deleteBasket, toggleProduct, upsertBasket, upsertProduct } from "@/lib/actions";
+import { deleteBasket, upsertBasket, upsertProduct } from "@/lib/actions";
 import { useDb } from "@/lib/store";
 import { productImage } from "@/lib/productImage";
 import { type Basket, type CategoryId, type Product } from "@/lib/types";
@@ -52,7 +52,7 @@ function ProductDialog({ p, onClose }: { p: Product | null; onClose: () => void 
             <Field label="একক (দামের ভিত্তি)"><Input value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder="1 কেজি / 500 গ্রাম / 1 হালি" /></Field>
           </div>
           {isNew && <Field label="শুরুর দাম (৳)"><Input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>}
-          <Field label="ট্যাগ"><div className="flex gap-4">{TAGS.map((t) => <label key={t} className="flex items-center gap-2"><Checkbox checked={f.tags.includes(t)} onCheckedChange={(v) => setF({ ...f, tags: v ? [...f.tags, t] : f.tags.filter((x) => x !== t) })} />{t}</label>)}</div></Field>
+          <Field label="ট্যাগ"><div className="flex flex-wrap gap-4">{TAGS.map((t) => <label key={t} className="flex items-center gap-2"><Checkbox checked={f.tags.includes(t)} onCheckedChange={(v) => setF({ ...f, tags: v ? [...f.tags, t] : f.tags.filter((x) => x !== t) })} />{t}</label>)}</div></Field>
           <Button onClick={save}>সংরক্ষণ</Button>
         </div>}
       </DialogContent>
@@ -72,7 +72,7 @@ function BasketDialog({ b, onClose }: { b: Basket | null; onClose: () => void })
         {f && <div className="flex flex-col gap-3">
           <Field label="নাম"><Input value={f.bn} onChange={(e) => setF({ ...f, bn: e.target.value })} /></Field>
           <Field label="বিবরণ"><Input value={f.desc} onChange={(e) => setF({ ...f, desc: e.target.value })} /></Field>
-          {f.items.map((it, i) => <div key={i} className="flex items-center gap-2"><div className="flex-1"><Pick value={it.productId} onChange={(v) => setF({ ...f, items: f.items.map((x, j) => (j === i ? { ...x, productId: v } : x)) })} options={db.products.map((p) => ({ value: p.id, label: p.bn }))} className="h-9 w-full" /></div><Input className="h-9 w-20" inputMode="numeric" value={it.qty} onChange={(e) => setF({ ...f, items: f.items.map((x, j) => (j === i ? { ...x, qty: Number(normalizeDigits(e.target.value)) || 0 } : x)) })} /><Button size="sm" variant="ghost" onClick={() => setF({ ...f, items: f.items.filter((_, j) => j !== i) })}><Trash2 size={14} /></Button></div>)}
+          {f.items.map((it, i) => <div key={i} className="flex items-center gap-2"><div className="min-w-0 flex-1"><Pick value={it.productId} onChange={(v) => setF({ ...f, items: f.items.map((x, j) => (j === i ? { ...x, productId: v } : x)) })} options={db.products.map((p) => ({ value: p.id, label: p.bn }))} className="h-9 w-full" /></div><Input className="h-9 w-16" aria-label="পরিমাণ" inputMode="numeric" value={it.qty} onChange={(e) => setF({ ...f, items: f.items.map((x, j) => (j === i ? { ...x, qty: Number(normalizeDigits(e.target.value)) || 0 } : x)) })} /><Button size="sm" variant="ghost" aria-label="আইটেম সরান" onClick={() => setF({ ...f, items: f.items.filter((_, j) => j !== i) })}><Trash2 size={14} /></Button></div>)}
           <Button variant="outline" size="sm" className="w-fit" onClick={() => setF({ ...f, items: [...f.items, { productId: db.products[0].id, qty: 1 }] })}><Plus size={14} />আইটেম</Button>
           <p className="text-sm text-muted-foreground">আনুমানিক মোট: {taka(total)}</p>
           <Button onClick={() => { if (!f.bn.trim() || !f.items.length) return toast.error("নাম ও আইটেম দিন"); upsertBasket(f); toast.success("সংরক্ষিত"); onClose(); }}>সংরক্ষণ</Button>
@@ -84,19 +84,36 @@ function BasketDialog({ b, onClose }: { b: Basket | null; onClose: () => void })
 
 export default function Products() {
   const db = useDb();
+  const location = useLocation();
+  const [tab, setTab] = useState("products");
+  useEffect(() => { if (location.search) setTab("products"); }, [location]);
   const [p, setP] = useState<Product | null>(null);
   const [b, setB] = useState<Basket | null>(null);
   return (
     <Guard perm="products">
       <PageTitle>পণ্য ও বাস্কেট</PageTitle>
-      <Tabs defaultValue="products">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList variant="line"><TabsTrigger value="products">পণ্য ({db.products.length})</TabsTrigger><TabsTrigger value="baskets">প্রি-মেড বাস্কেট ({db.baskets.length})</TabsTrigger></TabsList>
-        <TabsContent value="products" className="mt-4">
+        <TabsContent forceMount value="products" className="mt-4 data-[state=inactive]:hidden">
           <ProductGrid onEdit={setP} onNew={() => setP(blank())} />
         </TabsContent>
         <TabsContent value="baskets" className="mt-4">
           <Button className="mb-3" onClick={() => setB({ id: uid("b"), bn: "", desc: "", items: [{ productId: db.products[0].id, qty: 1 }], active: true, editable: true })}><Plus size={16} />নতুন বাস্কেট</Button>
-          <div className="grid gap-3 md:grid-cols-2">{db.baskets.map((x) => <div key={x.id} className="flex items-center gap-3 rounded-xl border bg-card p-4"><div className="flex-1"><p className="font-bold">{x.bn}</p><p className="text-sm text-muted-foreground">{x.desc} · {x.items.length}টি আইটেম</p></div><Switch checked={x.active} onCheckedChange={(v) => upsertBasket({ ...x, active: v })} /><Button size="sm" variant="ghost" onClick={() => setB(x)}><Pencil size={15} /></Button><Button size="sm" variant="ghost" onClick={() => deleteBasket(x.id)}><Trash2 size={15} /></Button></div>)}</div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {db.baskets.map((x) => (
+              <div key={x.id} className="rounded-2xl border bg-card p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-bold">{x.bn}</p>
+                  <Switch aria-label={`${x.bn} চালু`} checked={x.active} onCheckedChange={(v) => upsertBasket({ ...x, active: v })} />
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">{x.desc} · {x.items.length}টি আইটেম</p>
+                <div className="mt-3 flex items-center justify-between gap-2 border-t pt-3">
+                  <Button size="sm" variant="outline" aria-label={`${x.bn} সম্পাদনা`} onClick={() => setB(x)}><Pencil size={15} />সম্পাদনা</Button>
+                  <Button size="sm" variant="ghost" className="text-destructive" aria-label={`${x.bn} মুছুন`} onClick={() => deleteBasket(x.id)}><Trash2 size={15} />মুছুন</Button>
+                </div>
+              </div>
+            ))}
+          </div>
         </TabsContent>
       </Tabs>
       <ProductDialog p={p} onClose={() => setP(null)} />

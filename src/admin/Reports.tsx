@@ -90,7 +90,7 @@ export default function Reports() {
   return (
     <Guard perm="reports">
       <PageTitle sub="অর্ডার, গ্রাহক আর সফলতার মাপকাঠি">রিপোর্ট</PageTitle>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="admin-stats">
         <StatCard icon={ShoppingBag} tone={r.total ? "blue" : "gray"} label="মোট অর্ডার" value={toBn(r.total)} unit="বাতিল বাদে" sub={`${toBn(r.delivered.length)}টি ডেলিভারি হয়েছে`} />
         <StatCard icon={Repeat} tone={repeatTone} label="রিপিট অর্ডার হার" value={pct(r.repeaters, r.users)} sub={`${toBn(r.repeaters)}/${toBn(r.users)} ইউজার 2+ অর্ডার করেছেন`} />
         <StatCard icon={CircleX} tone={lowIsGood(cancelPct, 5, 10)} label="বাতিলের হার" value={pct(r.cancelled.length, db.orders.length)} sub={`${toBn(r.cancelled.length)}টি বাতিল`} />
@@ -98,11 +98,11 @@ export default function Reports() {
       </div>
 
       <div className="mt-6 flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
-        <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">শুরুর তারিখ<Input type="date" className="h-10 w-44" value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></label>
-        <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground">শেষ তারিখ<Input type="date" className="h-10 w-44" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></label>
+        <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground max-sm:w-full">শুরুর তারিখ<Input type="date" className="h-10 w-full sm:w-44" value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></label>
+        <label className="flex flex-col gap-1 text-xs font-bold text-muted-foreground max-sm:w-full">শেষ তারিখ<Input type="date" className="h-10 w-full sm:w-44" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></label>
         <p className="pb-2 text-xs text-muted-foreground">ডেলিভারির তারিখ ধরে। নিচের চারটি কার্ড ও চাহিদা টেবিল এই সময়ের।</p>
       </div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 admin-stats">
         <StatCard icon={Banknote} tone={revenue ? "green" : "gray"} label="মোট রেভিনিউ" value={taka(revenue)} sub={`${toBn(done.length)}টি ডেলিভারি হওয়া অর্ডার`} />
         <StatCard icon={Receipt} tone={done.length ? "blue" : "gray"} label="গড় অর্ডার" value={taka(done.length ? Math.round(revenue / done.length) : 0)} sub="প্রতি অর্ডারে গড়" />
         <StatCard icon={PackageCheck} tone="amber" label="চালু পণ্য" value={toBn(db.products.filter((p) => p.active).length)} sub={`${toBn(hidden)}টি বন্ধ আছে`} />
