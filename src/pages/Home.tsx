@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AreaMap } from "@/components/AreaMap";
 import { TickerBar } from "@/components/TickerBar";
-import { HeroCarousel } from "@/components/HeroCarousel";
+import { AreaHero } from "@/components/hero/AreaHero";
 import { TopSelling } from "@/components/TopSelling";
 import { Baskets } from "@/components/Baskets";
 import { Reviews } from "@/components/Reviews";
@@ -126,7 +126,7 @@ export default function Home() {
   return (
     <main>
       <TickerBar />
-      <HeroCarousel />
+      <AreaHero />
       <TopSelling />
 
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
